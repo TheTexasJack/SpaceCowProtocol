@@ -1,0 +1,13 @@
+# Research material that must never be published
+reference/
+*REFERENCE*
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Local Claude Code settings
+.claude/settings.local.json
