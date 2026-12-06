@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.9
+**Document version:** v0.10
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.10 | 2026-12-05 | Added the heroes, set by Nathan: the crew belongs to the Unified Worlds Alliance, and the SpaceCow Protocol is an elite group of heroes selected to rescue the universe's greatest minds.  Dropped the client option, which this replaces. |
 | v0.9 | 2026-12-05 | Nathan confirmed the spelling "Zenthraxa."  Any other spelling is a typo. |
 | v0.8 | 2026-12-05 | Nathan renamed the main enemy to Dr. Zenthraxa the Vile and added that she is female, smart, and envious of the cows.  Dropped the name check and the hexagon motif, which belonged to the old name. |
 | v0.7 | 2026-12-05 | Added the enemy, set by Nathan: the enemies are vast and not all connected, with one main enemy. |
@@ -55,12 +56,19 @@
 
 * The cow is the MacGuffin: the thing you get to take back.
 * What the cow is (a person, a creature, a centaur, anything else) does not matter to the premise.
-* There are many cows.  That is why the mercs keep going back in.
+* There are many cows.  That is why the heroes keep going back in.
 
 ### The Protocol
 
 * The Protocol is the rescue order.
 * It is the reason to keep playing: a cow, 70s space, and a funny trope.
+
+### The heroes
+
+* The crew is a member of the Unified Worlds Alliance.
+* The heroes are members of the SpaceCow Protocol, an elite group of heroes selected to rescue the universe's greatest minds.
+* When the cows are in trouble, the heroes are there to save the day.
+* Claudia's reading: the name covers both the rescue order and the group that carries it out.  Correct it if it is wrong.
 
 ### The story
 
@@ -145,7 +153,7 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 
 * Four steps that match the approved core loop: go in, get the loot, find the cow, get out.
 * Game rules written as Protocol clauses.  "The tube does not carry livestock" already reads like one.
-* A client who issues the order.  One candidate: a rhinestone cattle baron.
+* The emblem in the art drop as the group's badge, worn on hero gear and printed on the cards.
 
 ### Dialogue
 
@@ -158,7 +166,7 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 * Nathan is working through the spine one piece at a time, starting with the overall theme.
 * Names stay open in [design-pillars.md](design-pillars.md) and [roster.md](roster.md).
 * Whether Dr. Zenthraxa is the big boss on the final floor.  The pillars still list the big boss as open.
-* The roster calls the playable characters "mercs."  The story premise calls them heroes.  Which word the game uses is Nathan's call.
+* The story says heroes.  [roster.md](roster.md) still says "mercs."  Changing the word there is Nathan's call.
 
 ---
 
