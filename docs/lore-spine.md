@@ -11,7 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
-| v0.4 | 2026-12-05 | Added Nathan's note on what sells the game, and three story options that await his pick. |
+| v0.4 | 2026-12-05 | Added Nathan's notes on what sells the game and on animation (characters are cards, the environment animates), and three story options that await his pick. |
 | v0.3 | 2026-12-05 | Added Nathan's "Commit" principle: go all in on the style, and let the situation sell a funny visual. |
 | v0.2 | 2026-12-05 | Rewritten to Nathan's correction.  The cow is a MacGuffin and there are many cows.  The game has range.  "Semi-serious" is recorded as his art style term.  Removed the "party is over" framing, the tone rules, the single-cow backstory, the style fences, and every comment on existing art.  Claudia's ideas moved to an options menu. |
 | v0.1 | 2026-12-05 | First draft. |
@@ -63,7 +63,9 @@
 
 ### What sells the game
 
-* The art has little animation beyond icons.  The cards, the rooms, and the gameplay sell the game.
+* The characters are cards.  Heroes and creatures get no animation, and nothing gets complex animation.
+* Environmental animation is welcome and helps sell the game: lights, machines, fire, a tiny rat.
+* The cards, the rooms, and the gameplay sell the game.
 * The story spine comes next, and it will adjust some of the art.
 * How inventory works gets decided later.
 
