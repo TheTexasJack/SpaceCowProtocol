@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.6
+**Document version:** v0.7
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.7 | 2026-12-05 | Added the enemy, set by Nathan: the enemies are vast and not all connected, and the main enemy is Hexavex the Vile. |
 | v0.6 | 2026-12-05 | Removed the cowbells at Nathan's direction: the bell in The Last Song, the bell added to the Shop music, and the cowbell part in the music options.  His reason: they lean toward a music-based game, and this is a dungeon game with music. |
 | v0.5 | 2026-12-05 | Added Nathan's story premise: the cows are super intelligent, the player never learns why they do what they do, and heroes rescue them because they are in trouble.  The three story options became optional pieces that build on it. |
 | v0.4 | 2026-12-05 | Added Nathan's notes on what sells the game and on animation (characters are cards, the environment animates), and three story options that await his pick. |
@@ -66,6 +67,13 @@
 * The player never understands why the cows are always wandering off, getting cownapped, or just grazing in fields.
 * The cows are rescued because they are in trouble, and that is what heroes do.
 
+### The enemy
+
+* The enemies are vast.  Not all of them are connected.
+* The main enemy is Hexavex the Vile.
+* She is desperate to understand the immense intelligence of the cows.
+* In that desperation she releases hordes of creatures to stop the heroes from recovering the cows.
+
 ### Aliens
 
 * More than green aliens.  Whatever aliens fit the theme.
@@ -92,6 +100,13 @@ Each one is optional.  Nothing here is assumed.
   * The Last Song: a disco tyrant believes the herd is the missing piece of one record and is collecting cows to finish it.
   * The Sacred Herd: each world keeps one spacecow as the living seal of the galactic peace, and a warlord is taking them one by one.
 * **The Protocol in one line.**  "A cow is in trouble.  Heroes go."
+
+Details for Hexavex, each optional:
+
+* **She never finds out either.**  She asks the same question the player asks, and the game answers neither of them.
+* **Hexagons mark her territory.**  Her name offers a motif: honeycomb panels, six-sided screens, her emblem.  A room reads as hers at a glance.
+* **Her rooms show the desperation.**  Labs, observation windows, boards of crossed-out theories.
+* **A roster tag.**  Each monster family gets marked as hers or as unconnected.
 
 ---
 
@@ -139,6 +154,8 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 
 * Nathan is working through the spine one piece at a time, starting with the overall theme.
 * Names stay open in [design-pillars.md](design-pillars.md) and [roster.md](roster.md).
+* Whether Hexavex is the big boss on the final floor.  The pillars still list the big boss as open.
+* A name check on "Hexavex" before the name goes on a card.
 * The roster calls the playable characters "mercs."  The story premise calls them heroes.  Which word the game uses is Nathan's call.
 
 ---
