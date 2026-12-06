@@ -1,8 +1,8 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.1
+**Document version:** v0.2
 **Status:** Approved decisions from the 2026-12-05 design session
-**Companion docs:** [roster.md](roster.md)
+**Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
 ---
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.2 | 2026-12-05 | There are many cows, and the text now says so.  Open items updated for the lore spine: hero names are set, and Dr. Zenthraxa is the story boss and is never faced. |
 | v0.1 | 2026-12-05 | First write-up of every decision locked in the kickoff session. |
 
 ---
@@ -18,11 +19,11 @@
 
 ### Premise
 
-A silly space alien and cow game.  The cow is missing, and rescuing her is the point of the game.  It started from HeroQuest-style mechanics and has become a roguelike: HeroQuest's combat dice math, search actions, rooms revealed through fog of war, card feel, and the shop between adventures carry over.
+A silly space alien and cow game.  Cows go missing, and rescuing them is the point of the game.  There are many cows.  It started from HeroQuest-style mechanics and has become a roguelike: HeroQuest's combat dice math, search actions, rooms revealed through fog of war, card feel, and the shop between adventures carry over.
 
 ### Core loop
 
-Go in, collect loot, find the cow, get out.  Return to the Shop, buy gear, level up, then dive deeper to find the cow again.  Repeat until the big boss on the final floor is beaten.  The final floor depth is still to be decided.
+Go in, collect loot, find a cow, get out.  Return to the Shop, buy gear, level up, then dive deeper to find the next cow.  Repeat until the big boss on the final floor is beaten.  The final floor depth is still to be decided.
 
 ### Players
 
@@ -45,7 +46,7 @@ No game master.  The PC runs every enemy through enemy AI.
 * On death, the hero's gear stays on the floor where they died.  Something spawns with the corpse to guard it.
 * The hero is cloned and goes again.  The cloner lives at the Shop, so every death routes back through the store to re-gear.
 * Tube stations unlock before boss doors and at milestone floors.  Each dive starts from the deepest unlocked station.
-* The tube does not carry livestock.  Once the hero has the cow, they walk her out.
+* The tube does not carry livestock.  Once the hero has a cow, they walk it out.
 * Basic starter gear is free and has no resale value, so a hero is never stuck without equipment.
 * Saving at any time is supported.  A death still respawns the hero without their gear.
 
@@ -54,7 +55,7 @@ No game master.  The PC runs every enemy through enemy AI.
 * Floors are built by logical randomizers, with a few hand-built set pieces dropped in.
 * Teleporters replace stairs.  A classic teleporter-maze floor is a possible special level.
 * Map size is free of board-game limits.
-* The cow shows up roughly every three floors, with the exact cadence set in testing.
+* A cow shows up roughly every three floors, with the exact cadence set in testing.
 * Rooms come from sliced room kits (corners, edges, a mitered inner corner, and floor) and can be rebuilt at any size or shape.  A visible grid overlay is optional.
 
 ### Art
@@ -106,12 +107,12 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * What happens on a second death before the first gear pile is recovered
 * Whether currency drops with the gear
 * Cow cadence tuning
-* Final floor depth and the big boss
+* Final floor depth and the big boss.  The big boss is someone other than Dr. Zenthraxa, who is the story boss and is never faced.
 * "Alien orcs": the Greys reworked, or a separate brute race
 * Which boss beast goes in the prototype
 * Canon render picks for the Scout and the Psion
 * Stats for heroes and monsters
-* Names and lore: the cow, the client, hero callsigns, monster names
+* Monster names.  Hero names are set in [roster.md](roster.md), and the story is set in [lore-spine.md](lore-spine.md).
 * Scope of the web test
 
 ---
