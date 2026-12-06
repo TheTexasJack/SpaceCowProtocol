@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.10
+**Document version:** v0.11
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.11 | 2026-12-05 | Added proposed names and strengths for the eight heroes, for Nathan to edit. |
 | v0.10 | 2026-12-05 | Added the heroes, set by Nathan: the crew belongs to the Unified Worlds Alliance, and the SpaceCow Protocol is an elite group of heroes selected to rescue the universe's greatest minds.  Dropped the client option, which this replaces. |
 | v0.9 | 2026-12-05 | Nathan confirmed the spelling "Zenthraxa."  Any other spelling is a typo. |
 | v0.8 | 2026-12-05 | Nathan renamed the main enemy to Dr. Zenthraxa the Vile and added that she is female, smart, and envious of the cows.  Dropped the name check and the hexagon motif, which belonged to the old name. |
@@ -118,6 +119,25 @@ Details for Dr. Zenthraxa, each optional:
 * **Her rooms show the desperation.**  Labs, observation windows, boards of crossed-out theories.
 * **Diplomas on every wall.**  Her rooms are lined with degrees and awards, and her title is always given in full.
 * **A roster tag.**  Each monster family gets marked as hers or as unconnected.
+
+---
+
+## Hero names and strengths (offers from Claudia, for Nathan to edit)
+
+The roles, species, and looks are Nathan's, from [roster.md](roster.md).  The roster had no names, so every name here is an offer.  "Strength" is read as what each hero does best.
+
+| Role (Nathan's) | Name | Alternate | Strength |
+| --- | --- | --- | --- |
+| Soldier | Captain Cole Maddox | Major Dane Corvus | Firepower.  Hits hard at range and can take a hit. |
+| Engineer | Chief Roxie Vega | Chief Gloria Sparks | Machines.  Doors, traps, and terminals. |
+| Scout | Rishka Tal | Sable Quickstep | Speed and stealth.  Moves fast and finds what others miss. |
+| Psion | Aurelia of the Violet Tide | Oracle Lumo | Mind powers.  Strikes and controls from afar. |
+| Synth | VOX-7 | CY-2, "Cy" | Support.  Shields, repairs, and boosts. |
+| Marksman | Sirocco | Mesa Kane | Reach.  Hits from farther than anyone. |
+| Heavy | Sergeant Gunnar Redbraid | Sergeant Bruno Gantry | Close combat.  Hits hardest up close and soaks damage. |
+| Xeno-scientist | Dr. Ylva Morrow | Dr. Farkas Vale | Healing.  Patches wounds and knows the creatures. |
+
+The pattern is earnest TV space adventure: Alliance ranks for the humans and the dwarf, a designation for the android, one mystic title, and one callsign.  The ranks can come off.
 
 ---
 
