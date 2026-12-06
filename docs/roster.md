@@ -1,8 +1,17 @@
 # The SpaceCow Protocol: Roster
 
-**Document version:** v0.1
-**Status:** Approved list, 2026-12-05
+**Document version:** v0.2
+**Status:** Mercs approved.  Monsters reopened as draft, 2026-12-05.
 **Covers:** Mercs, the cow, monster families, the prototype monster set, and boss beasts
+
+---
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| v0.2 | 2026-12-05 | Monster families, prototype monsters, and boss breath weapons moved back to draft for another pass.  Added the semi-serious art direction and the Skeleton Spacer nod. |
+| v0.1 | 2026-12-05 | First approved list. |
 
 ---
 
@@ -29,8 +38,9 @@ Eight mercs on the roster.  The prototype ships with four of them.
 
 Role names for the four "Later" mercs are working names.
 
-### Art notes
+### Art notes (approved)
 
+* House style is semi-serious sci-fi.  Card art carries the feel, and board tokens are derived from the card art to match.
 * Source art: `Eight Galactic Heroes Character Sheet.png`, plus repeat renders of the Scout, Psion, Synth, and Xeno-scientist on the five lineup sheets.
 * One canon render per merc.  Variants get used where they match the canon.  This is a guide, applied with judgment.
 * Board pieces are headshot tokens.  Full art goes on cards.
@@ -44,7 +54,27 @@ The objective of every mission.  She shows up on the poster, the logo, a card ba
 
 ---
 
-## Monster families (approved)
+## Ground rules (approved)
+
+* HeroQuest stat lines are balance anchors only.  SpaceCow numbers get tuned in the stats step.
+* Special abilities are written in our own words.
+* Every name in the game is original.  HeroQuest, Games Workshop, and other third-party names appear in this document only as reference anchors.
+
+---
+
+## Monsters (approved so far)
+
+* All enemies get recreated with new art in the semi-serious house style.  The existing sprite sheets serve as concept material.
+* The extra creatures on the five lineup sheets get extracted as the boss creatures.
+* The Skeleton Spacer carries a nod to the skeleton in a space suit from Doctor Who's "Silence in the Library": "Hey, who turned out the lights?"
+
+---
+
+## Monsters: DRAFT (reopened for another pass)
+
+> Everything in this section was approved in v0.1 and reopened in v0.2.  Treat it as draft until the next pass.
+
+### Monster families (draft)
 
 | HeroQuest family | SpaceCow family | Members | Status |
 | --- | --- | --- | --- |
@@ -60,9 +90,7 @@ The objective of every mission.  She shows up on the poster, the logo, a card ba
 | Elven | **Rival merc crew** | A rival team also after the cow | Later |
 | Skaven | Cut | | Cut |
 
----
-
-## Prototype monsters (approved)
+### Prototype monsters (draft)
 
 Eight monster types, anchored to the HeroQuest base box.
 
@@ -77,13 +105,11 @@ Eight monster types, anchored to the HeroQuest base box.
 | Dread Warrior | Saucer Knight | Armored elite |
 | Gargoyle | Crystal Sentinel | A statue that wakes up |
 
----
+### Boss beasts (draft breath weapons)
 
-## Boss beasts (approved)
+One species in five forms.
 
-One species in five forms, each with one breath weapon.
-
-| Beast | Breath | Source art |
+| Beast | Breath (draft) | Source art |
 | --- | --- | --- |
 | Red-striped salamander | Fire | `Sci-Fi Fantasy Creature Lineup-5.png` |
 | Blue-spined raptor | Lightning | `Sci-Fi Fantasy Character Lineup-3.png` |
@@ -95,21 +121,14 @@ The two "Lineup" files carry a non-breaking hyphen in "Sci-Fi" in the original a
 
 ---
 
-## Ground rules (approved)
-
-* HeroQuest stat lines are balance anchors only.  SpaceCow numbers get tuned in the stats step.
-* Special abilities are written in our own words.
-* Every name in the game is original.  HeroQuest, Games Workshop, and other third-party names appear in this document only as reference anchors.
-
----
-
 ## Open
 
-* The cow's name
-* The client who hires the mercs
+* Which monsters make the final list (next pass)
+* "Alien orcs": the Greys reworked with orc energy, or a separate brute race alongside them
 * Which boss beast goes in the prototype
 * Canon render picks for the Scout and the Psion (six renders each)
-* Stats for mercs and monsters (next layer)
+* Stats for mercs and monsters (later layer)
+* Names and lore, including the cow's name and the client who hires the mercs (after the key design points)
 
 ---
 
@@ -135,3 +154,11 @@ Some reveals turn out to be fakes: a mimic, a hologram, or a grey in a cow costu
 ### Suggested: monster style direction
 
 Give the monsters a 1950s B-movie twist (bug-eyed saucer men, brains in jars, ray guns) so they read less like generic AI sci-fi.  The pixel sprite sheets serve as a design catalog for picking concepts.
+
+### Suggested: lights out
+
+A ship-power event kills the lights, the Skeleton Spacers get up, and the fog of war closes back in.
+
+### Suggested: last-words radio loops
+
+The Skeleton Spacers' suit radios loop their last words when heroes enter a dark room.  "Hey, who turned out the lights?" leads, with original lines alongside it, such as "I can hear the bell…", "She went that way!", and "Is that… a cow?"  Voiced lines are a fit for ElevenLabs.
