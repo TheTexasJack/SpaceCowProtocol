@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.5
+**Document version:** v0.6
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.6 | 2026-12-05 | Removed the cowbells at Nathan's direction: the bell in The Last Song, the bell added to the Shop music, and the cowbell part in the music options.  His reason: they lean toward a music-based game, and this is a dungeon game with music. |
 | v0.5 | 2026-12-05 | Added Nathan's story premise: the cows are super intelligent, the player never learns why they do what they do, and heroes rescue them because they are in trouble.  The three story options became optional pieces that build on it. |
 | v0.4 | 2026-12-05 | Added Nathan's notes on what sells the game and on animation (characters are cards, the environment animates), and three story options that await his pick. |
 | v0.3 | 2026-12-05 | Added Nathan's "Commit" principle: go all in on the style, and let the situation sell a funny visual. |
@@ -74,6 +75,7 @@
 * The characters are cards.  Heroes and creatures get no animation, and nothing gets complex animation.
 * Environmental animation is welcome and helps sell the game: lights, machines, fire, a tiny rat.
 * The cards, the rooms, and the gameplay sell the game.
+* It is a dungeon game with music, and it stays one.  Ideas that lean toward a music-based game are out.
 * The story spine comes next, and it will adjust some of the art.
 * How inventory works gets decided later.
 
@@ -87,9 +89,8 @@ Each one is optional.  Nothing here is assumed.
 * **The cows never explain themselves.**  They do not speak to the player.
 * **Three rumors.**  Each alien people acts on its own theory about the cows, and the game confirms none of them.
   * The Milk Run: spacecow milk is the only fuel that moves a starship, and a saucer cartel is rustling the herd to own the supply.
-  * The Last Song: every spacecow wears a bell tuned to one note, and a disco tyrant is collecting the herd to finish one record.
+  * The Last Song: a disco tyrant believes the herd is the missing piece of one record and is collecting cows to finish it.
   * The Sacred Herd: each world keeps one spacecow as the living seal of the galactic peace, and a warlord is taking them one by one.
-* **From The Last Song.**  Each rescued cow adds its bell to the music at the Shop, so progress can be heard.
 * **The Protocol in one line.**  "A cow is in trouble.  Heroes go."
 
 ---
@@ -120,7 +121,6 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 
 * Layers that follow the action: pads and a slow arpeggio for the quiet and spooky stretches, full four on the floor for the exciting ones, the orchestra for bosses.
 * Music heard through the walls, muffled until the door opens.
-* A cowbell part that fades in as a cow gets closer.
 * Sound effects tuned to the key of the music.
 
 ### The Protocol
