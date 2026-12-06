@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.7
+**Document version:** v0.8
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,7 +11,8 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
-| v0.7 | 2026-12-05 | Added the enemy, set by Nathan: the enemies are vast and not all connected, and the main enemy is Hexavex the Vile. |
+| v0.8 | 2026-12-05 | Nathan renamed the main enemy to Dr. Zenthraxa the Vile and added that she is female, smart, and envious of the cows.  Dropped the name check and the hexagon motif, which belonged to the old name. |
+| v0.7 | 2026-12-05 | Added the enemy, set by Nathan: the enemies are vast and not all connected, with one main enemy. |
 | v0.6 | 2026-12-05 | Removed the cowbells at Nathan's direction: the bell in The Last Song, the bell added to the Shop music, and the cowbell part in the music options.  His reason: they lean toward a music-based game, and this is a dungeon game with music. |
 | v0.5 | 2026-12-05 | Added Nathan's story premise: the cows are super intelligent, the player never learns why they do what they do, and heroes rescue them because they are in trouble.  The three story options became optional pieces that build on it. |
 | v0.4 | 2026-12-05 | Added Nathan's notes on what sells the game and on animation (characters are cards, the environment animates), and three story options that await his pick. |
@@ -70,7 +71,8 @@
 ### The enemy
 
 * The enemies are vast.  Not all of them are connected.
-* The main enemy is Hexavex the Vile.
+* The main enemy is Dr. Zenthraxa the Vile.  The title is formal.
+* She is female, smart, and envious of the cows.
 * She is desperate to understand the immense intelligence of the cows.
 * In that desperation she releases hordes of creatures to stop the heroes from recovering the cows.
 
@@ -101,11 +103,11 @@ Each one is optional.  Nothing here is assumed.
   * The Sacred Herd: each world keeps one spacecow as the living seal of the galactic peace, and a warlord is taking them one by one.
 * **The Protocol in one line.**  "A cow is in trouble.  Heroes go."
 
-Details for Hexavex, each optional:
+Details for Dr. Zenthraxa, each optional:
 
 * **She never finds out either.**  She asks the same question the player asks, and the game answers neither of them.
-* **Hexagons mark her territory.**  Her name offers a motif: honeycomb panels, six-sided screens, her emblem.  A room reads as hers at a glance.
 * **Her rooms show the desperation.**  Labs, observation windows, boards of crossed-out theories.
+* **Diplomas on every wall.**  Her rooms are lined with degrees and awards, and her title is always given in full.
 * **A roster tag.**  Each monster family gets marked as hers or as unconnected.
 
 ---
@@ -154,8 +156,8 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 
 * Nathan is working through the spine one piece at a time, starting with the overall theme.
 * Names stay open in [design-pillars.md](design-pillars.md) and [roster.md](roster.md).
-* Whether Hexavex is the big boss on the final floor.  The pillars still list the big boss as open.
-* A name check on "Hexavex" before the name goes on a card.
+* The spelling of her name: "Zenthraxa" or "Zentraxa."  This draft uses "Zenthraxa" until Nathan confirms.
+* Whether Dr. Zenthraxa is the big boss on the final floor.  The pillars still list the big boss as open.
 * The roster calls the playable characters "mercs."  The story premise calls them heroes.  Which word the game uses is Nathan's call.
 
 ---
