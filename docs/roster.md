@@ -1,8 +1,8 @@
 # The SpaceCow Protocol: Roster
 
-**Document version:** v0.3
+**Document version:** v0.4
 **Status:** Mercs approved.  Monsters reopened as draft, 2026-12-05.
-**Companion docs:** [design-pillars.md](design-pillars.md)
+**Companion docs:** [design-pillars.md](design-pillars.md), [lore-spine.md](lore-spine.md)
 **Covers:** Mercs, the cow, monster families, the prototype monster set, and boss beasts
 
 ---
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.4 | 2026-12-05 | Hero names set by Nathan, with a strength for each.  The story, the SpaceCow Protocol group, and the main enemy live in lore-spine.md. |
 | v0.3 | 2026-12-05 | Premise updated to the solo roguelike: the player picks one hero, and the prototype offers four.  Carry bonus parked for two-player.  Expansion note reworded. |
 | v0.2 | 2026-12-05 | Monster families, prototype monsters, and boss breath weapons moved back to draft for another pass.  Added the semi-serious art direction and the Skeleton Spacer nod. |
 | v0.1 | 2026-12-05 | First approved list. |
@@ -29,16 +30,18 @@ The carry bonus (approved in v0.1 for co-op) is parked for two-player: whoever p
 
 Eight mercs on the roster.  The prototype offers four of them as the player's hero choices.
 
-| # | Merc | Art | Role | Prototype choice |
-| --- | --- | --- | --- | --- |
-| 1 | Soldier | Bearded human, red cape, power armor, heavy rifle | Ranged bruiser | Later |
-| 2 | Engineer | Curly-haired woman, goggles, yellow overalls, giant wrench, holo-tablet | Traps, doors, hacking | **Yes** |
-| 3 | Scout | Tabby cat, blue scarf, braid, energy dagger | Fast, sneaky, searches | **Yes** |
-| 4 | Psion | Jellyfish alien, purple tentacles, robes, holo-card | Caster | **Yes** |
-| 5 | Synth | White and yellow android, single cyan eye, holo-card | Support | Later |
-| 6 | Marksman | Hooded sniper, patterned poncho, red mask | Long range | Later |
-| 7 | Heavy | Red-braided dwarf, goggles, power armor, power hammer | Melee bruiser | **Yes** |
-| 8 | Xeno-scientist | Wolf, white lab coat, vials, glowing orb | Medic and caster | Later |
+| # | Merc | Name | Art | Role | Strength | Prototype choice |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Soldier | Captain Wes Gravity | Bearded human, red cape, power armor, heavy rifle | Ranged bruiser | Firepower.  Hits hard at range and can take a hit. | Later |
+| 2 | Engineer | Chief Roxie Hexspring | Curly-haired woman, goggles, yellow overalls, giant wrench, holo-tablet | Traps, doors, hacking | Machines.  Doors, traps, and terminals. | **Yes** |
+| 3 | Scout | Rishka Tali | Tabby cat, blue scarf, braid, energy dagger | Fast, sneaky, searches | Speed and stealth.  Moves fast and finds what others miss. | **Yes** |
+| 4 | Psion | Cephalon | Jellyfish alien, purple tentacles, robes, holo-card | Caster | Mind powers.  Strikes and controls from afar. | **Yes** |
+| 5 | Synth | M3-W1 | White and yellow android, single cyan eye, holo-card | Support | Support.  Shields, repairs, and boosts. | Later |
+| 6 | Marksman | Sirocco | Hooded sniper, patterned poncho, red mask | Long range | Reach.  Hits from farther than anyone. | Later |
+| 7 | Heavy | Gunnery Sgt. Ermess | Red-braided dwarf, goggles, power armor, power hammer | Melee bruiser | Close combat.  Hits hardest up close and soaks damage. | **Yes** |
+| 8 | Xeno-scientist | Dr. Voyell Gehirn | Wolf, white lab coat, vials, glowing orb | Medic and caster | Healing.  Patches wounds and knows the creatures. | Later |
+
+Names were set by Nathan on 2026-12-05.  "Gunnery Sgt. Ermess" is a nod to Gunnery Sergeant Hartman.  In the story these eight are heroes of the SpaceCow Protocol, an elite group in the Unified Worlds Alliance.  See [lore-spine.md](lore-spine.md).
 
 Role names for the four "Later" mercs are working names.
 
@@ -132,7 +135,7 @@ The two "Lineup" files carry a non-breaking hyphen in "Sci-Fi" in the original a
 * Which boss beast goes in the prototype
 * Canon render picks for the Scout and the Psion (six renders each)
 * Stats for mercs and monsters (later layer)
-* Names and lore, including the cow's name and the client who hires the mercs (after the key design points)
+* Monster names.  Hero names are set above.  The story, the heroes' group, and the main enemy live in [lore-spine.md](lore-spine.md).
 
 ---
 
