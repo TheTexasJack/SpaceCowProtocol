@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.3
+**Document version:** v0.4
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.4 | 2026-12-05 | Added Nathan's note on what sells the game, and three story options that await his pick. |
 | v0.3 | 2026-12-05 | Added Nathan's "Commit" principle: go all in on the style, and let the situation sell a funny visual. |
 | v0.2 | 2026-12-05 | Rewritten to Nathan's correction.  The cow is a MacGuffin and there are many cows.  The game has range.  "Semi-serious" is recorded as his art style term.  Removed the "party is over" framing, the tone rules, the single-cow backstory, the style fences, and every comment on existing art.  Claudia's ideas moved to an options menu. |
 | v0.1 | 2026-12-05 | First draft. |
@@ -59,6 +60,47 @@
 ### Aliens
 
 * More than green aliens.  Whatever aliens fit the theme.
+
+### What sells the game
+
+* The art has little animation beyond icons.  The cards, the rooms, and the gameplay sell the game.
+* The story spine comes next, and it will adjust some of the art.
+* How inventory works gets decided later.
+
+---
+
+## Story options (awaiting Nathan's pick)
+
+Nathan's three questions: what is the SpaceCow Protocol, why are the spacecows being taken, and why are the heroes getting them back.  Each option answers all three.  Parts can be mixed.
+
+### 1. The Milk Run
+
+The gas lines of 1979, in space.
+
+* **Why they are taken:** spacecow milk is the only fuel that moves a starship.  There is a shortage, and a saucer cartel is rustling every cow it can to own the supply.
+* **The Protocol:** the emergency law that answers it.  Any licensed crew may go in, and it gets paid per head brought back.
+* **Why the heroes:** the bounty, and because nobody flies without the herd, the heroes included.
+* **Cards and rooms:** ration stamps, fuel gauges, milking parlors turned into refineries.
+
+### 2. The Last Song
+
+The theme becomes the plot.
+
+* **Why they are taken:** every spacecow wears a bell tuned to one note.  A disco tyrant is collecting the herd to finish one record, a groove that makes the whole galaxy dance to their beat.
+* **The Protocol:** the standing order of the free worlds to get the bells back before the song is finished.
+* **Why the heroes:** they are paid per cow, and every cow brought home pulls a note out of the song.
+* **Cards and rooms:** sheet music, studios, speaker stacks, dance floors.  Each rescued cow adds its bell to the music at the Shop, so progress can be heard.
+
+### 3. The Sacred Herd
+
+The cow sits where the captured princess sits in a space opera.
+
+* **Why they are taken:** each world keeps one spacecow as the living seal of the galactic peace.  A warlord is taking them one by one, and when the last is gone the treaty is void.
+* **The Protocol:** the rescue clause of the treaty.  Fleets cannot cross the border without starting the war, so the clause sends freelancers.
+* **Why the heroes:** they are deniable, they are paid, and they are the only ones allowed to go.
+* **Cards and rooms:** royal seals, embassy lounges, throne rooms.
+
+Claudia's pick is option 2.  It is the only one where space disco is the story itself, and it pays off in sound.
 
 ---
 
