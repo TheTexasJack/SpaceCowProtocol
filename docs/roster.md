@@ -1,9 +1,9 @@
 # The SpaceCow Protocol: Roster
 
-**Document version:** v0.4
+**Document version:** v0.5
 **Status:** Mercs approved.  Monsters reopened as draft, 2026-12-05.
 **Companion docs:** [design-pillars.md](design-pillars.md), [lore-spine.md](lore-spine.md)
-**Covers:** Mercs, the cow, monster families, the prototype monster set, and boss beasts
+**Covers:** Mercs, the cows, monster families, the prototype monster set, and boss beasts
 
 ---
 
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.5 | 2026-12-05 | There are many cows, and the text now says so.  Recorded that the mercs are a mercenary group assembled as the SpaceCow Protocol, so "mercs" and "heroes" are both true. |
 | v0.4 | 2026-12-05 | Hero names set by Nathan, with a strength for each.  The story, the SpaceCow Protocol group, and the main enemy live in lore-spine.md. |
 | v0.3 | 2026-12-05 | Premise updated to the solo roguelike: the player picks one hero, and the prototype offers four.  Carry bonus parked for two-player.  Expansion note reworded. |
 | v0.2 | 2026-12-05 | Monster families, prototype monsters, and boss breath weapons moved back to draft for another pass.  Added the semi-serious art direction and the Skeleton Spacer nod. |
@@ -20,9 +21,9 @@
 
 ## Premise (approved)
 
-A silly space alien and cow roguelike.  The cow is missing, and rescuing her is the point of the game.  The player chooses one hero, goes in, collects loot, finds the cow, and gets out.  The full loop, player count, turns, and death rules live in [design-pillars.md](design-pillars.md).
+A silly space alien and cow roguelike.  Cows go missing, and rescuing them is the point of the game.  There are many cows, which is why the mercs keep going back in.  The player chooses one hero, goes in, collects loot, finds a cow, and gets out.  The full loop, player count, turns, and death rules live in [design-pillars.md](design-pillars.md).
 
-The carry bonus (approved in v0.1 for co-op) is parked for two-player: whoever personally hauls the cow out earns it, while both players still win or lose together.
+The carry bonus (approved in v0.1 for co-op) is parked for two-player: whoever personally hauls a cow out earns it, while both players still win or lose together.
 
 ---
 
@@ -41,7 +42,7 @@ Eight mercs on the roster.  The prototype offers four of them as the player's he
 | 7 | Heavy | Gunnery Sgt. Ermess | Red-braided dwarf, goggles, power armor, power hammer | Melee bruiser | Close combat.  Hits hardest up close and soaks damage. | **Yes** |
 | 8 | Xeno-scientist | Dr. Voyell Gehirn | Wolf, white lab coat, vials, glowing orb | Medic and caster | Healing.  Patches wounds and knows the creatures. | Later |
 
-Names were set by Nathan on 2026-12-05.  "Gunnery Sgt. Ermess" is a nod to Gunnery Sergeant Hartman.  In the story these eight are heroes of the SpaceCow Protocol, an elite group in the Unified Worlds Alliance.  See [lore-spine.md](lore-spine.md).
+Names were set by Nathan on 2026-12-05.  "Gunnery Sgt. Ermess" is a nod to Gunnery Sergeant Hartman.  They are a mercenary group assembled as the SpaceCow Protocol, an elite group of heroes in the Unified Worlds Alliance.  "Mercs" and "heroes" are both true.  See [lore-spine.md](lore-spine.md).
 
 Role names for the four "Later" mercs are working names.
 
@@ -55,9 +56,9 @@ Role names for the four "Later" mercs are working names.
 
 ---
 
-## The cow
+## The cows
 
-The objective of every mission.  She shows up on the poster, the logo, a card back, and ten renders, and nowhere on the board until someone finds her.
+A cow is the objective of every mission.  There are many cows, and each one is the thing the mercs take back.  Cows show up on the poster, the logo, a card back, and ten renders, and nowhere on the board until someone finds one.
 
 ---
 
@@ -94,7 +95,7 @@ The objective of every mission.  She shows up on the poster, the logo, a card ba
 | Elementals | **Anomalies** | Void, plasma, crystal, gravity | Later |
 | Arctic | **Cryo Deck** | A gremlin that steals gear, a freezer yeti | Expansion |
 | Henchmen | **Hired help** | Security bot, cargo drone | Later |
-| Elven | **Rival merc crew** | A rival team also after the cow | Later |
+| Elven | **Rival merc crew** | A rival team also after the cows | Later |
 | Skaven | Cut | | Cut |
 
 ### Prototype monsters (draft)
@@ -106,7 +107,7 @@ Eight monster types, anchored to the HeroQuest base box.
 | Goblin | Grey Drone | Fast, fragile, everywhere |
 | Orc | Grey Trooper | Ray-gun line infantry |
 | Abomination | Goo Cube | Slow, tough, gross |
-| Skeleton | Skeleton Spacer | The last team hired to rescue the cow |
+| Skeleton | Skeleton Spacer | The last team hired to rescue a cow |
 | Zombie | Abductee Zombie | A failed experiment |
 | Mummy | Cryo-Mummy | Freezer-burned and foil-wrapped |
 | Dread Warrior | Saucer Knight | Armored elite |

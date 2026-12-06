@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.13
+**Document version:** v0.14
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.14 | 2026-12-05 | Nathan's calls on the follow-ups: "mercs" and "heroes" are both true, and Dr. Zenthraxa is the story boss and is never faced.  The roster and pillars now say there are many cows. |
 | v0.13 | 2026-12-05 | Nathan set the final names for all eight heroes.  They are also recorded in roster.md v0.4. |
 | v0.12 | 2026-12-05 | Nathan set two hero names: the Synth is M3-W1 and the Psion is Cephalon.  The other six names were scrubbed of stock AI name picks at his request. |
 | v0.11 | 2026-12-05 | Added proposed names and strengths for the eight heroes, for Nathan to edit. |
@@ -71,6 +72,7 @@
 * The crew is a member of the Unified Worlds Alliance.
 * The heroes are members of the SpaceCow Protocol, an elite group of heroes selected to rescue the universe's greatest minds.
 * When the cows are in trouble, the heroes are there to save the day.
+* They are a mercenary group assembled as the SpaceCow Protocol.  "Mercs" and "heroes" are both true.
 * Claudia's reading: the name covers both the rescue order and the group that carries it out.  Correct it if it is wrong.
 
 ### The story
@@ -87,6 +89,7 @@
 * She is female, smart, and envious of the cows.
 * She is desperate to understand the immense intelligence of the cows.
 * In that desperation she releases hordes of creatures to stop the heroes from recovering the cows.
+* She is the story boss.  The heroes never face her.
 
 ### Aliens
 
@@ -188,9 +191,7 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 
 * Nathan is working through the spine one piece at a time, starting with the overall theme.
 * Names stay open in [design-pillars.md](design-pillars.md) and [roster.md](roster.md).
-* Whether Dr. Zenthraxa is the big boss on the final floor.  The pillars still list the big boss as open.
-* The story says heroes.  [roster.md](roster.md) still says "mercs."  Changing the word there is Nathan's call.
-* [roster.md](roster.md) and [design-pillars.md](design-pillars.md) still describe a single cow.  The spine says there are many.  Bringing those docs in line is a follow-up for Nathan's call.
+* The big boss on the final floor is still open in [design-pillars.md](design-pillars.md).
 
 ---
 
