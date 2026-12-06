@@ -11,3 +11,7 @@ Thumbs.db
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Node and build output
+node_modules/
+dist/

@@ -17,6 +17,7 @@ Status: design phase.  A single-room web test (movement, ambient sound, basic co
 | --- | --- |
 | `docs/` | Design notes and the art asset inventory |
 | `art/` | Source art, organized by category (added once the art pipeline is settled) |
+| `prototype/web-test/` | The one-room web test (Phaser, TypeScript, Vite).  Merges to `main` publish it to https://thetexasjack.github.io/SpaceCowProtocol/ |
 | `reference/` | Local only research material.  This folder is ignored by git and never published. |
 
 ## Ground rules
