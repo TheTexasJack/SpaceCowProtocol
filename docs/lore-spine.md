@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.8
+**Document version:** v0.9
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.9 | 2026-12-05 | Nathan confirmed the spelling "Zenthraxa."  Any other spelling is a typo. |
 | v0.8 | 2026-12-05 | Nathan renamed the main enemy to Dr. Zenthraxa the Vile and added that she is female, smart, and envious of the cows.  Dropped the name check and the hexagon motif, which belonged to the old name. |
 | v0.7 | 2026-12-05 | Added the enemy, set by Nathan: the enemies are vast and not all connected, with one main enemy. |
 | v0.6 | 2026-12-05 | Removed the cowbells at Nathan's direction: the bell in The Last Song, the bell added to the Shop music, and the cowbell part in the music options.  His reason: they lean toward a music-based game, and this is a dungeon game with music. |
@@ -71,7 +72,7 @@
 ### The enemy
 
 * The enemies are vast.  Not all of them are connected.
-* The main enemy is Dr. Zenthraxa the Vile.  The title is formal.
+* The main enemy is Dr. Zenthraxa the Vile.  The title is formal.  The spelling is "Zenthraxa," and any other spelling is a typo.
 * She is female, smart, and envious of the cows.
 * She is desperate to understand the immense intelligence of the cows.
 * In that desperation she releases hordes of creatures to stop the heroes from recovering the cows.
@@ -156,7 +157,6 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 
 * Nathan is working through the spine one piece at a time, starting with the overall theme.
 * Names stay open in [design-pillars.md](design-pillars.md) and [roster.md](roster.md).
-* The spelling of her name: "Zenthraxa" or "Zentraxa."  This draft uses "Zenthraxa" until Nathan confirms.
 * Whether Dr. Zenthraxa is the big boss on the final floor.  The pillars still list the big boss as open.
 * The roster calls the playable characters "mercs."  The story premise calls them heroes.  Which word the game uses is Nathan's call.
 
