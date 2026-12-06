@@ -1,8 +1,13 @@
 # The SpaceCow Protocol
 
-A four player, turn based, strategic dungeon crawl set aboard derelict stations and alien ships.  Rooms stay hidden under fog of war until a hero steps through the door.
+A solo, step-based roguelike dungeon crawl set aboard derelict stations and alien ships.  The cow is missing.  Rooms stay hidden under fog of war until a hero steps through the door, and the only way home is out, with the cow.
 
-Status: early setup.  No engine has been chosen yet.
+Status: design phase.  A single-room web test (movement, ambient sound, basic combat) decides the engine.
+
+## Design docs
+
+* [Design pillars](docs/design-pillars.md): every approved decision, open items, and fenced-off suggestions
+* [Roster](docs/roster.md): heroes, monsters, and bosses
 
 ## Repository layout
 

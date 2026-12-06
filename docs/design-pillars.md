@@ -1,0 +1,171 @@
+# The SpaceCow Protocol: Design Pillars
+
+**Document version:** v0.1
+**Status:** Approved decisions from the 2026-12-05 design session
+**Companion docs:** [roster.md](roster.md)
+
+---
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| v0.1 | 2026-12-05 | First write-up of every decision locked in the kickoff session. |
+
+---
+
+## Approved
+
+### Premise
+
+A silly space alien and cow game.  The cow is missing, and rescuing her is the point of the game.  It started from HeroQuest-style mechanics and has become a roguelike: HeroQuest's combat dice math, search actions, rooms revealed through fog of war, card feel, and the shop between adventures carry over.
+
+### Core loop
+
+Go in, collect loot, find the cow, get out.  Return to the Shop, buy gear, level up, then dive deeper to find the cow again.  Repeat until the big boss on the final floor is beaten.  The final floor depth is still to be decided.
+
+### Players
+
+* Solo.  The player chooses one hero.  The prototype offers four heroes to choose from.
+* The build supports two players from the start: a list of players, a turn scheduler over every actor, per-player controls, and a camera that follows the active player.  No networking code yet.
+* Two players come later, by hotseat or web connection.  They share one clock: every step by either player moves the world forward, so a player standing still can get ganked while the other runs around.
+* Four players stay possible after two players work.
+
+### Turns
+
+* Step-based, in the style of Sword of Fargoal and Caves of Qud.  The player moves, then the enemies move.
+* A wait key lets the player pass a turn on purpose.  Space is the likely key, pending testing.
+
+### Enemies
+
+No game master.  The PC runs every enemy through enemy AI.
+
+### Death and cloning
+
+* On death, the hero's gear stays on the floor where they died.  Something spawns with the corpse to guard it.
+* The hero is cloned and goes again.  The cloner lives at the Shop, so every death routes back through the store to re-gear.
+* Tube stations unlock before boss doors and at milestone floors.  Each dive starts from the deepest unlocked station.
+* The tube does not carry livestock.  Once the hero has the cow, they walk her out.
+* Basic starter gear is free and has no resale value, so a hero is never stuck without equipment.
+* Saving at any time is supported.  A death still respawns the hero without their gear.
+
+### Maps
+
+* Floors are built by logical randomizers, with a few hand-built set pieces dropped in.
+* Teleporters replace stairs.  A classic teleporter-maze floor is a possible special level.
+* Map size is free of board-game limits.
+* The cow shows up roughly every three floors, with the exact cadence set in testing.
+* Rooms come from sliced room kits (corners, edges, a mitered inner corner, and floor) and can be rebuilt at any size or shape.  A visible grid overlay is optional.
+
+### Art
+
+* House style is semi-serious sci-fi.  Card art carries the feel.
+* Board pieces are headshot tokens derived from the card art, in the spirit of HeroQuest's monster chart icons.
+* All enemies get recreated with new art.  The existing sprite sheets serve as concept material.
+* AI-generated art is fine.  The art policy is whatever Nathan approves.
+* Mara handles cheap volume.  Other models and the connected plugins (ElevenLabs, Creative Claw) are available for canon pieces, music, and sound.
+
+### Sound
+
+Sound sells the world.  Nathan's list:
+
+* Alien beeps and boops that sound real
+* A 1970s retro disco feel
+* Floors that creak
+* The ambient echo of skeletons in suits in the next room or in the distance
+* Echo near the teleporters
+* The ting of a fluorescent light
+* The skitter of small rodents, which can also appear as background animations
+* The probe room has to be funnier than South Park's take, with less butt stuff
+
+### Audience
+
+Nathan, his friends, and the shop crowd: roughly 20 to 30 adults.  This is a learning project.
+
+### Engine
+
+A basic web test decides it.  The test is a single room with movement, ambient sounds, and basic combat.  If the result is still jank, the project targets another engine.
+
+### Relationship to Alpha2-Roger
+
+The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and SpaceCow's board-game logic helps prove the idea.
+
+### Test concepts (approved for testing only)
+
+* A spawner in the style of Sword of Fargoal's stairs, tagged "if needed to increase monsters on a floor."  The stairs have since become teleporters.
+
+### Future expansions
+
+* Endless mode after the final boss is beaten.
+* A traitor twist inspired by Betrayal at House on the Hill.  The traitor may have their own agenda against both the heroes and the monsters.  The details get worked out later, with rules of its own.
+
+---
+
+## Open
+
+* What happens on a second death before the first gear pile is recovered
+* Whether currency drops with the gear
+* Cow cadence tuning
+* Final floor depth and the big boss
+* "Alien orcs": the Greys reworked, or a separate brute race
+* Which boss beast goes in the prototype
+* Canon render picks for the Scout and the Psion
+* Stats for heroes and monsters
+* Names and lore: the cow, the client, hero callsigns, monster names
+* Scope of the web test
+
+---
+
+> **Everything below this line is a suggestion from Claudia.  None of it is approved.**
+
+### Suggested: suspend saves
+
+Make "save at any time" a suspend save: save and quit, and loading resumes the game and consumes the save.  This keeps players from reloading to dodge a death, which keeps the death penalty meaningful.
+
+### Suggested: factions in the engine
+
+Every unit belongs to a side, and every side has its own win condition.  Turn order handles three or more sides.  This lets the traitor expansion become a new faction with a new goal.
+
+### Suggested: the logical randomizer
+
+1. Build each floor as a graph first: start, rooms, branches, dead ends, the exit teleporter, and any special rooms the floor needs.
+2. Lay the graph out as rooms from the room kits.
+3. Dress each room by type using rules (a lab gets two to four benches along a wall, a specimen tank, and a terminal).
+4. Run a validation pass: everything reachable, the cow reachable, the exit reachable.
+5. Use seeded randomness so any floor can be reproduced for testing and bug reports.
+
+### Suggested: sound as scouting
+
+Positional audio pans by direction, muffles through closed doors, and echoes near teleporters.  Players hear radio static two rooms away and know Skeleton Spacers are there before the door opens.  This stacks with cowbell clues.
+
+### Suggested: music beats
+
+Low-key 1970s space funk while exploring.  When the cow is found, the disco ball drops and the track goes full four-on-the-floor for the run to the exit.
+
+### Suggested: corpse runs
+
+* The hero's corpse becomes a Skeleton Spacer guarding the gear pile, and its suit radio loops the hero's last words.
+* The skeleton swings the hero's best weapon, so recovery difficulty scales with the gear.
+* A hero who dies carrying the cow loses her to re-abduction, and she gets stashed a floor deeper.
+
+### Suggested: Qud-style environment on a budget
+
+* Tint variants: one painted head, color-shifted into several tiers of the same creature.
+* Room-entry narration and a message log for deadpan flavor text.
+* Searching always reports something, even when nothing is found.
+* Tile states as overlays with one rule each: dark, sparking, venting gas, hull breach, coolant flood, a spilled-milk slick.
+* Ambient audio beds by room type.
+
+### Suggested: probe room options
+
+* The Satisfaction Survey: an endless alien questionnaire.
+* KYC, Know Your Cow: an invasive identity interview.
+* The aliens just want to floss you, aggressively.
+
+### Suggested: enemy targeting
+
+Aliens prioritize the cow carrier and the cowbell.
+
+### Suggested: teleporter spawner
+
+The test-concept spawner fits the setting as a teleporter that beams in reinforcements.

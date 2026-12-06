@@ -1,7 +1,8 @@
 # The SpaceCow Protocol: Roster
 
-**Document version:** v0.2
+**Document version:** v0.3
 **Status:** Mercs approved.  Monsters reopened as draft, 2026-12-05.
+**Companion docs:** [design-pillars.md](design-pillars.md)
 **Covers:** Mercs, the cow, monster families, the prototype monster set, and boss beasts
 
 ---
@@ -10,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.3 | 2026-12-05 | Premise updated to the solo roguelike: the player picks one hero, and the prototype offers four.  Carry bonus parked for two-player.  Expansion note reworded. |
 | v0.2 | 2026-12-05 | Monster families, prototype monsters, and boss breath weapons moved back to draft for another pass.  Added the semi-serious art direction and the Skeleton Spacer nod. |
 | v0.1 | 2026-12-05 | First approved list. |
 
@@ -17,15 +19,17 @@
 
 ## Premise (approved)
 
-A silly space alien and cow game on HeroQuest-style mechanics.  The cow is missing, and rescuing her is the point of the game.  Play is co-op: four hired mercs go in after the cow, and the team wins by getting out with her.  Whichever merc personally hauls her out earns a carry bonus, while the team still wins or loses together.
+A silly space alien and cow roguelike.  The cow is missing, and rescuing her is the point of the game.  The player chooses one hero, goes in, collects loot, finds the cow, and gets out.  The full loop, player count, turns, and death rules live in [design-pillars.md](design-pillars.md).
+
+The carry bonus (approved in v0.1 for co-op) is parked for two-player: whoever personally hauls the cow out earns it, while both players still win or lose together.
 
 ---
 
 ## Mercs (approved)
 
-Eight mercs on the roster.  The prototype ships with four of them.
+Eight mercs on the roster.  The prototype offers four of them as the player's hero choices.
 
-| # | Merc | Art | Role | Prototype |
+| # | Merc | Art | Role | Prototype choice |
 | --- | --- | --- | --- | --- |
 | 1 | Soldier | Bearded human, red cape, power armor, heavy rifle | Ranged bruiser | Later |
 | 2 | Engineer | Curly-haired woman, goggles, yellow overalls, giant wrench, holo-tablet | Traps, doors, hacking | **Yes** |
@@ -134,7 +138,7 @@ The two "Lineup" files carry a non-breaking hyphen in "Sci-Fi" in the original a
 
 ## Future expansion notes
 
-* A Betrayal-style twist where one merc turns out to be an alien partway through.
+* A traitor twist inspired by Betrayal at House on the Hill.  The traitor may have their own agenda against both the heroes and the monsters.  Details get worked out later, with rules of its own.
 
 ---
 
