@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.2
+**Document version:** v0.3
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.3 | 2026-12-05 | Added Nathan's "Commit" principle: go all in on the style, and let the situation sell a funny visual. |
 | v0.2 | 2026-12-05 | Rewritten to Nathan's correction.  The cow is a MacGuffin and there are many cows.  The game has range.  "Semi-serious" is recorded as his art style term.  Removed the "party is over" framing, the tone rules, the single-cow backstory, the style fences, and every comment on existing art.  Claudia's ideas moved to an options menu. |
 | v0.1 | 2026-12-05 | First draft. |
 
@@ -24,6 +25,14 @@
 * Space disco is a music genre first: European electro-disco from 1977 to 1980, with layered arpeggiated synths, laser and spaceship effects scattered through the production, bombastic orchestral sections, cosmic space-rock atmosphere, and sometimes vocoders, at 120 to 140 BPM.
 * The movies and games of that time, and the ones that followed, feed the idea.  Buck Rogers in the 25th Century is the starting reference: right at the end of the 70s, leading into the 80s, clearly space, with that late-70s sound.
 * References are for feel and direction in art, music, dialogue, and gear.  Everything in the game is original.
+
+### Commit
+
+* Go all in on the style.  A style done halfway turns into jokes.
+* Over the top is the point.  Nobody sees HeroQuest on the board game aisle and calls the art a joke, because it commits.  Destroy All Humans! committed to its camp, and it is well known for it.
+* The 70s style sells the campiness, the way early Star Trek does.
+* When something is a funny visual, the situation sells it.
+* The monster art and other areas get redone, and they get redone in service of the theme.
 
 ### Range
 
