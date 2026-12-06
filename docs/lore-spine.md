@@ -31,7 +31,7 @@
 
 ### Theme
 
-* Late-70s retro space disco.
+* Late-70s retro futurism space disco.
 * Space disco is a music genre first: European electro-disco from 1977 to 1980, with layered arpeggiated synths, laser and spaceship effects scattered through the production, bombastic orchestral sections, cosmic space-rock atmosphere, and sometimes vocoders, at 120 to 140 BPM.
 * The movies and games of that time, and the ones that followed, feed the idea.  Buck Rogers in the 25th Century is the starting reference: right at the end of the 70s, leading into the 80s, clearly space, with that late-70s sound.
 * References are for feel and direction in art, music, dialogue, and gear.  Everything in the game is original.
