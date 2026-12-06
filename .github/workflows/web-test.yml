@@ -1,0 +1,74 @@
+# Builds the web test on every change, and publishes the main branch to GitHub Pages.
+#
+# One-time setup: repository Settings > Pages > Build and deployment > Source: "GitHub Actions".
+# Until that is switched on, the build job passes and the deploy job fails.
+
+name: Web test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'prototype/web-test/**'
+      - 'art/source/**'
+      - '.github/workflows/web-test.yml'
+  pull_request:
+    paths:
+      - 'prototype/web-test/**'
+      - 'art/source/**'
+      - '.github/workflows/web-test.yml'
+  # Lets Nathan run it by hand from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Type check and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype/web-test
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/web-test/package-lock.json
+
+      - name: Install the exact versions from the lockfile
+        run: npm ci
+
+      - name: Type check and bundle
+        run: npm run build
+
+      - name: Package the build for GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: prototype/web-test/dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    # Only the main branch goes live.  Pull requests stop after the build.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Let a running publish finish before the next one starts.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

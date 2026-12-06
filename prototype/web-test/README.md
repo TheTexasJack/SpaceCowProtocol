@@ -5,6 +5,14 @@
 
 The home of the one-room web test.  Right now it holds a toolchain check only: Phaser boots, the room and hero art load from `art/source/`, a token steps around the grid, and a beep pans left to right.  WO-001 replaces the stand-in scene in `src/main.ts` with the real test.
 
+## Play the latest build
+
+https://thetexasjack.github.io/SpaceCowProtocol/
+
+Every merge to `main` that touches this folder or `art/source/` rebuilds and republishes that page through the [Web test workflow](../../.github/workflows/web-test.yml).  Pull requests get the same type check and build as a pass or fail check, without publishing.
+
+One-time setup: in the repository's Settings, open Pages, and under "Build and deployment" set Source to "GitHub Actions".
+
 ## Stack
 
 | Piece | Version | Job |
@@ -35,7 +43,7 @@ npm run build     # type check, then bundle into dist/
 npm run preview   # serve dist/ at http://localhost:4173
 ```
 
-`dist/` is the shareable build: one page, one script, and the art it uses.  It needs a web server, and any static host will do.  Opening `dist/index.html` straight from disk fails in Chrome, because browsers block script modules on `file://` pages.
+`dist/` is the shareable build: one page, one script, and the art it uses.  It needs a web server, and any static host will do.  GitHub Pages is the host for testing.  Opening `dist/index.html` straight from disk fails in Chrome, because browsers block script modules on `file://` pages.
 
 ## Versioning
 
