@@ -126,7 +126,7 @@ Details for Dr. Zenthraxa, each optional:
 
 ## Hero names and strengths (set by Nathan)
 
-Nathan set all eight names on 2026-12-05.  They are written exactly as he gave them.  The roles, species, and looks are his, from [roster.md](roster.md), and he said the strengths are good.
+Nathan set all eight names on 2026-12-05.  The roles, species, and looks are his, from [roster.md](roster.md), and he said the strengths are good.
 
 | Role | Name | Strength |
 | --- | --- | --- |
@@ -136,10 +136,10 @@ Nathan set all eight names on 2026-12-05.  They are written exactly as he gave t
 | Psion | Cephalon | Mind powers.  Strikes and controls from afar. |
 | Synth | M3-W1 | Support.  Shields, repairs, and boosts. |
 | Marksman | Sirocco | Reach.  Hits from farther than anyone. |
-| Heavy | Gunnary Sgt. Ermess | Close combat.  Hits hardest up close and soaks damage. |
+| Heavy | Gunnery Sgt. Ermess | Close combat.  Hits hardest up close and soaks damage. |
 | Xeno-scientist | Dr. Voyell Gehirn | Healing.  Patches wounds and knows the creatures. |
 
-* "Gunnary Sgt." is a nod to Gunnery Sergeant Hartman.  The spelling "Gunnary" is kept as Nathan wrote it.
+* "Gunnery Sgt. Ermess" is a nod to Gunnery Sergeant Hartman.
 * Naming rule from Nathan: names get scrubbed so they do not read as standard AI name variants.
 
 ---

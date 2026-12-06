@@ -38,10 +38,10 @@ Eight mercs on the roster.  The prototype offers four of them as the player's he
 | 4 | Psion | Cephalon | Jellyfish alien, purple tentacles, robes, holo-card | Caster | Mind powers.  Strikes and controls from afar. | **Yes** |
 | 5 | Synth | M3-W1 | White and yellow android, single cyan eye, holo-card | Support | Support.  Shields, repairs, and boosts. | Later |
 | 6 | Marksman | Sirocco | Hooded sniper, patterned poncho, red mask | Long range | Reach.  Hits from farther than anyone. | Later |
-| 7 | Heavy | Gunnary Sgt. Ermess | Red-braided dwarf, goggles, power armor, power hammer | Melee bruiser | Close combat.  Hits hardest up close and soaks damage. | **Yes** |
+| 7 | Heavy | Gunnery Sgt. Ermess | Red-braided dwarf, goggles, power armor, power hammer | Melee bruiser | Close combat.  Hits hardest up close and soaks damage. | **Yes** |
 | 8 | Xeno-scientist | Dr. Voyell Gehirn | Wolf, white lab coat, vials, glowing orb | Medic and caster | Healing.  Patches wounds and knows the creatures. | Later |
 
-Names were set by Nathan on 2026-12-05 and are written exactly as he gave them.  "Gunnary Sgt." is a nod to Gunnery Sergeant Hartman, and the spelling stays as written.  In the story these eight are heroes of the SpaceCow Protocol, an elite group in the Unified Worlds Alliance.  See [lore-spine.md](lore-spine.md).
+Names were set by Nathan on 2026-12-05.  "Gunnery Sgt. Ermess" is a nod to Gunnery Sergeant Hartman.  In the story these eight are heroes of the SpaceCow Protocol, an elite group in the Unified Worlds Alliance.  See [lore-spine.md](lore-spine.md).
 
 Role names for the four "Later" mercs are working names.
 
