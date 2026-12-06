@@ -9,6 +9,7 @@ Status: design phase.  A single-room web test (movement, ambient sound, basic co
 * [Design pillars](docs/design-pillars.md): every approved decision, open items, and fenced-off suggestions
 * [Roster](docs/roster.md): heroes, monsters, and bosses
 * [Lore spine](docs/lore-spine.md): theme, story, the heroes' group, and the main enemy
+* [Monster asset list](docs/monster-asset-list.md): the monsters that need new art, in the order the art is needed
 * [Work orders](docs/work-orders/): build tasks handed to Claude threads, one at a time
 * [Art](art/README.md): source art added as work orders need it
 

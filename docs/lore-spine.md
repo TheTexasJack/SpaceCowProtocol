@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.14
+**Document version:** v0.15
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.15 | 2026-12-06 | Nathan clarified the theme line: late-70s retro futurism space disco. |
 | v0.14 | 2026-12-05 | Nathan's calls on the follow-ups: "mercs" and "heroes" are both true, and Dr. Zenthraxa is the story boss and is never faced.  The roster and pillars now say there are many cows. |
 | v0.13 | 2026-12-05 | Nathan set the final names for all eight heroes.  They are also recorded in roster.md v0.4. |
 | v0.12 | 2026-12-05 | Nathan set two hero names: the Synth is M3-W1 and the Psion is Cephalon.  The other six names were scrubbed of stock AI name picks at his request. |
