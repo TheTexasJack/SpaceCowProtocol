@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.12
+**Document version:** v0.13
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.13 | 2026-12-05 | Nathan set the final names for all eight heroes.  They are also recorded in roster.md v0.4. |
 | v0.12 | 2026-12-05 | Nathan set two hero names: the Synth is M3-W1 and the Psion is Cephalon.  The other six names were scrubbed of stock AI name picks at his request. |
 | v0.11 | 2026-12-05 | Added proposed names and strengths for the eight heroes, for Nathan to edit. |
 | v0.10 | 2026-12-05 | Added the heroes, set by Nathan: the crew belongs to the Unified Worlds Alliance, and the SpaceCow Protocol is an elite group of heroes selected to rescue the universe's greatest minds.  Dropped the client option, which this replaces. |
@@ -123,24 +124,23 @@ Details for Dr. Zenthraxa, each optional:
 
 ---
 
-## Hero names and strengths
+## Hero names and strengths (set by Nathan)
 
-The roles, species, and looks are Nathan's, from [roster.md](roster.md).  Nathan set two names and said the strengths are good.  The other six names are offers from Claudia, scrubbed of stock AI name picks at his request.
+Nathan set all eight names on 2026-12-05.  They are written exactly as he gave them.  The roles, species, and looks are his, from [roster.md](roster.md), and he said the strengths are good.
 
-| Role (Nathan's) | Name | Alternate | Status | Strength |
-| --- | --- | --- | --- | --- |
-| Soldier | Captain Wes Garrity | Major Deke Ostrander | Offer | Firepower.  Hits hard at range and can take a hit. |
-| Engineer | Chief Roxie Fontenot | Chief Trudy Spivey | Offer | Machines.  Doors, traps, and terminals. |
-| Scout | Rishka Tal | Grimalka | Offer | Speed and stealth.  Moves fast and finds what others miss. |
-| Psion | Cephalon | | Set by Nathan | Mind powers.  Strikes and controls from afar. |
-| Synth | M3-W1 | | Set by Nathan | Support.  Shields, repairs, and boosts. |
-| Marksman | Sirocco | Tecolote | Offer | Reach.  Hits from farther than anyone. |
-| Heavy | Sergeant Gunnar Gantry | Sergeant Angus Dunwoody | Offer | Close combat.  Hits hardest up close and soaks damage. |
-| Xeno-scientist | Dr. Ylva Farkas | Dr. Lowell Vukovich | Offer | Healing.  Patches wounds and knows the creatures. |
+| Role | Name | Strength |
+| --- | --- | --- |
+| Soldier | Captain Wes Gravity | Firepower.  Hits hard at range and can take a hit. |
+| Engineer | Chief Roxie Hexspring | Machines.  Doors, traps, and terminals. |
+| Scout | Rishka Tali | Speed and stealth.  Moves fast and finds what others miss. |
+| Psion | Cephalon | Mind powers.  Strikes and controls from afar. |
+| Synth | M3-W1 | Support.  Shields, repairs, and boosts. |
+| Marksman | Sirocco | Reach.  Hits from farther than anyone. |
+| Heavy | Gunnary Sgt. Ermess | Close combat.  Hits hardest up close and soaks damage. |
+| Xeno-scientist | Dr. Voyell Gehirn | Healing.  Patches wounds and knows the creatures. |
 
-* The scrub removed Maddox, Vega, Corvus, Morrow, Vale, Sable, Kane, and the fantasy compound "Redbraid."  Names that passed were kept.
-* Grimalka comes from "grimalkin," an old word for a cat.  Tecolote is a Southwest word for an owl.  Ylva, Farkas, Lowell, and Vukovich all carry the meaning "wolf."
-* The pattern is earnest TV space adventure: Alliance ranks for the humans and the dwarf, a designation for the android, and one callsign.  The ranks can come off.
+* "Gunnary Sgt." is a nod to Gunnery Sergeant Hartman.  The spelling "Gunnary" is kept as Nathan wrote it.
+* Naming rule from Nathan: names get scrubbed so they do not read as standard AI name variants.
 
 ---
 
@@ -190,6 +190,7 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 * Names stay open in [design-pillars.md](design-pillars.md) and [roster.md](roster.md).
 * Whether Dr. Zenthraxa is the big boss on the final floor.  The pillars still list the big boss as open.
 * The story says heroes.  [roster.md](roster.md) still says "mercs."  Changing the word there is Nathan's call.
+* [roster.md](roster.md) and [design-pillars.md](design-pillars.md) still describe a single cow.  The spine says there are many.  Bringing those docs in line is a follow-up for Nathan's call.
 
 ---
 
