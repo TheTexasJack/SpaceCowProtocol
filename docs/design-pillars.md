@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.17
+**Document version:** v0.18
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.18 | 2026-12-07 | Nathan's call on leveling up, added to "The book, translated" as "Ranks": the hero buys ranks back at base, a rank is a card added to the stack, and it peeks out from under the hero's card. |
 | v0.17 | 2026-12-07 | Nathan's answers, added to "The book, translated": more than one hero can handle traps, each in a different way, and a monster with gear shows as a card stack with the gear's name on a top edge.  How a hero with a cow moves between floors is now an open item. |
 | v0.16 | 2026-12-07 | Nathan's first pass at translating the book into the roguelite, added as "The book, translated": card kinds, what the book's actions become, containers and loot, credits, powers, doors, movement, teleporters and the hub, monsters, hazards and active effects, traps, and stealth.  One open item is answered (credits do not drop on death), and new open items follow. |
 | v0.15 | 2026-12-06 | Nathan's call on showing cover, added to "Sight and fog": holding X puts a glowing outline on every item that blocks shots. |
@@ -195,6 +196,12 @@ Credits:
 * Credits do not drop when the hero dies.
 * The rest of the hero's gear drops on death, except the base gear.
 
+Ranks:
+
+* Leveling up is buying ranks.  "I'm thinking we mix it with the purpose they are given.  They head back to base, and they buy 'ranks' and that's the level up."
+* "Ranks are cards like everything else.  You level up, you get a rank card, it's added to your stack."
+* A rank card can peek out from under the hero's card, the way the gear does under a geared monster.
+
 Powers:
 
 * Ability and power users pick their powers when the player selects the character.
@@ -294,7 +301,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * What Mind does for a hero, and each hero's Mind number.  For enemies, a Mind of 2 or more opens doors, so each monster needs a Mind number too.
 * The name of the currency.  Nathan wrote "credits" in his own words on 2026-12-07.
 * The name of the main adventure hub
-* What "level up" in the core loop means
+* What a rank gives, what it costs, and whether ranks stay with the hero through a death
 * What the hub sells, and what is only ever found
 * What a rescued cow earns the hero
 * Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
