@@ -12,6 +12,8 @@ Status: design phase.  A single-room web test (movement, ambient sound, basic co
 * [Monster asset list](docs/monster-asset-list.md): the monsters that need new art, in the order the art is needed
 * [Room asset list](docs/room-asset-list.md): the architecture, furniture, markers, and room dressing that need art
 * [Card art list](docs/card-art-list.md): the art each ability and hazard card has on hand, and what is still needed
+* [Master art list](docs/master-art-list.md): one checked list of the art on hand and the art still needed
+* [Structure plan](docs/structure-plan.md): a proposed order for the design, build, and art work
 * [Work orders](docs/work-orders/): build tasks handed to Claude threads, one at a time
 * [Art](art/README.md): the source art, with a list of what each file shows
 
