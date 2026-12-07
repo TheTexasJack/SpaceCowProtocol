@@ -2,7 +2,7 @@
 
 **Work order version:** v0.3
 **Status:** DRAFT for Nathan's review
-**Build:** v0.1.8 is playable at https://thetexasjack.github.io/SpaceCowProtocol/.  The report is in [prototype/web-test/README.md](../../prototype/web-test/README.md).
+**Build:** v0.1.9 is playable at https://thetexasjack.github.io/SpaceCowProtocol/.  The report is in [prototype/web-test/README.md](../../prototype/web-test/README.md).
 **Decides:** the engine.  If the result feels good, the project stays on web.  If it is still jank, the project targets another engine.
 
 ---
@@ -106,7 +106,7 @@ The order above is unchanged.  These notes record where the v0.1 build differs f
 * **Sound.**  The hero is the listener.  A sound pans and fades by where it sits from the hero.  This is Claudia's reading of Nathan's play-test note that the toolchain check panned by the room.  The sounds are synthesized, since the open choice above was not decided.
 * **"Opens from a single page."**  The build opens from one link and makes no network calls once loaded.  It is one page plus its script, font and art files.
 * **Fog.**  Must-have 1 hides the corridor under fog until the door opens.  Nathan set the sight rule after play-testing (2026-12-06): the fog lifts by line of sight, and cells seen before and out of view now sit under a shade.  The corridor is still dark until the door opens.
-* **Card fronts.**  The cards sit on Nathan's two blank card fronts since v0.1.7, and clicking the hero's card opens a dossier.  Since v0.1.8 the dossier sits on his wide panel with a title bar.
+* **Card fronts.**  The cards sit on Nathan's blank card front, with stats as numbers and his shield for Defend dice (v0.1.9).  A right click opens a card: the dossier for the hero, on his wide panel, and a large card for gear and enemies, on his tall frame.
 * **Bonus items.**  The wall critter is in, using the rat run loop.  The darkness and light radius are not.
 
 Everything picked without an approval is listed under "Provisional calls" in the web test README.

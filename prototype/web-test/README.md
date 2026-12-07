@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.8 (first playable, with seven rounds of changes)
+**Version:** v0.1.9 (first playable, with eight rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -21,9 +21,9 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Keys.**  K, or "change keys" in the controls list, opens the keys screen.  The eight steps and the wait are laid out like a compass, and each holds up to three keys.  Click a key, then press the new one.  The choice is kept in the browser, and the controls list follows it.
 * **The board.**  Head icons only: the hero in a cyan ring, enemies in red rings, body points as pips under each head.  The board slides to keep the hero and nearby enemies in view.
 * **The hand.**  The hero's card sits at the bottom left with the gear stack trailing off it: Power Fist, Ray Pistol, Health Canister.  Every card shows whole at rest and grows when the pointer is over it.  No deck and no draw.
-* **The cards.**  Every full card is one of Nathan's two blank card fronts.  A hero's or an enemy's card has the name on the title plate, the picture, Defend dice in the shield, Body as one pip to a box, and Attack on a ruled line.  A lost Body point turns from a pip into an empty ring.  A gear card has an open face with its picture, its numbers and its rules text.
-* **Mind.**  Set by Nathan: Mind points stay.  The hero's card shows them as a short row of boxes on the first ruled line.  No rule uses them yet.
-* **The dossier.**  Agreed by Nathan: the card in the hand stays lean, and clicking the hero's card opens the dossier, the hero's full sheet.  It sits on Nathan's wide panel with a title bar.  What is written on the panel, and where, is a first layout.
+* **The cards.**  Every full card sits on Nathan's blank card front.  Set by Nathan: stats show as numbers, and the shield holds Defend dice.  The hero's card has the name, the picture, the shield, and Body, Mind and Attack as numbers, with a line under them that names what a bump is made with.  A gear card has its picture, its numbers and its rules text.
+* **Mind.**  Set by Nathan: Mind points stay.  The hero's card shows Mind as a number beside Body and Attack.  No rule uses it yet.
+* **Opening a card.**  Set by Nathan: a right click opens a card.  The hero's card opens the dossier, the hero's full sheet, on Nathan's wide panel.  A gear card or an enemy's card opens large on his tall frame, with its numbers, what it does, and its flavor text.  The open space under that text is for more lore later.  Any click, a right click or Esc puts it away.
 * **Using a card.**  Press a card and drag.  The card stays by the hand and an arrow runs from it to the pointer.  The tip of the arrow is the placement point: put it on a target and let go.  Valid targets get a ring while the card is held, and the arrow takes the ring's color when it is on one.  The backup works too: click a card, then click the target.  Esc or a right click puts the card back.  Letting go on nothing costs no turn.
 * **Bump to fight.**  Walking into an enemy is a melee attack with the card marked BUMP.
 * **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Tall furniture blocks the line both ways: the crate stack, the lockers and the column stop the hero's shots and the Greys' shots alike.  While a ranged card is held, an enemy in reach with no clear line wears a grey "no" sign in place of a ring.  Point at it and the board draws a red line to whatever is in the way, and the hint names it.  Letting go there costs no turn.
@@ -50,9 +50,10 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | K | Open the keys screen and put steps on other keys |
 | Drag a card onto a target | Use the card |
 | Click a card, then click a target | The same, without dragging |
-| Esc or right click | Put a held card back, or close a big card |
-| Click an enemy card | Read it |
-| Click the hero card | Open the dossier |
+| Right click a card | Open it: the dossier for the hero, the large card for gear and for enemies |
+| Esc or right click | Put a held card back, or close an open card |
+| Click an enemy card | Open it, the same as a right click |
+| Click the hero card | Open the dossier, the same as a right click |
 | 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
 | F | A test switch.  Tries fog by whole room, then goes back to line of sight.  The game carries on. |
 | M | Sound on or off |
@@ -95,12 +96,14 @@ None of these are approved.  Each one is a default picked so the build could be 
 | Gear numbers | Power Fist 3 dice, Ray Pistol 2 dice at reach 6, Health Canister heals 4 | `src/data/gear.ts` |
 | The canister's reach | It works on the hero or on anything alive next to the hero, enemies included | `src/data/gear.ts` |
 | Loot | One cargo case holding one Health Canister | `src/data/levels.ts` |
-| Which card front goes with which card | Heroes and enemies use `Blank Sci-Fi  Card Template.png`.  Gear uses `Blank Futuristic Industrial Frame.png`. | `tools/slice-art.mjs`, `src/view/cards.ts` |
-| Body on a card | One pip to a box, top row first.  A lost point is an empty ring.  The hero's pips are teal, like the hero's pips on the board, and an enemy's are red.  More than twelve Body is written as a number across the boxes. | `src/view/cards.ts`, `drawBody` |
-| Mind on the hero's card | A short row of small boxes on the first ruled line, with one violet pip each.  Ermess has 2, a number picked for this test. | `src/view/cards.ts`, `writeMind`, and `src/data/heroes.ts` |
-| Attack on a card | A ruled line: the dice, then what the attack is made with.  On the hero's card it is what a bump rolls now, and it follows the readied weapon.  On an enemy's card it adds the reach in cells. | `src/view/cards.ts`, `writeAttack` and `heroAttack` |
-| An enemy's card | The same front as a hero's, with no Mind.  Its second ruled line carries its flavor line. | `src/view/cards.ts`, `monsterSpec` |
-| A gear card | The name on the plate, the picture, one line of numbers, the rules text, and a flavor line when there is room | `src/view/cards.ts`, `CardView` |
+| The card front | Every full card uses `Blank Futuristic Industrial Frame.png`.  Nathan named "the blank card."  Picking this file over the tall frame he sent later is the build's choice. | `tools/slice-art.mjs`, `card-front` |
+| The hero's stats | Three numbers in a row between two thin rules, each under its word: BODY as now over full, MIND, and ATK.  ATK is what a bump rolls now. | `src/view/cards.ts`, `heroBlocks` and `statRow` |
+| Mind | Ermess has 2, a number picked for this test.  Enemies show no Mind. | `src/data/heroes.ts` |
+| The line under the hero's stats | "Bump:" and the readied melee card's name, or "bare hands" | `src/view/cards.ts`, `heroNote` |
+| The shield | Cut out of `Blank Sci-Fi  Card Template.png` along its rim and laid over the lower left of the picture, with the Defend dice in it | `tools/slice-art.mjs`, `card-shield`, and `src/view/cards.ts`, `shieldBadge` |
+| A gear card in the hand | The name on the plate, the picture, one line of numbers, the rules text, and a flavor line when there is room | `src/view/cards.ts`, `CardView` |
+| An opened card | Nathan's tall frame, `Industrial Sci-Fi Parchment Frame.png`: the name, the picture, the shield for an enemy, the numbers, what the card does, and its flavor text | `src/view/expanded.ts` |
+| Which clicks open a card | A right click on any card.  A plain click still opens the hero's card and an enemy's card, as before.  With a card held, a right click only puts that card back. | `src/view/hand.ts`, `cardDown` |
 | The dossier's frame | Nathan's wide panel with a title bar, `Armored Sci-Fi Parchment Interface with Title Bar.png`.  He sent it for menus and expanded cards.  Using it for the dossier is the build's choice. | `tools/slice-art.mjs`, `panel-wide-title` |
 | The dossier's layout | Three columns written straight onto the parchment: the picture and role, then Body, Mind, Defend, Attack and notes, then gear, cows rescued, credits and status.  "Credits" is a stand-in name.  Cows rescued and credits stay at 0 and status stays at "None," since the test has no rules for them. | `src/view/dossier.ts` |
 | How the dossier opens | Like a card turned over: edge on first, then its full width | `src/view/GameScene.ts`, `openModal` |
@@ -178,6 +181,13 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **Nathan's panels.**  Nathan added three frames that match the card fronts: two wide panels and a tall one.  They are in `art/source/` and listed under "Panels and frames" in [art/README.md](../../art/README.md).
 * **The dossier's frame.**  The dossier sits on the wide panel with a title bar.  The frame drawn in code is gone.
 
+## Changes in v0.1.9
+
+* **Stats as numbers.**  Nathan: "I don't like the body being spread out."  "The body points were better as a number.  I'd rather see the stats and their number level."  The hero's card shows BODY, MIND and ATK as numbers.  The pips in the twelve boxes are gone.
+* **The shield stays.**  Nathan: "The shield is good for defend dice.  I like that.  so maybe we use the blank card but cut out that shield and use it."  Every full card is now on the blank card front, and the shield is cut out of the other template and laid on.
+* **Right click opens a card.**  Nathan: "lets set right click to open the cards, this will allow us to then open up gear cards too.  We can then add some flavor text to them later for more lore."  Gear cards open now, on his tall frame, and so do enemy cards.
+* **The dossier.**  Nathan: "The expanded dossier is very good."  It is unchanged.
+
 Noted for later and not built:
 
 * A melee bonus for Gunnery Sgt. Ermess as a character trait.
@@ -185,6 +195,7 @@ Noted for later and not built:
 * A creature visibility setting: only creatures in view are shown on the board.  Slated for the full build.  Its unknown card is in as of v0.1.5.
 * Sleeping monsters shown with a series of tiny rising Z's.  Slated for the full build.
 * A centering pass on every icon, so they line up.
+* More flavor text on gear cards, for lore.
 
 ## Not in this build
 

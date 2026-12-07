@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.12
+**Document version:** v0.13
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.13 | 2026-12-06 | Nathan's calls after playing v0.1.7, in "Board and cards": stats show as numbers and Body is no longer spread across boxes, the shield holds Defend dice, the cards use the blank card with the shield cut out and laid on, and a right click opens a card, gear cards included. |
 | v0.12 | 2026-12-06 | Nathan's calls on the hero's card, added to "Board and cards": the hero card is also a place to store other info, Mind points stay, the card in the hand stays lean, and clicking it opens a dossier whose frame Nathan is drawing.  Three new open items follow from it. |
 | v0.11 | 2026-12-06 | Nathan's calls on the enemy row and on difficulty.  "Board and cards": the row shows who is in the room, and an enemy that is not visible gets an unknown card, a card turned over, that changes to the correct card when revealed.  New "Difficulty": one pass once more of the enemies are in. |
 | v0.10 | 2026-12-06 | Nathan's call on sight, added as "Sight and fog": the fog lifts by line of sight, and an area that has been revealed and is out of line of sight shows shaded. |
@@ -130,11 +131,15 @@ Set by Nathan on 2026-12-06.
 * The unknown card is a card turned over.  "This would be a good use of those card backs.  We could have cards turned over for the unknown."
 * The hero's card holds more than the fight.  "The main hero card should also be a place we can store other info."
 * HeroQuest's character sheet is the starting point for it.  When more room is needed, new card art can be asked of Nathan: "you can just ask me to create that."
-* Agreed by Nathan: the blank card template maps onto that sheet.  The shield is Defend, the twelve boxes are Body, and the title plate and the ruled lines cover the rest.
-* Agreed by Nathan: the card in the hand stays lean.  It carries the picture, the name, Body boxes, the Defend shield, and Attack.
-* Agreed by Nathan: clicking the hero's card opens a dossier, a full-size personnel file with gear slots, currency, cows rescued, and a status line for things like poisoned or stunned.
-* Mind points stay.  "Keep the mind point.  We need it."  They show on the card in the hand as a second, shorter row of boxes.
-* Nathan is drawing the dossier frame.  Until it arrives, a build shows a placeholder.
+* Stats show as numbers on a card.  Body spread across the template's twelve boxes was tried in v0.1.7, and Nathan set it back: "The body points were better as a number.  I'd rather see the stats and their number level."
+* The shield holds Defend dice.  "The shield is good for defend dice.  I like that."
+* The cards use the blank card with the shield cut out of the template and laid on.  "Maybe we use the blank card but cut out that shield and use it."
+* Agreed by Nathan: the card in the hand stays lean.  It carries the picture, the name, the Defend shield, and the stats as numbers.
+* Agreed by Nathan: the hero's card opens a dossier, a full-size personnel file with gear slots, currency, cows rescued, and a status line for things like poisoned or stunned.  "The expanded dossier is very good."
+* A right click opens a card.  "Lets set right click to open the cards, this will allow us to then open up gear cards too."
+* Gear cards can carry more flavor text later, for lore.
+* Mind points stay.  "Keep the mind point.  We need it."  Mind shows as a number with the other stats.
+* Nathan drew panel frames that match the card, for menus and expanded cards.  The dossier and the opened cards sit on them.
 * Slay the Spire is a good guide for how this handles.  It is a reference for feel only, and everything in the game stays original.
 
 ### Sound

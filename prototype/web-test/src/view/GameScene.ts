@@ -5,8 +5,9 @@ import { DEFAULT_FOG, World, type FogMode, type GameEvent } from '../game/world'
 import { preloadArt } from './art';
 import { Sound, type Spot } from './audio';
 import { BoardView, FLOAT, RAT_TARGET } from './board';
-import { CardView, type CardSpec, makeDrawnTextures, monsterSpec } from './cards';
+import { type CardSpec, gearSpec, makeDrawnTextures, monsterSpec } from './cards';
 import { makeDossier } from './dossier';
+import { makeOpenCard } from './expanded';
 import { EnemyRow } from './enemyRow';
 import { HandView } from './hand';
 import { KeyMap } from './keys';
@@ -148,7 +149,7 @@ export class GameScene extends Phaser.Scene {
         showTargets: (ids, color, blocked) => this.board.showTargets(ids, color, blocked),
         hoverTarget: (id) => this.board.hoverTarget(id),
         clearTargets: () => this.board.clearTargets(),
-        heroInfo: () => this.showDossier(),
+        openCard: (uid) => this.openCard(uid),
         hint: (text) => this.setHint(text),
       },
       this.sfx,
@@ -379,7 +380,7 @@ export class GameScene extends Phaser.Scene {
       `${this.keys.waitKeys()}   wait a turn`,
       'Drag a card onto a target to use it',
       'Or click a card, then click the target',
-      'Click an enemy card to read it',
+      'Right click a card to open it',
       'K   change keys          8   diagonals on or off',
       'F   test switch: fog by whole room',
       'M   sound on or off          R   restart',
@@ -721,9 +722,21 @@ export class GameScene extends Phaser.Scene {
     if (this.modal) {
       return;
     }
-    const card = new CardView(this, spec);
-    card.setPosition(BOARD.w / 2, VIEW_H / 2 - 10).setScale(0.6);
-    this.openModal(card, 1.45, []);
+    const card = makeOpenCard(this, spec);
+    card.setPosition(BOARD.w / 2, VIEW_H / 2 - 22).setScale(0.6);
+    this.openModal(card, 1, []);
+  }
+
+  /** A click or a right click on a card in the hand: the dossier for the hero, the large card for gear. */
+  private openCard(uid: number): void {
+    if (uid === -1) {
+      this.showDossier();
+      return;
+    }
+    const card = this.world.hero.hand.find((held) => held.uid === uid);
+    if (card) {
+      this.showInfo(gearSpec(card.gear));
+    }
   }
 
   /** The hero's dossier: the full sheet behind the lean card in the hand.  Any click puts it away. */

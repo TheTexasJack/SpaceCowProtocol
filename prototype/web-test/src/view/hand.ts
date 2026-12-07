@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import type { Actor, Card } from '../game/world';
 import { TargetArrow } from './arrow';
 import type { Sound } from './audio';
-import { CARD_H, CARD_W, CardView, gearSpec, heroAttack, heroSpec } from './cards';
+import { CARD_H, CARD_W, CardView, gearSpec, heroBlocks, heroNote, heroSpec } from './cards';
 import { BOARD, COLOR, CSS, DEPTH, FONT_DISPLAY, HAND_H, VIEW_H } from './theme';
 
 /*
@@ -37,7 +37,8 @@ export interface HandHost {
   showTargets(ids: number[], color: number, blocked?: number[]): void;
   hoverTarget(id: number | null): void;
   clearTargets(): void;
-  heroInfo(): void;
+  /** Opens a card to read it: the dossier for the hero's card (uid -1), the large card for gear. */
+  openCard(uid: number): void;
   hint(text: string | null): void;
 }
 
@@ -169,7 +170,8 @@ export class HandView {
       }
     }
     // The hero's card says what a bump rolls, so it follows the readied weapon.
-    this.entries[0].view.setAttack(heroAttack(this.hero));
+    this.entries[0].view.setBlocks(heroBlocks(this.hero));
+    this.entries[0].view.setNote(heroNote(this.hero));
   }
 
   private find(uid: number): Entry | undefined {
@@ -209,7 +211,17 @@ export class HandView {
   }
 
   private cardDown(entry: Entry, pointer: Phaser.Input.Pointer): void {
-    if (this.host.locked() || pointer.button !== 0) {
+    if (this.host.locked()) {
+      return;
+    }
+    if (pointer.button === 2) {
+      // A right click opens the card.  With a card held it only puts that card back.
+      if (!this.selected && !this.dragging) {
+        this.host.openCard(entry.uid);
+      }
+      return;
+    }
+    if (pointer.button !== 0) {
       return;
     }
     // With a card already picked, a click on the hero's card is a click on a target.
@@ -311,7 +323,7 @@ export class HandView {
     }
     // A press that did not move is a click.
     if (press.entry.uid === -1) {
-      this.host.heroInfo();
+      this.host.openCard(-1);
     } else if (this.selected === press.entry) {
       this.cancel();
     } else {
@@ -477,7 +489,7 @@ export class HandView {
   /** Updates the body points on the hero's card.  The card shakes when the hero is hurt. */
   setHeroBody(body: number, hurt: boolean): void {
     const view = this.entries[0].view;
-    view.setBody(body);
+    view.setBlocks(heroBlocks({ ...this.hero, body }));
     if (hurt) {
       this.scene.tweens.add({ targets: view, angle: { from: -4, to: 4 }, duration: 50, yoyo: true, repeat: 2, onComplete: () => view.setAngle(0) });
     }

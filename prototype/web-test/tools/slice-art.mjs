@@ -125,12 +125,11 @@ const PIECES = {
   'card-back-enemy': { src: 'card-back-2.png', fit: [388, 584], round: 0.055 },
 
   // --- Card fronts ---------------------------------------------------------------------------
-  // Nathan's two blank card fronts, cut to the card's edge.  Both come out at 600 by 832, so
-  // one set of measurements in src/view/cards.ts fits both.  The first file name has two
-  // spaces after "Sci-Fi".
-  'card-front-character': { src: 'Blank Sci-Fi  Card Template.png', box: [44, 34, 998, 1382], exact: [600, 832] },
-  'card-front-gear': { src: 'Blank Futuristic Industrial Frame.png', box: [44, 35, 997, 1376], exact: [600, 832] },
-  // The shield badge by itself, cut along its rim, so it can sit on top of a card's picture.
+  // Nathan's blank card front, cut to the card's edge at 600 by 832.  The places things sit
+  // on it are measured in src/view/cards.ts.
+  'card-front': { src: 'Blank Futuristic Industrial Frame.png', box: [44, 35, 997, 1376], exact: [600, 832] },
+  // The shield badge by itself, cut along its rim out of his other template.  Nathan: "use the
+  // blank card but cut out that shield and use it."  It sits on top of a card's picture.
   'card-shield': {
     src: 'Blank Sci-Fi  Card Template.png',
     box: [100, 712, 196, 200],
@@ -139,12 +138,13 @@ const PIECES = {
       [163, 139], [147, 159], [123, 177], [104, 189], [96, 191], [87, 187], [65, 172], [45, 155], [26, 131],
       [19, 113], [19, 70], [14, 61], [14, 46],
     ],
-    exact: [118, 120],
   },
 
   // --- Panels --------------------------------------------------------------------------------
   // Nathan's wide panel with a title bar, cut to its edge at full size.  The dossier sits on it.
   'panel-wide-title': { src: 'Armored Sci-Fi Parchment Interface with Title Bar.png', box: [9, 2, 1757, 875] },
+  // His tall frame, cut to its edge at full size.  An opened gear or enemy card sits on it.
+  'panel-tall': { src: 'Industrial Sci-Fi Parchment Frame.png', box: [6, 4, 1074, 1436] },
 };
 
 /** Finds the box that holds every pixel more opaque than the floor value. */

@@ -185,7 +185,7 @@ All three match the card fronts: riveted steel plates, cyan and amber lights, ha
 | `Armored Sci-Fi Parchment Interface with Title Bar.png` | The same wide panel with a title bar across the top.  1774 by 887 px.  The file arrived without a name, so this name follows the first one. |
 | `Industrial Sci-Fi Parchment Frame.png` | A tall frame with a title plate and an open parchment face, in the shape of a card.  1086 by 1448 px, and the frame fills the picture. |
 
-## What the web test uses (v0.1.8)
+## What the web test uses (v0.1.9)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
 
@@ -200,9 +200,10 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 | `room-art/Untitled3.png`, `5`, `6` and `9` | The tube station, lockers, console, cargo case, crates, canisters, generator, floor arrows and column.  The fallen gear, tape library and exit hatch are cut too and are not placed in the level yet. |
 | `SpaceCow-Rat-Run-30/rat-run-sheet.png` | The rat's run loop |
 | `card-back-2.png` | The back of a face-down enemy card |
-| `Blank Sci-Fi  Card Template.png` | The front of a hero's or an enemy's card, and the shield badge by itself |
-| `Blank Futuristic Industrial Frame.png` | The front of a gear card |
+| `Blank Sci-Fi  Card Template.png` | The shield badge, cut out by itself |
+| `Blank Futuristic Industrial Frame.png` | The front of every full card |
 | `Armored Sci-Fi Parchment Interface with Title Bar.png` | The dossier's frame |
+| `Industrial Sci-Fi Parchment Frame.png` | The frame of an opened gear or enemy card |
 
 The tube light, window, vent and damaged wall on `Untitled9.png` were in v0.1 and are out of v0.1.1.  Set by Nathan on 2026-12-06: anything on a wall needs top-down art.  The list of wall pieces is in [room-asset-list.md](../docs/room-asset-list.md) under "Wall pieces."
 
