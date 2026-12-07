@@ -12,14 +12,14 @@ Status: design phase.  A single-room web test (movement, ambient sound, basic co
 * [Monster asset list](docs/monster-asset-list.md): the monsters that need new art, in the order the art is needed
 * [Room asset list](docs/room-asset-list.md): the architecture, furniture, markers, and room dressing that need art
 * [Work orders](docs/work-orders/): build tasks handed to Claude threads, one at a time
-* [Art](art/README.md): source art added as work orders need it
+* [Art](art/README.md): the source art, with a list of what each file shows
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
 | `docs/` | Design notes and the art asset inventory |
-| `art/` | Source art, organized by category (added once the art pipeline is settled) |
+| `art/` | Source art.  `art/README.md` lists every file. |
 | `prototype/web-test/` | The one-room web test (Phaser, TypeScript, Vite).  Merges to `main` publish it to https://thetexasjack.github.io/SpaceCowProtocol/ |
 | `reference/` | Local only research material.  This folder is ignored by git and never published. |
 
