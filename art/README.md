@@ -4,7 +4,7 @@ Source art for The SpaceCow Protocol.  This page lists every file in `art/source
 
 ## First drop (4 files)
 
-Picked from Nathan's first archive (`The_SpaceCow_Protocol.zip`) for the web test.  The rest of that archive is not in the repository, apart from the eight card backs listed under "Card backs" below.
+Picked from Nathan's first archive (`The_SpaceCow_Protocol.zip`) for the web test.  The archive held 73 files.  The eight card backs and one card template from it are listed further down.  The files that are not in the repository yet are listed under "First archive: what is still missing" near the end of this page.
 
 | File | Original name | What it is |
 | --- | --- | --- |
@@ -161,6 +161,18 @@ Nathan's eight card backs, unchanged and under his file names.  They come from h
 | `card-back-7.png` | A cow in a space helmet, a harness, a bell, two milk cans and hooves |
 | `card-back-8.png` | A round station floor plan, with a small station under it |
 
+## Card templates (2 files, added 2026-12-06)
+
+Nathan's two blank card fronts, unchanged and under his file names.
+
+* Each is 1086 by 1448 px.  The card itself is 998 by 1382 px, with transparency outside its rounded corners.
+* Both share one frame design: riveted steel plates, cyan and amber lights along the edges, yellow and black hazard corners, a title plate across the top, and a parchment face.
+
+| File | What it shows |
+| --- | --- |
+| `Blank Futuristic Industrial Frame.png` | The frame, the title plate, and an empty parchment face |
+| `Blank Sci-Fi  Card Template.png` | The same frame design with a shield badge at the left, a grid of twelve boxes (six across, two down), and two ruled lines at the bottom.  It comes from his first archive.  The file name has two spaces after "Sci-Fi". |
+
 ## What the web test uses (v0.1.6)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
@@ -178,6 +190,27 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 | `card-back-2.png` | The back of a face-down enemy card |
 
 The tube light, window, vent and damaged wall on `Untitled9.png` were in v0.1 and are out of v0.1.1.  Set by Nathan on 2026-12-06: anything on a wall needs top-down art.  The list of wall pieces is in [room-asset-list.md](../docs/room-asset-list.md) under "Wall pieces."
+
+## First archive: what is still missing
+
+Nathan's first archive (`The_SpaceCow_Protocol.zip`) held 73 files.  This list was checked on 2026-12-06 against the contact sheets made when the archive first arrived.
+
+* **In the repository (13):** the four files under "First drop," the eight card backs, and `Blank Sci-Fi  Card Template.png`.
+* **Kept out on purpose (4):** three reference photos of another board game, which are research material and stay out of the repository, and `Space Card Back 1.png`, which the first inventory lists as a copy of `card-back-1.png`.
+* **Still missing (56):** the table below.  The names are the ones in the archive.
+
+| Group | Count | Files |
+| --- | --- | --- |
+| Cows | 10 | `Cosmic Cow Astronaut Gear-4.png`, `Cosmic Cow Equipment Pack-4.png`, `Cosmic Cow Space Explorer-2.png`, `Cosmic Cow with Jetpack Gear-5.png`, `Galactic Steampunk Cow Astronaut-2.png`, `Steampunk Space Cow Drifting in Zero-G-1.png`, `Steampunk Space Cow Equipment Mount-5.png`, `Steampunk Space Cow Milk Guardian-1.png`, `Steampunk Space Cow in Zero Gravity-3.png`, `Whimsical Space Cow Engineer Drilling Crystal-3.png` |
+| Poster and emblem | 2 | `The SpaceCow Protocol_ Cosmic Command.png`, `The Spacecow Protocol Emblem.png` |
+| Hero and creature lineups | 5 | `Cosmic Monster Character Collection-4.png`, `Sci#U2011Fi Fantasy Character Lineup-3.png`, `Sci#U2011Fi Fantasy Creature Lineup-5.png`, `Sci-Fi Creature Token Sheet-2.png`, `Sci-Fi Monster Sticker Sheet-1.png` |
+| Monster sprite sheets | 4 | `Pixel Art Alien Monster Sprite Sheet-5.png`, `Retro Alien Monster Sprite Atlas-3.png`, `Retro Alien Monster Sprite Roster-1.png`, `Retro Alien Monster Sprite Sheet-2.png` |
+| Sticker and token sheets | 2 | `Retro Alien Invasion Sticker Sheet.png`, `Sci-Fi Game Asset Token Sheet.png` |
+| Gear | 14 | `Electrified Cowhide Stun Wrench-5.png`, `Alien Bio-Tech Plasma Rifle-3.png`, `Arcane Bronze Orb with Rune Rings-3.png`, `Cosmic Psionic Alien Sword-5.png`, `Futuristic Cyan Energy Sword-1.png`, `Futuristic Cyan Energy Sword-2.png`, `Futuristic Cyan Plasma Katana-4.png`, `Futuristic Cyan-Accented Pixel Blaster-2.png`, `Futuristic Cyan-Core Hand Cannon-1.png`, `Industrial Cyberpunk Energy Blade-2.png`, `Ornate Cyan Galaxy Energy Sword-3.png`, `Psychic Crystal Steampunk Device-4.png`, `Retro-Futuristic Neon Ray Gun-2.png`, `Retro Sci-Fi Equipment Inventory Sheet.png` |
+| Evidence reports and seizure cards | 5 | `Classified Galactic Equipment Report-1.png`, `Galactic Compliance Evidence Report.png`, `Galactic Compliance Ray-Gun Evidence Report-3.png`, `The Compliance Cannon Equipment Card-4.png`, `Ultra-Ray 9000 Compliance Seizure Card-2.png` |
+| Rooms and board | 14 | `room-1.png`, `room-2.png`, `room-3.png`, `room-4.png`, `room-5.png`, `room-7.png`, `room-8.png`, `room-9.png`, `room-10.png`, `room-small-1.png`, `Optional Sci-Fi Corridor Tileset Sprite Sheet.png`, `Sci-Fi Spaceship Interior Tile Atlas.png`, `Sci-Fi Station Asset Atlas.png`, `spacecow_grid_overlay.png` |
+
+Two of the lineup names show `#U2011` where the original name has a non-breaking hyphen.  Either spelling is fine on the way in.
 
 ## Policy
 
