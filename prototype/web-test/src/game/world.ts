@@ -246,7 +246,8 @@ export type GameEvent =
   /** The hero becomes engaged, or stops being engaged.  Steps take over from the tick, or hand back. */
   | { type: 'engaged'; on: boolean }
   | { type: 'pot-shot'; actor: number; card: number; via: string; what: string; attackRolls: number[]; hitOn: number; hits: number }
-  | { type: 'over'; result: 'won' | 'lost' };
+  /** The level is cleared.  A death is not an end since WO-002, step 6: see `respawn`. */
+  | { type: 'over'; result: 'won' };
 
 /** One thing the interact key can act on, and the cells of it that are next to the hero. */
 export interface InteractTarget {
@@ -282,7 +283,7 @@ export class World {
   private spentNow = -1;
   /** What the last batch of events told the screen about being engaged. */
   private engagedTold = false;
-  over: 'won' | 'lost' | null = null;
+  over: 'won' | null = null;
   /** How many times the hero has died and been cloned. */
   deaths = 0;
   /** Diagonal steps are on, for the hero and for every enemy.  Four-way is a switch for testing. */
@@ -741,7 +742,7 @@ export class World {
 
   /**
    * What the interact key can act on from where the hero stands: every door with a cell next to
-   * the hero.  A door the hero is standing in is left out.  Containers join this list in step 5.
+   * the hero.  A door the hero is standing in is left out.  So can every unopened container.
    */
   interactTargets(hero: Actor): InteractTarget[] {
     const out: InteractTarget[] = [];
@@ -1129,7 +1130,7 @@ export class World {
       this.countStep();
       this.look();
       if (this.monstersLeft() === 0) {
-        this.finish('won');
+        this.finish();
         break;
       }
       this.perceive(true);
@@ -1147,13 +1148,13 @@ export class World {
     return this.flush();
   }
 
-  private finish(result: 'won' | 'lost'): void {
+  private finish(): void {
     if (this.over) {
       return;
     }
-    this.over = result;
-    this.events.push({ type: 'over', result });
-    this.log(result === 'won' ? 'All clear.  Every enemy is down.' : 'The crew is down.', result === 'won' ? 'good' : 'bad');
+    this.over = 'won';
+    this.events.push({ type: 'over', result: 'won' });
+    this.log('All clear.  Every enemy is down.', 'good');
   }
 
   /** Works out what the heroes can see, and wakes anything they have just laid eyes on. */

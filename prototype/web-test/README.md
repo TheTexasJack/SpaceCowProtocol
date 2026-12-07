@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.18 (first playable, with seventeen rounds of changes)
+**Version:** v0.1.19 (first playable, with eighteen rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -20,7 +20,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Diagonals.**  Set by Nathan: a diagonal step costs one move, the same as a straight step, and the enemies use diagonals too.  A bump on the diagonal around a corner lands, for the hero and for the enemies, and it is a fair melee tactic.  Q, E, Z and C step on the diagonals.
 * **Keys.**  K, or "change keys" in the controls list, opens the keys screen.  The eight steps and the wait are laid out like a compass, and each holds up to three keys.  Click a key, then press the new one.  The choice is kept in the browser, and the controls list follows it.
 * **The board.**  Head icons only: the hero in a cyan ring, enemies in red rings, body points as pips under each head.  The board slides to keep the hero and nearby enemies in view.
-* **The hand.**  The hero's card sits at the bottom left with the gear stack trailing off it: Power Fist, Ray Pistol, Health Canister.  Every card shows whole at rest and grows when the pointer is over it.  No deck and no draw.
+* **The hand.**  The hero's card sits at the bottom left with the gear stack trailing off it: Power Fist, Ray Pistol, Electrical Discharge, Personal Shield, Zeta Waves, Health Canister.  The stack holds 8.  Every card shows whole at rest and grows when the pointer is over it.  No deck and no draw.
 * **The cards.**  Every full card sits on Nathan's blank card front.  Set by Nathan: stats show as numbers, and the shield holds Defend dice.  The hero's card has the name, the picture, the shield, and Body, Mind and Attack as numbers, with a line under them that names what a bump is made with.  A gear card has its picture, its numbers and its rules text.
 * **Mind.**  Set by Nathan: Mind points stay.  The hero's card shows Mind as a number beside Body and Attack.  No rule uses it yet.
 * **Opening a card.**  Set by Nathan: a right click opens a card.  The hero's card opens the dossier, the hero's full sheet, on Nathan's wide panel.  A gear card or an enemy's card opens large on his tall frame, with its numbers, what it does, and its flavor text.  The open space under that text is for more lore later.  Any click, a right click or Esc puts it away.
@@ -30,12 +30,12 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **What blocks a shot.**  Set by Nathan: hold X, and every piece that blocks shots wears a glowing outline for as long as the key is down.  Let go and the outlines fade.  It costs no turn, and the game plays on while the key is held.
 * **The rat.**  While the rat is out and within the pistol's reach, it gets a ring like any other target.  The shot rolls the pistol's dice and costs the turn.  A hit sends the rat bolting.  Nothing is gained either way.
 * **Healing.**  Drop the Health Canister on the hero's head or on the hero's card.  It is used up.
-* **Loot.**  Walk into the cargo case in the corridor to open it.  The card inside flies into the hand.
+* **Loot.**  Stand next to a container and press R.  What is inside flies into the hand, and a trap on it goes off.  Things lying on the floor are picked up by stepping on them.
 * **The enemy row.**  Set by Nathan: the row shows who is in the room.  The first sighting of a kind grows a card out of that enemy's head into the row along the top.  Each further sighting flies a small card in and bumps the count.  A kill ticks the count down, and the card leaves at zero.  Click a card in the row to read it.
 * **Unknown cards.**  An enemy that is in the room and has not been seen gets a card too, dealt face down with a card back showing.  When the hero sees that enemy, its card turns over into the correct card.  A kind the row already shows flies into that card and bumps the count.  At the start, the Drone behind the lockers is one face-down card.  When the bulkhead opens, the two Troopers are dealt face down.
-* **The door.**  The bulkhead never changes its picture.  Two lamps beside it tell the state: red lit for closed, blue lit for open, and the lamp that is off shows white.  The door opens on the step that moves into it.
+* **The door.**  The bulkhead never changes its picture.  Two lamps beside it tell the state: red lit for closed, blue lit for open, and the lamp that is off shows white.  The door opens on the step that moves into it, and R next to it opens and closes it.  The storeroom door is locked and wants a Door Key.
 * **Sight and fog.**  Set by Nathan: the fog lifts by line of sight, and every cell is in one of three states.  A cell the hero has never seen is under the fog.  A cell in view from where the hero stands is fully lit.  A cell seen before and out of view now sits under a shade.  Seeing and shooting use the same line, so a shaded enemy is one the hero cannot shoot.  The shade fades in and out as the hero moves.  F is a test switch: it tries whole-room fog, with no shade, while the game carries on, and goes back on the next press.
-* **Enemies.**  Three Grey Drones (melee) in the room.  Two Grey Troopers (ray rifles) in the corridor.  They stand still until they see the hero.
+* **Enemies.**  Three Grey Drones (melee) in the room.  Two Grey Troopers (ray rifles) in the corridor.  Outside a fight a clock ticks once a second and the Troopers walk a patrol.  An enemy that sees the hero shows "?", and "!" when it becomes a fight.  A fight goes step by step.
 * **Dice.**  Each attack die hits on 4 or higher.  A hero defend die blocks on 5 or higher, a Grey's on a 6.  The side panel shows the last roll as dice, and the log keeps every line.
 * **Sound.**  All of it is synthesized in code: the crackle of a failing tube light, the rat's skitter, the door hiss, steps, hits, misses, blocks, deaths, the ray, card sounds.  There is no background bed.  The hero is the listener, so a sound pans and fades by where it sits from the hero.  Corridor sounds are muffled while the door is closed.
 * **Room life.**  Two overhead lights drop out and fight their way back on, and each catch is a snap in the sound.  Only their pools of light show on the floor.  No light flashes more than three times a second.  A rat runs along a wall now and then and stops for a breath on the way.  Nothing else on the board animates, and no creature or character does.
@@ -59,6 +59,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
 | F | A test switch.  Tries fog by whole room, then goes back to line of sight.  The game carries on. |
 | B | A test switch.  Breaks the fight off, the way a teleporter will, so the search and the walk back can be seen. |
+| P | A test switch.  Shows the frame rate and the longest frame.  P again hides it. |
 | M | Sound on or off |
 | R | Use what is next to you: open or close a door, open a container, use a key on a lock.  With two things in reach, press a direction after it. |
 | Backspace | Restart.  A placeholder key: R is the interact key since v0.1.16. |
@@ -373,6 +374,14 @@ Placeholders and picks in this step, none of them Nathan's:
 | Dying on the same cell twice | The two piles become one | `dropCards` in `world.ts` |
 
 Two things this step shows about the rules as set.  A hero who falls within sight of the tube meets the skeleton at once, since the clone steps out in its view.  And a game can no longer be lost, so the old win rate is now read as "won with no death."
+
+## Changes in v0.1.19: clean up and the frame rate readout (WO-002, the end of the order)
+
+* **Clean up.**  The "is down" ending is gone from the rules, the screen and the types, since nothing can reach it.  The falling phrase it played now plays when the hero drops.  Stale notes in the code and in this file are brought up to date.  The compiler finds no unused code.
+* **The win banner counts clones.**
+* **P shows the frame rate.**  A test switch for the optimization pass: frames drawn in the last second and the longest wait between two frames.  P again hides it.
+* **What was measured here**, in a headless browser with no graphics card, so only the rules side means anything: one tick of the clock costs 0.07 ms, one hero step with the enemies' answer 0.04 ms, the per-frame work of the board and the hand 0.01 ms, and the page holds 22 MB of script memory.  The script is 1.5 MB (437 KB sent), nearly all of it the engine.  Nothing in the rules needed speeding up.
+* **What is still to measure:** the drawing, on Nathan's main machine and on Cheese Block.  Press P, walk the room, start a fight, open a card, and read the two numbers.
 
 ## Not in this build
 

@@ -59,6 +59,12 @@ export class GameScene extends Phaser.Scene {
   /** The small "engaged" tag by the hero's card.  Nathan: "We should put a tiny <engaged> near the hero card." */
   private engagedTag: Phaser.GameObjects.Container | null = null;
   /** True after R with more than one thing in reach: the next direction key picks which. */
+  /** The frame rate readout, while P has it on. */
+  private perf: Phaser.GameObjects.Text | null = null;
+  private perfFrames = 0;
+  private perfSince = 0;
+  private perfLast = 0;
+  private perfWorst = 0;
   private picking = false;
   /** While switching out on a pile: which card of the pile is on offer.  Null when not switching. */
   private switching: number | null = null;
@@ -111,11 +117,55 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    if (this.perf) {
+      this.measure();
+    }
     if (this.started) {
       this.board.update(delta);
       this.hand.update(delta);
       this.runClock(delta);
     }
+  }
+
+  /**
+   * The frame rate readout, for the optimization pass.  P shows and hides it.  It gives the
+   * frames drawn in the last second and the longest wait between two of them, which is the
+   * number that shows a hitch.  A test switch.
+   */
+  private togglePerf(): void {
+    if (this.perf) {
+      this.perf.destroy();
+      this.perf = null;
+      return;
+    }
+    this.perf = this.add
+      .text(BOARD.x + 14, BOARD.y + 10, 'frame rate: measuring', { fontFamily: FONT_BODY, fontSize: '20px', color: CSS.cyan, backgroundColor: '#070a12' })
+      .setPadding(8, 4, 8, 4)
+      .setDepth(DEPTH.popup - 2);
+    this.perfFrames = 0;
+    this.perfWorst = 0;
+    this.perfLast = 0;
+  }
+
+  /** Counts by the wall clock, since the engine smooths and caps the delta it hands out. */
+  private measure(): void {
+    const now = performance.now();
+    if (this.perfLast > 0) {
+      this.perfFrames += 1;
+      this.perfWorst = Math.max(this.perfWorst, now - this.perfLast);
+    } else {
+      this.perfSince = now;
+    }
+    this.perfLast = now;
+    const span = now - this.perfSince;
+    if (span < 1000) {
+      return;
+    }
+    const fps = Math.round((this.perfFrames * 1000) / span);
+    this.perf?.setText(`${fps} frames a second   longest frame ${Math.round(this.perfWorst)} ms`);
+    this.perfFrames = 0;
+    this.perfWorst = 0;
+    this.perfSince = now;
   }
 
   /**
@@ -418,7 +468,7 @@ export class GameScene extends Phaser.Scene {
     }
     const action = this.keys.actionFor(event.code);
     const step = action?.step ?? null;
-    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'KeyB', 'Digit8', 'Escape', 'Backspace'].includes(event.code);
+    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'KeyB', 'KeyP', 'Digit8', 'Escape', 'Backspace'].includes(event.code);
     if (!known) {
       return;
     }
@@ -468,6 +518,10 @@ export class GameScene extends Phaser.Scene {
     }
     if (event.code === 'KeyR') {
       this.pressInteract();
+      return;
+    }
+    if (event.code === 'KeyP') {
+      this.togglePerf();
       return;
     }
     if (event.code === 'KeyB') {
@@ -643,7 +697,7 @@ export class GameScene extends Phaser.Scene {
       'Right click a card to open it',
       'Hold X   show what blocks shots',
       'K   change keys          8   diagonals on or off',
-      'Tests:   F  fog by room     B  break off a fight',
+      'Tests:   F  fog by room    B  break off    P  frames',
       'R   use what is next to you: a door, a case',
       'M   sound on or off     Backspace   restart',
     ]);
@@ -715,7 +769,7 @@ export class GameScene extends Phaser.Scene {
     this.busy = true;
     const { board } = this;
     const world0 = this.world;
-    let result: 'won' | 'lost' | null = null;
+    let result: 'won' | null = null;
 
     try {
       result = await this.playEach(events, world0);
@@ -738,15 +792,15 @@ export class GameScene extends Phaser.Scene {
     this.hand.layout(true);
     this.refreshStatus();
     if (result) {
-      this.showBanner(result);
+      this.showBanner();
     }
     this.busy = false;
   }
 
-  private async playEach(events: GameEvent[], world0: World): Promise<'won' | 'lost' | null> {
+  private async playEach(events: GameEvent[], world0: World): Promise<'won' | null> {
     const { world, board, sfx } = this;
     const hero = world.hero;
-    let result: 'won' | 'lost' | null = null;
+    let result: 'won' | null = null;
     for (let i = 0; i < events.length; i += 1) {
       // A restart in the middle of playback drops the rest.
       if (this.world !== world0) {
@@ -924,6 +978,10 @@ export class GameScene extends Phaser.Scene {
         case 'death': {
           const at = board.tokenCell(event.actor) ?? world.actors[event.actor];
           sfx.death(at);
+          if (!event.kind) {
+            // The hero.  The falling phrase that used to end the game.
+            sfx.lose();
+          }
           board.killToken(event.actor);
           if (event.kind) {
             this.row.kill(event.kind, event.count);
@@ -1174,25 +1232,17 @@ export class GameScene extends Phaser.Scene {
     this.modal = null;
   }
 
-  private showBanner(result: 'won' | 'lost'): void {
-    const won = result === 'won';
-    if (won) {
-      this.sfx.win();
-    } else {
-      this.sfx.lose();
-    }
+  /** The level is cleared.  There is no banner for a death: the clone carries on. */
+  private showBanner(): void {
+    this.sfx.win();
     const cx = BOARD.w / 2;
     const cy = BOARD.y + BOARD.h / 2;
-    const plate = this.add.rectangle(cx, cy, 860, 250, 0x070a12, 0.9).setStrokeStyle(4, won ? COLOR.mustard : COLOR.ruby);
-    const title = this.add
-      .text(cx, cy - 46, won ? 'ALL CLEAR' : `${this.world.hero.name.toUpperCase()} IS DOWN`, {
-        fontFamily: FONT_DISPLAY,
-        fontSize: '76px',
-        color: won ? CSS.mustard : CSS.ruby,
-      })
-      .setOrigin(0.5);
+    const plate = this.add.rectangle(cx, cy, 860, 250, 0x070a12, 0.9).setStrokeStyle(4, COLOR.mustard);
+    const title = this.add.text(cx, cy - 46, 'ALL CLEAR', { fontFamily: FONT_DISPLAY, fontSize: '76px', color: CSS.mustard }).setOrigin(0.5);
+    const deaths = this.world.deaths;
+    const cost = deaths === 0 ? 'no clones' : deaths === 1 ? '1 clone' : `${deaths} clones`;
     const sub = this.add
-      .text(cx, cy + 50, won ? `Every enemy is down, in ${this.world.turn} turns.  Press Backspace to play again.` : 'Press Backspace to step out of the tube again.', {
+      .text(cx, cy + 50, `Every enemy is down, in ${this.world.turn} turns and ${cost}.  Press Backspace to play again.`, {
         fontFamily: FONT_BODY,
         fontSize: '24px',
         color: '#cfc7b2',
