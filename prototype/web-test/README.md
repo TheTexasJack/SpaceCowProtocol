@@ -484,7 +484,7 @@ Picks in this change, none of them Nathan's:
 * **Any key or a click starts the game.**  A key or click during the intro jumps to the finished title first.  That same key or click is what unlocks the browser's sound, so the old "Click to start" screen is gone from the normal path.
 * **The art.**  The fifteen scan frames and fifteen twinkle frames are in `art/source/SpaceCow-Logo-Frames/` and the poster is in `art/source/`, all under Nathan's names.  The build packs the logo frames onto one sheet (`logoSheet` in `tools/slice-art.mjs`).
 * **Less motion.**  If the player's system asks for reduced motion, the finished title shows at once with no logo effects.
-* **No sound yet.**  The title is silent.  Music and a start sound are later work.
+* **No sound yet.**  The title is silent.  Music and a start sound are later work.  (Music came in v0.1.31, below.)
 
 Picks in this change, none of them Nathan's:
 
@@ -515,9 +515,40 @@ Picks in this change, none of them Nathan's:
 
 With a full stack the cards overlap, and the right end of a line sits under the next card until the pointer raises it.
 
+## Changes in v0.1.31: music
+
+Nathan picked his master theme, "Overture" (120 beats a minute, E minor), and approved a first set of pieces made from it.  This build puts them in the game.  "Good enough" is the bar for now: his call is that all audio gets one polish pass at the end.
+
+* **The title screen plays Overture.**  A browser holds all sound until the first key or click, so on a first visit the theme starts with that first key, not with the page.
+* **In play, a long quiet bed loops while exploring.**  It is slow, has no beat, and sits in the theme's key.  This is the "long, drawn out tones set by the master song" from his first play-test, and it is not a hum: nothing drones on one note under the room.
+* **While the hero is ENGAGED, the theme's own drums and bass come in** over the bed, and leave when the fight is over.
+* **"?" is the echoing ping he kept**, and **"!" is a quick double ping built from that same ping**, the second note higher.  Both come from where the enemy stands, panned and faded by distance from the hero.  Several enemies noticing at once make one ping, not a stack.
+* **The hero's death plays his four-note sting**: long, short, short, long, stepping down, on a low drum and bass.  The music drops under it and comes back.
+* **M still switches all sound off**, music included.
+* The sound follows the hero, not the room.  Music never changes a rule.
+
+The sound files are in `src/audio/`, each as Ogg and MP3 (a player downloads one set, about 3.5 MB).  The uncompressed masters, the alternates and the notes on how each was made are in the project's files under `audio/master-theme/`, not in this repository.
+
+Picks in this change, none of them Nathan's.  Nobody has heard the mix in play yet, so every level is a first guess:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| Two beds | The "drift" bed while all is calm; the "uneasy" bed while any enemy wears a "?" | `syncMusic` in `src/view/GameScene.ts` |
+| The fight | The bed stays at half level and the drums and bass join it.  The full theme does not play in fights. | `MIX.bedUnderFight`, `MIX.combat`, `setMode` in `src/view/music.ts` |
+| After the all clear | Overture comes back | `setMode('won')` |
+| Levels | Theme 0.55 on the title, beds 1, drums and bass 0.6, all under a music level of 0.8 | `MIX` in `src/view/music.ts` |
+| Fades | 1.8 seconds between scenes, 0.7 seconds into a fight | `MIX.fade`, `MIX.fightIn` |
+| Under the death sting | Music drops to three tenths for 4.5 seconds | `MIX.duckTo`, `MIX.duckFor` |
+| Cue levels | "?" 0.85, "!" 0.8, death 1 | `STING` in `src/view/audio.ts` |
+| Looping | Each long piece is streamed, and loops by fading a second player in over the last 3 seconds | `LoopTrack`, `MIX.loopOverlap` |
+| The drums and bass | Cut from Overture by a rough signal split, so some of the tune bleeds in.  A cleaner split is to come. | `src/audio/combat-layer.*` |
+| The cow rescue cue | Made, not in the build.  There is no cow yet. | |
+
+Known limits: the old code-made "?" and "!" sounds are still used for the alarm trap and one effect; the win jingle is still the code-made one; sound cannot be checked from a project thread, so what it sounds like is Nathan's to judge.
+
 ## Not in this build
 
-The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, music and background tones.
+The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.
 
 ## Known limits
 

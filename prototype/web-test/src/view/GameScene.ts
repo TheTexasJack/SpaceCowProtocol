@@ -4,7 +4,7 @@ import type { MonsterDef } from '../data/types';
 import { EFFECTS } from '../data/effects';
 import { DEFAULT_FOG, TICK_MS, World, type FogMode, type GameEvent, type Mark } from '../game/world';
 import { preloadArt } from './art';
-import { Sound, type Spot } from './audio';
+import { sharedSound, type Sound, type Spot } from './audio';
 import { BoardView, FLOAT, RAT_TARGET } from './board';
 import { type CardSpec, gearSpec, makeDrawnTextures, monsterSpec } from './cards';
 import { makeDossier } from './dossier';
@@ -82,8 +82,8 @@ export class GameScene extends Phaser.Scene {
 
   create(): void {
     makeDrawnTextures(this);
-    const ctx = this.sound instanceof Phaser.Sound.WebAudioSoundManager ? this.sound.context : null;
-    this.sfx = new Sound(ctx);
+    // One Sound for the whole game: the title screen may have made it already, with the music playing.
+    this.sfx = sharedSound(this);
     this.sfx.muffled = (spot) => this.isMuffled(spot);
 
     this.drawPanels();
@@ -108,6 +108,7 @@ export class GameScene extends Phaser.Scene {
       this.sfx.resume();
       this.cameras.main.fadeIn(380, 6, 8, 15);
       this.started = true;
+      this.syncMusic();
       const first = this.pending;
       this.pending = [];
       void this.play(first);
@@ -231,10 +232,39 @@ export class GameScene extends Phaser.Scene {
     const actor = this.world.actors[id];
     this.board.setMark(id, mark);
     if (mark === '!') {
-      this.sfx.engaged(actor);
+      // The recorded double ping, built from the "?" ping.  The old code-made sting is the fallback.
+      if (!this.sfx.sting('alert', actor)) {
+        this.sfx.engaged(actor);
+      }
       this.board.float(actor.x, actor.y - 0.5, '!', FLOAT.hurt);
     } else if (mark === '?') {
-      this.sfx.noticed(actor);
+      // Nathan kept this one: the echoing ping.
+      if (!this.sfx.sting('question', actor)) {
+        this.sfx.noticed(actor);
+      }
+    }
+    this.syncMusic();
+  }
+
+  /**
+   * Points the music at the hero's situation.  It follows the hero, not the room: the quiet bed
+   * while exploring, the uneasy bed while anyone wears a "?", and the theme's drums and bass
+   * while engaged.  Music sets the feel and is never a mechanic.
+   */
+  private syncMusic(): void {
+    const music = this.sfx.music;
+    if (!music || !this.started) {
+      return;
+    }
+    const world = this.world;
+    if (world.over === 'won') {
+      music.setMode('won');
+    } else if (world.engaged) {
+      music.setMode('engaged');
+    } else if (world.actors.some((a) => a.alive && a.type === 'monster' && world.markOf(a) === '?')) {
+      music.setMode('uneasy');
+    } else {
+      music.setMode('explore');
     }
   }
 
@@ -432,6 +462,7 @@ export class GameScene extends Phaser.Scene {
       this.tweens.killTweensOf(go);
       curtain.destroy();
       this.started = true;
+      this.syncMusic();
       const first = this.pending;
       this.pending = [];
       void this.play(first);
@@ -527,6 +558,7 @@ export class GameScene extends Phaser.Scene {
       // The restart.  PLACEHOLDER key: R is the interact key now, and Nathan has not named a new one.
       if (!this.busy) {
         this.newGame(this.freshSeed());
+        this.syncMusic();
       }
       return;
     }
@@ -815,6 +847,7 @@ export class GameScene extends Phaser.Scene {
     board.syncShade();
     this.hand.layout(true);
     this.refreshStatus();
+    this.syncMusic();
     if (result) {
       this.showBanner();
     }
@@ -1003,8 +1036,12 @@ export class GameScene extends Phaser.Scene {
           const at = board.tokenCell(event.actor) ?? world.actors[event.actor];
           sfx.death(at);
           if (!event.kind) {
-            // The hero.  The falling phrase that used to end the game.
-            sfx.lose();
+            // The hero.  Nathan's death sting, with the music held down under it.
+            if (sfx.sting('death', null)) {
+              sfx.music?.duck();
+            } else {
+              sfx.lose();
+            }
           }
           board.killToken(event.actor);
           if (event.kind) {
@@ -1173,6 +1210,7 @@ export class GameScene extends Phaser.Scene {
 
         case 'engaged':
           this.setEngaged(event.on);
+          this.syncMusic();
           if (!event.on && !world.over) {
             sfx.standDown();
           }

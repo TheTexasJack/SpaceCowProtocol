@@ -7,6 +7,22 @@
  * door is muffled.
  */
 
+import * as Phaser from 'phaser';
+import { Music, audioUrl } from './music';
+
+/** The short recorded cues.  Everything else here is still made in code. */
+export type Sting = 'question' | 'alert' | 'death';
+
+/** How loud each cue plays.  PROVISIONAL: nobody has heard these in play yet. */
+const STING: Record<Sting, { file: string; level: number }> = {
+  question: { file: 'sting-question', level: 0.85 },
+  alert: { file: 'sting-alert', level: 0.8 },
+  death: { file: 'sting-death', level: 1 },
+};
+
+/** The same cue will not start twice inside this many seconds, so three enemies noticing at once is one ping. */
+const STING_GAP = 0.3;
+
 /** A place on the board, in cells.  Fractions are fine. */
 export interface Spot {
   x: number;
@@ -39,9 +55,14 @@ export class Sound {
   /** Set by the game: true when a sound at this spot must pass a closed door to reach the hero. */
   muffled: (spot: Spot) => boolean = () => false;
 
+  /** The music.  Null when the browser has no Web Audio. */
+  music: Music | null = null;
+
   private master: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private isMuted = false;
+  private readonly stings = new Map<Sting, AudioBuffer>();
+  private readonly lastSting = new Map<Sting, number>();
 
   constructor(private readonly ctx: AudioContext | null) {
     if (!ctx) {
@@ -56,6 +77,48 @@ export class Sound {
     for (let i = 0; i < length; i += 1) {
       data[i] = Math.random() * 2 - 1;
     }
+    this.music = new Music(ctx, this.master);
+    for (const name of Object.keys(STING) as Sting[]) {
+      void this.loadSting(name);
+    }
+  }
+
+  private async loadSting(name: Sting): Promise<void> {
+    const url = audioUrl(STING[name].file);
+    if (!url || !this.ctx) {
+      return;
+    }
+    try {
+      const data = await (await fetch(url)).arrayBuffer();
+      this.stings.set(name, await this.ctx.decodeAudioData(data));
+    } catch {
+      // The cue is missing or will not decode.  The game falls back to the sound made in code.
+    }
+  }
+
+  /**
+   * Plays a recorded cue, from a spot on the board or, with no spot, from the hero.
+   * Returns false when the cue is not loaded, so the caller can play the old sound instead.
+   */
+  sting(name: Sting, spot: Spot | null): boolean {
+    const buffer = this.stings.get(name);
+    if (!buffer || !this.ctx) {
+      return false;
+    }
+    const now = this.ctx.currentTime;
+    if (now - (this.lastSting.get(name) ?? -1) < STING_GAP) {
+      return true;
+    }
+    const out = this.bus(spot, STING[name].level);
+    if (!out) {
+      return true;
+    }
+    this.lastSting.set(name, now);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(out);
+    src.start();
+    return true;
   }
 
   get muted(): boolean {
@@ -161,9 +224,9 @@ export class Sound {
   // --- The room ------------------------------------------------------------------------------
 
   /*
-   * There is no background bed.  Nathan cut the hum after the first play-test: the
-   * room's quiet is filled later by long 70s tones.  Until then the room is silent
-   * between its own small sounds.
+   * There is no hum.  Nathan cut it after the first play-test: the room's quiet is
+   * filled by long tones made from his master theme, and those live in music.ts.
+   * Nothing in this file drones.
    */
 
   /**
@@ -424,4 +487,18 @@ export class Sound {
       this.tone(out, { type: 'sawtooth', from: freq, to: freq * 0.94, dur: 0.34, vol: 0.08, delay: i * 0.2 });
     });
   }
+}
+
+/**
+ * The one Sound the whole game shares, so the music carries on from the title screen into play.
+ */
+export function sharedSound(scene: Phaser.Scene): Sound {
+  const registry = scene.game.registry;
+  let sound = registry.get('sound') as Sound | undefined;
+  if (!sound) {
+    const ctx = scene.sound instanceof Phaser.Sound.WebAudioSoundManager ? scene.sound.context : null;
+    sound = new Sound(ctx);
+    registry.set('sound', sound);
+  }
+  return sound;
 }

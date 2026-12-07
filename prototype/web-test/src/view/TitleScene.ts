@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { sharedSound } from './audio';
 import { LOGO_FRAME, preloadArt } from './art';
 import { KeyMap } from './keys';
 import { CSS, FONT_BODY, FONT_DISPLAY, VIEW_H, VIEW_W } from './theme';
@@ -79,6 +80,9 @@ export class TitleScene extends Phaser.Scene {
     this.glints = [];
     this.makeGlintTexture();
     this.makeAnimations();
+    // The master theme.  A browser holds all sound until the first key or click, so on a first
+    // visit the theme starts with that key, not with the page.
+    sharedSound(this).music?.setMode('title');
 
     this.poster = this.add.image(0, 0, 'title-poster').setOrigin(0).setDisplaySize(VIEW_W, VIEW_H).setAlpha(0);
     for (const [x, y, size] of GLINTS) {
