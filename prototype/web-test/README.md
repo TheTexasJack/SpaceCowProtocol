@@ -582,6 +582,28 @@ Nathan, on v0.1.32: "drift is good, the volume is a lot ... it needs to be about
 | Lower it in the game and leave the files alone; two channels | Agreed with the coordinator in the project chat |
 | Sound effects left where they were | Claudia's |
 
+## Changes in v0.1.34: seven exploring pieces in rotation, less bass
+
+Nathan, on the two short beds: "it needs to be longer.  Right now it's like 3 notes that repeat."  On the new four minute pieces: "drift is good", "uneasy is good.  I'd just listen to that while coding any day", "do 4 or 5 more like that and put into rotation would be awesome."  And: "The bass on these are EXTREME.  and speakers rattle with them."
+
+- Seven four minute pieces play while exploring, one after another in a shuffled order: Drift, Uneasy, Deep Hull, Night Watch, Signal Lost, Cold Corridor, Star Drift.  Every piece plays once before any plays again, and none plays twice running.  Each fades into the next over 4 seconds.
+- The two short beds are out of the build.
+- The bass is cut in the files: nothing under 38 Hz, and 6 dB off everything under 110 Hz.  Every piece is then set to the same loudness (-22 LUFS).  The numbers per piece are in the project's audio README.
+- One more number, `CHANNEL.musicBass` in `src/view/music.ts`: the bass of all music in decibels, 0 for now.  Set it to -3 or -6 to turn the bass down further without making the files again.
+- Only the piece that is playing is fetched, about 2.5 to 2.9 MB each.  A player who never gets past the title fetches none.
+
+| Pick in v0.1.34 | Whose |
+| --- | --- |
+| Longer pieces, a slow EDM feel, a rotation, less bass | Nathan's |
+| The cut itself (38 Hz, 6 dB under 110 Hz) | The coordinator's range, Claudia's numbers |
+| One rotation for all exploring.  A "?" on an enemy no longer changes the music; the ping carries it | Claudia's.  Asked once, not answered |
+| The rotation carries on under a fight at half level, with Overture's drums and bass over it | Claudia's, as before |
+| The first piece of a visit is random | Claudia's |
+| `musicBass` starts at 0, so Overture keeps its low end | Claudia's |
+| The names of the five new pieces | Claudia's working names |
+
+Checked in a headless browser: the title fetches no exploring piece; play starts one; fifteen skips gave no piece twice running and all seven; a piece reaching its end hands over to another; a fight keeps the piece and adds the drums and bass.  Sound itself cannot be heard from here.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.
