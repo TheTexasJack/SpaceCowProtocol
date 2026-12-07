@@ -9,6 +9,7 @@
  * Every crop box below was measured by hand against the art on 2026-12-06.
  * They are PLACEHOLDER cuts for the web test, not final tokens or final cards.
  */
+import { existsSync } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -16,6 +17,8 @@ import sharp from 'sharp';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SOURCE = path.resolve(here, '../../../art/source');
+/** Small copies that stand in for source art that is not in art/source/ yet. */
+const STAND_IN = path.resolve(here, '../../../art/stand-in');
 const OUT = path.resolve(here, '../src/generated');
 
 /** Room art sheets are 1254 px square with nine pieces in a three by three grid. */
@@ -118,6 +121,12 @@ const PIECES = {
   'gear-power-fist': { src: 'hero_Gunnery_sgt_Ermess.png', box: [560, 80, 320, 330], trim: true, fit: [360, 360] },
   'gear-ray-pistol': { src: 'g_gun.png', box: [0, 0, 1060, 1024], trim: true, fit: [360, 360] },
   'gear-health-canister': { src: 'g_various.png', box: [1290, 610, 246, 414], trim: true, fit: [360, 360] },
+
+  // --- Card backs ----------------------------------------------------------------------------
+  // The back of an enemy card that has not been turned over yet.  Nathan's `card-back-2.png` is
+  // in his first archive and not in art/source/.  Until it is, a thumbnail of it stands in, cut
+  // from that archive's contact sheet.  Put the full file in art/source/ and this line uses it.
+  'card-back-enemy': { src: 'card-back-2.png', standIn: 'card-back-2-thumb.png', trim: true, fit: [388, 584], round: 0.055 },
 };
 
 /** Finds the box that holds every pixel more opaque than the floor value. */
@@ -142,8 +151,15 @@ function alphaBox(data, width, height, floor = 24) {
   return { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 };
 }
 
+/** The pieces that were cut from a stand-in, for the build log. */
+const stoodIn = [];
+
 async function cut(name, piece) {
-  const file = path.join(SOURCE, piece.src);
+  let file = path.join(SOURCE, piece.src);
+  if (piece.standIn && !existsSync(file)) {
+    file = path.join(STAND_IN, piece.standIn);
+    stoodIn.push(`${name} (${piece.standIn} for ${piece.src})`);
+  }
   let image = sharp(file).ensureAlpha();
   if (piece.box) {
     const [left, top, width, height] = piece.box;
@@ -178,6 +194,16 @@ async function cut(name, piece) {
     );
     image = sharp(await image.png().toBuffer()).composite([{ input: mask, blend: 'dest-in' }]);
   }
+  if (piece.round) {
+    // Round the corners like a playing card.  The radius is a share of the width.
+    const buffer = await image.png().toBuffer();
+    const { width, height } = await sharp(buffer).metadata();
+    const r = Math.round(width * piece.round);
+    const mask = Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" rx="${r}" ry="${r}" fill="#fff"/></svg>`,
+    );
+    image = sharp(buffer).composite([{ input: mask, blend: 'dest-in' }]);
+  }
   const format = piece.format ?? 'webp';
   const target = path.join(OUT, `${name}.${format}`);
   if (format === 'png') {
@@ -192,3 +218,6 @@ await mkdir(OUT, { recursive: true });
 const names = Object.keys(PIECES);
 await Promise.all(names.map((name) => cut(name, PIECES[name])));
 console.log(`slice-art: cut ${names.length} pieces from art/source into src/generated`);
+if (stoodIn.length > 0) {
+  console.log(`slice-art: stand-ins used: ${stoodIn.join(', ')}`);
+}

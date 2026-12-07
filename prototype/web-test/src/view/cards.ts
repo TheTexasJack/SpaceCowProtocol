@@ -387,6 +387,23 @@ export class CardView extends Phaser.GameObjects.Container {
   }
 }
 
+/** A card back keeps its own shape: two wide by three tall, at the height of a row card. */
+export const BACK_W = Math.round((MINI_H * 2) / 3);
+
+/**
+ * A face-down card for the top row: an enemy that is in the room and has not been seen.
+ * It turns over into that enemy's own card when the hero sees it.
+ */
+export class BackCard extends Phaser.GameObjects.Container {
+  constructor(scene: Phaser.Scene) {
+    super(scene, 0, 0);
+    const back = scene.add.image(0, 0, 'card-back-enemy').setDisplaySize(BACK_W, MINI_H);
+    this.add(back);
+    this.setSize(BACK_W, MINI_H);
+    scene.add.existing(this);
+  }
+}
+
 /** A small enemy card for the top row: a picture, a name, and a count badge. */
 export class MiniCard extends Phaser.GameObjects.Container {
   private readonly badge: Phaser.GameObjects.Container;

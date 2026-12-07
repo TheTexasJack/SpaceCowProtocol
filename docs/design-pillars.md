@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.10
+**Document version:** v0.11
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.11 | 2026-12-06 | Nathan's calls on the enemy row and on difficulty.  "Board and cards": the row shows who is in the room, and an enemy that is not visible gets an unknown card, a card turned over, that changes to the correct card when revealed.  New "Difficulty": one pass once more of the enemies are in. |
 | v0.10 | 2026-12-06 | Nathan's call on sight, added as "Sight and fog": the fog lifts by line of sight, and an area that has been revealed and is out of line of sight shows shaded. |
 | v0.9 | 2026-12-06 | Nathan's call on diagonal steps, added to "Turns": a diagonal step costs one move, enemies use diagonals too, and a bump attack around a corner is a melee tactic.  Steps sit on keys the player can change. |
 | v0.8 | 2026-12-06 | Nathan approved two card-motion offers, now in "Board and cards": a kill ticks the count down and the card leaves at zero, and a repeat sighting flies a small card into the card already in the row. |
@@ -59,6 +60,14 @@ Set by Nathan on 2026-12-06: "We'll want a LOS that had a FOG reveal, but then a
   * In line of sight: fully lit.
   * Explored and out of line of sight: shown under a shade.
 * His example is a shot from a classic roguelike: black where the map is unexplored, dim where it has been explored, and lit around the player.
+
+### Difficulty
+
+Set by Nathan on 2026-12-06: "We'll give everything a difficulty pass once we get more of the enemies in.  unless I find something impassible, going forward, simply note changes like this for a future difficulty pass."
+
+* Difficulty gets one pass, once more of the enemies are in.
+* Until then, a change that shifts the balance is noted in [difficulty-pass.md](difficulty-pass.md) and left alone.
+* Something nobody can get past is the exception.
 
 ### Enemies
 
@@ -115,6 +124,9 @@ Set by Nathan on 2026-12-06.
 * As they die, the card flies off, vanishes, or shrinks.
 * A kill lowers the number on the card.  The card leaves only when the count reaches zero.
 * When another enemy of a known kind appears, a small card flies from its head into the card already in the row, and the count goes up.
+* The enemy row shows who is in the room.  "Lets set it so it's who is in the room."
+* An enemy in the room that is not visible gets an unknown card.  The unknown card changes to the correct card when the enemy is revealed.
+* The unknown card is a card turned over.  "This would be a good use of those card backs.  We could have cards turned over for the unknown."
 * Slay the Spire is a good guide for how this handles.  It is a reference for feel only, and everything in the game stays original.
 
 ### Sound

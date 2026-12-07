@@ -356,6 +356,23 @@ export class Sound {
     this.noise(out, { filter: 'highpass', from: 3000, dur: 0.03, vol: 0.05, delay: 0.1 });
   }
 
+  /** A card is dealt face down into the enemy row. */
+  cardDeal(): void {
+    const out = this.bus(null, 1);
+    if (!out) return;
+    this.noise(out, { filter: 'bandpass', from: 3200, to: 900, q: 0.9, dur: 0.11, vol: 0.1 });
+    this.tone(out, { from: 240, to: 150, dur: 0.06, vol: 0.05, delay: 0.09 });
+  }
+
+  /** A face-down card turns over. */
+  cardFlip(): void {
+    const out = this.bus(null, 1);
+    if (!out) return;
+    this.noise(out, { filter: 'bandpass', from: 700, to: 3400, q: 1.1, dur: 0.09, vol: 0.12 });
+    this.noise(out, { filter: 'highpass', from: 2600, dur: 0.03, vol: 0.08, delay: 0.13 });
+    this.tone(out, { from: 660, to: 990, dur: 0.07, vol: 0.05, delay: 0.13 });
+  }
+
   countTick(): void {
     const out = this.bus(null, 1);
     if (!out) return;

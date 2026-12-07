@@ -143,7 +143,19 @@ Two lamps sit side by side on the wall strip next to a door and show whether it 
 
 Each is 1254 by 1254 px on a transparent background.  The frame sits in the same place on all three, so one can be swapped for another without a shift.
 
-## What the web test uses (v0.1.4)
+## Stand-ins (1 file, added 2026-12-06)
+
+`art/stand-in/` holds small copies that stand in for source art that is not in `art/source/` yet.  A stand-in goes when the real file arrives.
+
+| File | Stands in for | What it is |
+| --- | --- | --- |
+| `card-back-2-thumb.png` | `card-back-2.png` from Nathan's first archive | A card back with a green alien, tentacles and claws.  275 by 412 px, cut from a contact sheet of the first archive.  The web test shows it on face-down enemy cards. |
+
+To swap in the real one, add `card-back-2.png` to `art/source/`.  The web test's slicer looks there first and uses the stand-in only when the file is missing.
+
+The first archive holds eight card backs, `card-back-1.png` to `card-back-8.png`, and a blank card template.  They were seen as thumbnails on the contact sheets only.  In order, the backs show: a spaceman with two ray pistols, the green alien, weapons and gear, ship furniture, cargo, a brain and a crystal, a cow in a space helmet, and a station map.
+
+## What the web test uses (v0.1.5)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
 
@@ -157,6 +169,7 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 | `g_gun.png`, `g_various.png` | The Ray Pistol and Health Canister card pictures |
 | `room-art/Untitled3.png`, `5`, `6` and `9` | The tube station, lockers, console, cargo case, crates, canisters, generator, floor arrows and column.  The fallen gear, tape library and exit hatch are cut too and are not placed in the level yet. |
 | `SpaceCow-Rat-Run-30/rat-run-sheet.png` | The rat's run loop |
+| `card-back-2.png`, or its stand-in | The back of a face-down enemy card |
 
 The tube light, window, vent and damaged wall on `Untitled9.png` were in v0.1 and are out of v0.1.1.  Set by Nathan on 2026-12-06: anything on a wall needs top-down art.  The list of wall pieces is in [room-asset-list.md](../docs/room-asset-list.md) under "Wall pieces."
 

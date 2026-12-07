@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.4 (first playable, with four rounds of play-test changes)
+**Version:** v0.1.5 (first playable, with five rounds of play-test changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -27,7 +27,8 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **The rat.**  While the rat is out and within the pistol's reach, it gets a ring like any other target.  The shot rolls the pistol's dice and costs the turn.  A hit sends the rat bolting.  Nothing is gained either way.
 * **Healing.**  Drop the Health Canister on the hero's head or on the hero's card.  It is used up.
 * **Loot.**  Walk into the cargo case in the corridor to open it.  The card inside flies into the hand.
-* **The enemy row.**  The first sighting of a kind grows a card out of that enemy's head into the row along the top.  Each further sighting flies a small card in and bumps the count.  A kill ticks the count down, and the card leaves at zero.  Click a card in the row to read it.
+* **The enemy row.**  Set by Nathan: the row shows who is in the room.  The first sighting of a kind grows a card out of that enemy's head into the row along the top.  Each further sighting flies a small card in and bumps the count.  A kill ticks the count down, and the card leaves at zero.  Click a card in the row to read it.
+* **Unknown cards.**  An enemy that is in the room and has not been seen gets a card too, dealt face down with a card back showing.  When the hero sees that enemy, its card turns over into the correct card.  A kind the row already shows flies into that card and bumps the count.  At the start, the Drone behind the lockers is one face-down card.  When the bulkhead opens, the two Troopers are dealt face down.
 * **The door.**  The bulkhead never changes its picture.  Two lamps beside it tell the state: red lit for closed, blue lit for open, and the lamp that is off shows white.  The door opens on the step that moves into it.
 * **Sight and fog.**  Set by Nathan: the fog lifts by line of sight, and every cell is in one of three states.  A cell the hero has never seen is under the fog.  A cell in view from where the hero stands is fully lit.  A cell seen before and out of view now sits under a shade.  Seeing and shooting use the same line, so a shaded enemy is one the hero cannot shoot.  The shade fades in and out as the hero moves.  F is a test switch: it tries whole-room fog, with no shade, while the game carries on, and goes back on the next press.
 * **Enemies.**  Three Grey Drones (melee) in the room.  Two Grey Troopers (ray rifles) in the corridor.  They stand still until they see the hero.
@@ -71,6 +72,11 @@ None of these are approved.  Each one is a default picked so the build could be 
 | The shade | The hull color at 56 in 100, with a fade of about a quarter of a second.  One cell's shade changes no more than three times a second. | `src/view/board.ts`, `SHADE_ALPHA`, `SHADE_MS`, `SHADE_HOLD_MS` |
 | Furniture in view | A piece that covers more than one cell is seen whole, so the lockers never show half lit | `src/game/grid.ts`, `visibleFrom` |
 | When a Grey wakes | When the hero sees it.  With line of sight that is often one Grey at a time. | `src/game/world.ts`, `look` |
+| What counts as the room | Every cell the hero could walk to without opening a door.  The corridor joins the room once the bulkhead is open. | `src/game/world.ts`, `look` and `roomAround` |
+| Which enemies are unknown | One that is in the room and has never been seen.  One that was seen and has stepped out of view keeps its face-up card. | `src/game/world.ts`, `look` |
+| Which card back | `card-back-2`, the alien, for every unknown enemy.  A thumbnail stands in until the full file is in `art/source/`. | `tools/slice-art.mjs`, `card-back-enemy` |
+| How a face-down card arrives | Dealt in from above the row, never from the board, so the enemy's place stays unknown | `src/view/enemyRow.ts`, `dealUnknown` |
+| Clicking a face-down card | Shows the back large with "Unknown" under it | `src/view/GameScene.ts`, `showUnknown` |
 | Cover | Tall furniture stops shots both ways.  Which pieces count as tall is set per piece with `blocksSight`. | `src/data/levels.ts`, `props` |
 | Showing a blocked shot | A grey "no" sign on the enemy, a red line to the blocker, and the reason in the hint and the log | `src/view/board.ts`, `showTargets` and `showStop` |
 | The hand strip | 284 px tall on the 1080 px canvas, so a card at rest fits whole.  The board gives up 58 px for it. | `src/view/theme.ts`, `HAND_H` |
@@ -134,11 +140,18 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **Furniture.**  A piece that covers more than one cell is seen whole.  The lockers used to show one corner shaded.
 * **What it does to the fight.**  A Grey wakes when the hero sees it.  With line of sight the Troopers in the corridor come into view one after the other, so the hero often gets the first shot.  The test bot wins 92 games in 100 with line of sight and 80 in 100 with whole-room fog.  Its losses in the corridor fall from 82 in 400 games to 34.
 
+## Changes from the fifth round (v0.1.5)
+
+* **Who is in the room.**  Nathan's call: "Lets set it so it's who is in the room.  And if they are not visible, there is a unknown card that changes to the correct card when revealed."  The row now holds a face-down card for every unseen enemy in the room, and each one turns over when its enemy is seen.
+* **Card backs.**  His words: "This would be a good use of those card backs.  We could have cards turned over for the unknown."  The face-down card shows `card-back-2` from his first archive.  The full-size file is not in the repository, so a thumbnail stands in.  See "Stand-ins" in [art/README.md](../../art/README.md).
+* **The row keeps its places.**  A card that is sent to a new place while it is still moving now turns toward the new place.  Two changes close together used to be able to leave a card in a stale spot.
+* **Difficulty.**  Nathan's call: changes that shift the balance are noted for one later pass and left alone until then.  The list is [docs/difficulty-pass.md](../../docs/difficulty-pass.md).
+
 Noted for later and not built:
 
 * A melee bonus for Gunnery Sgt. Ermess as a character trait.
 * A dev screen with a monster spawner, as a list to click and drag from.  Slated for the full build.
-* A creature visibility setting: only creatures in view are shown, and an unknown card appears when a room spawns and its monsters are not seen.  Slated for the full build.
+* A creature visibility setting: only creatures in view are shown on the board.  Slated for the full build.  Its unknown card is in as of v0.1.5.
 * Sleeping monsters shown with a series of tiny rising Z's.  Slated for the full build.
 * A centering pass on every icon, so they line up.
 

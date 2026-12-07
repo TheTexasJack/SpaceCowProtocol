@@ -127,7 +127,12 @@ export class GameScene extends Phaser.Scene {
     this.world = new World(WEB_TEST, ['ermess'], seed, this.fog);
     this.world.eightWay = this.eightWay;
     this.board = new BoardView(this, this.world, this.sfx);
-    this.row = new EnemyRow(this, this.sfx, (def) => this.showMonster(def));
+    this.row = new EnemyRow(
+      this,
+      this.sfx,
+      (def) => this.showMonster(def),
+      () => this.showUnknown(),
+    );
     this.hand = new HandView(
       this,
       this.world.hero,
@@ -551,11 +556,29 @@ export class GameScene extends Phaser.Scene {
           if (event.newKind) {
             sfx.alert(at);
           }
-          sfx.cardSpawn(at);
-          this.row.discover(def, board.toScreen(event.x, event.y), event.newKind, event.count);
-          await this.pause(event.newKind ? 170 : 110);
+          // An enemy with a face-down card in the row: that card turns over.  Any other enemy
+          // sends a small card up from its head.
+          const turned = event.wasUnknown && this.row.holds(event.actor);
+          if (turned) {
+            sfx.cardFlip();
+          } else {
+            sfx.cardSpawn(at);
+          }
+          this.row.discover(def, board.toScreen(event.x, event.y), event.newKind, event.count, event.actor);
+          await this.pause(turned ? 260 : event.newKind ? 170 : 110);
           break;
         }
+
+        case 'unknown':
+          // Someone is in the room, out of sight.  A card is dealt face down.
+          sfx.cardDeal();
+          this.row.dealUnknown(event.actor);
+          await this.pause(120);
+          break;
+
+        case 'unknown-gone':
+          this.row.dropUnknown(event.actor);
+          break;
 
         case 'attack': {
           const attacker = world.actors[event.attacker];
@@ -697,16 +720,40 @@ export class GameScene extends Phaser.Scene {
     if (this.modal) {
       return;
     }
+    const card = new CardView(this, spec);
+    card.setPosition(BOARD.w / 2, VIEW_H / 2 - 10).setScale(0.6);
+    this.openModal(card, 1.45, []);
+  }
+
+  /** A face-down card, large: all the crew knows is that something is there. */
+  private showUnknown(): void {
+    if (this.busy || !this.started || this.hand.holding || this.modal) {
+      return;
+    }
+    const back = this.add.image(BOARD.w / 2, VIEW_H / 2 - 40, 'card-back-enemy');
+    const full = 420 / back.height;
+    back.setScale(full * 0.5);
+    const lines = this.add
+      .text(
+        BOARD.w / 2,
+        VIEW_H / 2 + 222,
+        'Unknown\nSomething is in the room, out of sight.\nThis card turns over when the hero sees it.',
+        { fontFamily: FONT_BODY, fontSize: '22px', color: CSS.cream, align: 'center', lineSpacing: 6 },
+      )
+      .setOrigin(0.5);
+    this.openModal(back, full, [lines]);
+  }
+
+  /** Puts one big thing in the middle of the screen over a dark shade.  Any click puts it away. */
+  private openModal(main: Phaser.GameObjects.Image | Phaser.GameObjects.Container, scale: number, extra: Phaser.GameObjects.GameObject[]): void {
     this.hand.cancel();
     this.sfx.cardPick();
     const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x04060b, 0.72).setOrigin(0).setInteractive();
-    const card = new CardView(this, spec);
-    card.setPosition(BOARD.w / 2, VIEW_H / 2 - 10).setScale(0.6);
     const note = this.add
       .text(BOARD.w / 2, VIEW_H / 2 + 330, 'Click anywhere to put it away', { fontFamily: FONT_BODY, fontSize: '18px', color: CSS.dim })
       .setOrigin(0.5);
-    this.modal = this.add.container(0, 0, [shade, card, note]).setDepth(DEPTH.popup);
-    this.tweens.add({ targets: card, scale: 1.45, duration: 200, ease: 'Back.easeOut' });
+    this.modal = this.add.container(0, 0, [shade, main, ...extra, note]).setDepth(DEPTH.popup);
+    this.tweens.add({ targets: main, scale, duration: 200, ease: 'Back.easeOut' });
     // A short wait, so the click that opened the card does not also close it.
     this.time.delayedCall(120, () => shade.once('pointerdown', () => this.closeInfo()));
   }

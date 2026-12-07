@@ -65,6 +65,11 @@ export interface Actor {
   awake: boolean;
   /** True once a hero has seen it.  Heroes are always discovered. */
   discovered: boolean;
+  /**
+   * True while the crew knows something is there and has not seen it: an enemy that stands in
+   * the room the hero is in, out of sight.  The enemy row holds a face-down card for it.
+   */
+  unknown: boolean;
   /** The stack of gear cards.  The card nearest the hero comes first.  Monsters hold none. */
   hand: Card[];
 }
@@ -80,7 +85,12 @@ export type GameEvent =
   | { type: 'reveal'; cells: number[] }
   /** Fog settles back over cells.  Only the fog switch does this. */
   | { type: 'shroud'; cells: number[] }
-  | { type: 'discover'; actor: number; kind: string; x: number; y: number; newKind: boolean; count: number }
+  /** `wasUnknown`: the enemy already had a face-down card in the row, and that card turns over. */
+  | { type: 'discover'; actor: number; kind: string; x: number; y: number; newKind: boolean; count: number; wasUnknown: boolean }
+  /** An enemy nobody has seen is in the hero's room.  A face-down card joins the enemy row. */
+  | { type: 'unknown'; actor: number }
+  /** A face-down card leaves the row unturned: its enemy is no longer in the hero's room. */
+  | { type: 'unknown-gone'; actor: number }
   | {
       type: 'attack';
       attacker: number;
@@ -163,6 +173,7 @@ export class World {
         alive: true,
         awake: true,
         discovered: true,
+        unknown: false,
         hand: def.startGear.map((gearId) => this.makeCard(gearId)),
       });
     });
@@ -189,6 +200,7 @@ export class World {
         alive: true,
         awake: false,
         discovered: false,
+        unknown: false,
         hand: [],
       });
     });
@@ -217,6 +229,15 @@ export class World {
   /** How many living monsters of a kind the heroes have discovered. */
   kindCount(kind: string): number {
     return this.actors.filter((a) => a.alive && a.discovered && a.monster?.id === kind).length;
+  }
+
+  /**
+   * Enemies the crew knows are in the room and has not seen.  Nathan, 2026-12-06: "Lets set it
+   * so it's who is in the room.  And if they are not visible, there is a unknown card that
+   * changes to the correct card when revealed."
+   */
+  unknowns(): Actor[] {
+    return this.actors.filter((actor) => actor.unknown);
   }
 
   monstersLeft(): number {
@@ -507,6 +528,7 @@ export class World {
   /** Works out what the heroes can see, and wakes anything they have just laid eyes on. */
   private look(): void {
     const visible = new Uint8Array(this.grid.width * this.grid.height);
+    const inRoom = new Uint8Array(this.grid.width * this.grid.height);
     for (const hero of this.heroes) {
       if (!hero.alive) {
         continue;
@@ -524,6 +546,9 @@ export class World {
         // The rule that is switched off keeps its own record, ready for the fog switch.
         if (views[other][i]) {
           this.seenBy[other][i] = 1;
+        }
+        if (views.room[i]) {
+          inRoom[i] = 1;
         }
       }
     }
@@ -548,11 +573,43 @@ export class World {
       const def = actor.monster as MonsterDef;
       if (!actor.discovered) {
         const newKind = this.kindCount(def.id) === 0;
+        const wasUnknown = actor.unknown;
         actor.discovered = true;
-        this.events.push({ type: 'discover', actor: actor.id, kind: def.id, x: actor.x, y: actor.y, newKind, count: this.kindCount(def.id) });
+        actor.unknown = false;
+        this.events.push({
+          type: 'discover',
+          actor: actor.id,
+          kind: def.id,
+          x: actor.x,
+          y: actor.y,
+          newKind,
+          count: this.kindCount(def.id),
+          wasUnknown,
+        });
         this.log(`A ${def.name} comes into view.`, 'info');
       }
       actor.awake = true;
+    }
+
+    // Who else is in the room.  The room is every cell a hero could walk to without opening a
+    // door.  An enemy in it that nobody has seen is known to be there, and nothing more is known.
+    let dealt = 0;
+    for (const actor of this.actors) {
+      if (actor.type !== 'monster') {
+        continue;
+      }
+      const here = actor.alive && !actor.discovered && inRoom[this.grid.index(actor.x, actor.y)] === 1;
+      if (here && !actor.unknown) {
+        actor.unknown = true;
+        dealt += 1;
+        this.events.push({ type: 'unknown', actor: actor.id });
+      } else if (!here && actor.unknown) {
+        actor.unknown = false;
+        this.events.push({ type: 'unknown-gone', actor: actor.id });
+      }
+    }
+    if (dealt > 0) {
+      this.log(dealt === 1 ? 'Something is close by, out of sight.' : `${dealt} things are close by, out of sight.`, 'info');
     }
   }
 

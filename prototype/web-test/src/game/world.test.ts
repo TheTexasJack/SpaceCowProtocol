@@ -142,6 +142,9 @@ describe('the web test level', () => {
     expect(found[2]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 3 });
     expect(world.monstersLeft()).toBe(5);
     expect(world.seen[world.grid.index(6, 2)]).toBe(0);
+    // Every enemy in the room is seen at once, so no card is ever dealt face down.
+    expect(events.filter((event) => event.type === 'unknown')).toHaveLength(0);
+    expect(world.unknowns()).toHaveLength(0);
   });
 
   test('the first look finds two Drones, and the one behind the lockers stays hidden and asleep', () => {
@@ -149,6 +152,49 @@ describe('the web test level', () => {
     const found = world.start().filter((event) => event.type === 'discover');
     expect(found).toHaveLength(2);
     expect(world.actors.filter((a) => a.type === 'monster' && a.awake)).toHaveLength(2);
+  });
+
+  test('an unseen enemy in the hero\'s room is an unknown, and it turns into its own card when seen', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    const start = world.start();
+    const drones = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    const troopers = world.actors.filter((a) => a.monster?.id === 'grey-trooper');
+    const hidden = drones.find((a) => !a.discovered)!;
+
+    // From the tube: two Drones in view, and the one behind the lockers is known and unseen.
+    expect(start.filter((event) => event.type === 'unknown')).toEqual([{ type: 'unknown', actor: hidden.id }]);
+    expect(world.unknowns()).toEqual([hidden]);
+    // The Troopers are past a closed door.  They are not in the room.
+    expect(troopers.every((a) => !a.unknown)).toBe(true);
+    // An unknown is no target.
+    const pistol = world.hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
+    expect(world.validTargets(world.hero, pistol.uid)).not.toContain(hidden.id);
+    expect(hidden.awake).toBe(false);
+
+    // A quiet room for the walk to the door.  A dead unknown gives its card back unturned.
+    drones.forEach((a) => (a.alive = false));
+    world.hero.x = 6;
+    world.hero.y = 5;
+    const doorway = world.step(world.hero, 0, -1);
+    expect(doorway.filter((event) => event.type === 'unknown-gone')).toEqual([{ type: 'unknown-gone', actor: hidden.id }]);
+    // The door is open, so the corridor is part of the room now.  Both Troopers are in it, unseen.
+    expect(doorway.filter((event) => event.type === 'unknown').map((event) => (event.type === 'unknown' ? event.actor : -1)).sort()).toEqual(
+      troopers.map((a) => a.id).sort(),
+    );
+    expect(doorway.filter((event) => event.type === 'discover')).toHaveLength(0);
+    expect(world.unknowns()).toHaveLength(2);
+
+    // One step on, the first Trooper comes into view: its face-down card is the one that turns.
+    const first = world.step(world.hero, 0, -1).filter((event) => event.type === 'discover');
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatchObject({ kind: 'grey-trooper', newKind: true, count: 1, wasUnknown: true });
+    expect(world.unknowns()).toHaveLength(1);
+
+    // And the second, which joins the card already in the row.
+    const second = world.step(world.hero, 0, -1).filter((event) => event.type === 'discover');
+    expect(second).toHaveLength(1);
+    expect(second[0]).toMatchObject({ kind: 'grey-trooper', newKind: false, count: 2, wasUnknown: true });
+    expect(world.unknowns()).toHaveLength(0);
   });
 
   test('the fog switch changes rule mid-game, costs no turn, and counts no enemy twice', () => {
@@ -180,7 +226,8 @@ describe('the web test level', () => {
     const events = world.setFog('room');
     const found = events.filter((event) => event.type === 'discover');
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 3 });
+    expect(found[0]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 3, wasUnknown: true });
+    expect(world.unknowns()).toHaveLength(0);
     expect(world.turn).toBe(0);
   });
 
