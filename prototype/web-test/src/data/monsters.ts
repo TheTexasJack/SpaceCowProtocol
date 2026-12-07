@@ -20,6 +20,7 @@ export const MONSTERS: Record<string, MonsterDef> = {
     blockOn: 6,
     // "Drones have no mind.  So 0."
     mind: 0,
+    credits: 5,
     sight: 4,
     flavor: 'Fast, fragile, everywhere.',
   },
@@ -37,6 +38,7 @@ export const MONSTERS: Record<string, MonsterDef> = {
     blockOn: 6,
     // "Troopers do need some mind.  Most non psions are 2."
     mind: 2,
+    credits: 10,
     sight: 6,
     flavor: 'Ray-gun line infantry.',
   },

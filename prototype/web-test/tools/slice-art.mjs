@@ -126,6 +126,8 @@ const PIECES = {
   'gear-zeta-waves': { src: 'g_various_2.png', box: [892, 822, 148, 172], trim: true, fit: [360, 360] },
   // PLACEHOLDER picture for the door key (WO-002, step 3): the keypad remote.
   'gear-door-key': { src: 'g_various_2.png', box: [660, 668, 102, 128], trim: true, fit: [360, 360] },
+  // PLACEHOLDER picture for the tool kit (WO-002, step 5): the green tool case.
+  'gear-tool-kit': { src: 'g_various_2.png', box: [200, 672, 152, 124], trim: true, fit: [360, 360] },
   'gear-health-canister': { src: 'g_various.png', box: [1324, 610, 212, 414], trim: true, fit: [360, 360] },
 
   // --- Card backs ----------------------------------------------------------------------------

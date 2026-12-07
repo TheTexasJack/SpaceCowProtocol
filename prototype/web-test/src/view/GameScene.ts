@@ -320,10 +320,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   private refreshStatus(): void {
-    const mode = this.world.eightWay ? 'diagonals on' : 'diagonals off';
+    const mode = this.world.eightWay ? '' : '   no diagonals';
     const sound = this.sfx.muted ? '   sound off' : '';
     const fog = this.fog === 'room' ? 'fog by room' : 'fog by sight';
-    this.side.setStatus(`turn ${this.world.turn}   ${mode}${sound}\n${fog}   seed ${this.seed}`);
+    this.side.setStatus(`credits ${this.world.credits}   turn ${this.world.turn}\n${fog}   seed ${this.seed}${mode}${sound}`);
   }
 
   /** Browsers hold audio until the first click, so the game starts behind one. */
@@ -545,7 +545,7 @@ export class GameScene extends Phaser.Scene {
     const targets = this.world.interactTargets(hero);
     if (targets.length === 0) {
       this.setPicking(false);
-      this.side.log('Nothing here to use.  Stand next to a door and press R.', 'system', 'interact');
+      this.side.log('Nothing here to use.  Stand next to a door or a case and press R.', 'system', 'interact');
       return;
     }
     if (targets.length === 1) {
@@ -595,7 +595,7 @@ export class GameScene extends Phaser.Scene {
       'Hold X   show what blocks shots',
       'K   change keys          8   diagonals on or off',
       'Tests:   F  fog by room     B  break off a fight',
-      'R   open or close a door next to you',
+      'R   use what is next to you: a door, a case',
       'M   sound on or off     Backspace   restart',
     ]);
   }
@@ -939,6 +939,35 @@ export class GameScene extends Phaser.Scene {
           break;
         }
 
+        case 'trap':
+          if (event.disarmed) {
+            sfx.loot({ x: event.x, y: event.y });
+            board.float(event.x, event.y - 0.3, 'TRAP DISARMED', FLOAT.heal);
+          } else {
+            sfx.engaged({ x: event.x, y: event.y });
+            board.float(event.x, event.y - 0.3, `TRAP: ${event.kind.toUpperCase()}`, FLOAT.hurt);
+          }
+          await this.pause(260);
+          break;
+
+        case 'teleport':
+          sfx.doorHiss({ x: event.fromX, y: event.fromY });
+          await board.teleportToken(event.actor, event.toX, event.toY);
+          sfx.listener = { x: event.toX, y: event.toY };
+          this.hearFrom();
+          await board.follow();
+          board.syncShade();
+          break;
+
+        case 'credits':
+          board.float(event.x, event.y + 0.35, `+${event.amount} cr`, FLOAT.hit);
+          this.refreshStatus();
+          break;
+
+        case 'pile':
+          board.setPile(event.id, event.x, event.y, event.count);
+          break;
+
         case 'card-charge':
           this.hand.setCharge(event.card, event.wait, event.usesLeft);
           break;
@@ -951,7 +980,7 @@ export class GameScene extends Phaser.Scene {
         }
 
         case 'card-gained':
-          this.hand.addCard(event.card, board.propScreen(event.prop));
+          this.hand.addCard(event.card, board.toScreen(event.x, event.y));
           await this.pause(220);
           break;
 
@@ -1017,7 +1046,7 @@ export class GameScene extends Phaser.Scene {
     if (this.modal) {
       return;
     }
-    const dossier = makeDossier(this, this.world.hero);
+    const dossier = makeDossier(this, this.world.hero, this.world.credits);
     dossier.setPosition(BOARD.w / 2, VIEW_H / 2 - 24);
     this.openModal(dossier, 1, [], true);
   }

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { WEB_TEST } from '../data/levels';
 import { PROP_HEIGHT } from '../data/props';
 import { STEPS_4 } from './grid';
-import { DEFAULT_FOG, World, type Actor, type FogMode, type GameEvent } from './world';
+import { DEFAULT_FOG, HAND_MAX, World, type Actor, type FogMode, type GameEvent } from './world';
 
 /*
  * Checks on the rules.  They run in Node with no browser: `npm test`.
@@ -58,6 +58,16 @@ function botTurn(world: World): GameEvent[] {
   if (heal && hero.body <= 3) {
     return world.useCard(hero, heal.uid, hero.id);
   }
+  // A case it can open, right beside it.  A locked one waits for a key.
+  const hasKey = hero.hand.some((card) => card.gear.effect.type === 'key');
+  const canOpen = (prop: { container: boolean; opened: boolean; locked: boolean } | null): boolean =>
+    Boolean(prop && prop.container && !prop.opened && (!prop.locked || hasKey));
+  if (enemies.length === 0) {
+    const box = world.interactTargets(hero).find((target) => target.kind === 'container' && canOpen(world.grid.props[target.id]));
+    if (box) {
+      return world.interact(hero, box.cells[0].x - hero.x, box.cells[0].y - hero.y);
+    }
+  }
   const close = enemies.find((enemy) => world.adjacent(hero.x, hero.y, enemy.x, enemy.y));
   if (close) {
     return world.step(hero, close.x - hero.x, close.y - hero.y);
@@ -73,7 +83,7 @@ function botTurn(world: World): GameEvent[] {
     walkToward(world, hero, (x, y) => enemies.some((enemy) => enemy.x === x && enemy.y === y)) ??
     walkToward(world, hero, (x, y) => {
       const prop = world.grid.propOn(x, y);
-      return Boolean(prop && prop.def.loot && !prop.opened && world.seen[world.grid.index(x, y)]);
+      return canOpen(prop) && world.seen[world.grid.index(x, y)] === 1;
     }) ??
     walkToward(world, hero, (x, y) => world.grid.isGround(x, y) && !world.seen[world.grid.index(x, y)]) ??
     walkToward(world, hero, (x, y) => Boolean(world.grid.doorOn(x, y) && !world.grid.doorOn(x, y)?.open));
@@ -241,7 +251,8 @@ describe('the web test level', () => {
     const tall = world.grid.props.filter((prop) => world.grid.opaque(prop.def.x, prop.def.y)).map((prop) => prop.def.art);
     const low = world.grid.props.filter((prop) => !world.grid.opaque(prop.def.x, prop.def.y)).map((prop) => prop.def.art);
     expect(tall.sort()).toEqual(['column', 'lockers', 'tube-station']);
-    expect(low.sort()).toEqual(['canisters', 'cargo-case', 'console', 'crate-stack', 'generator']);
+    // Three cargo cases now: one in the corridor and two in the storeroom.
+    expect(low.sort()).toEqual(['canisters', 'cargo-case', 'cargo-case', 'cargo-case', 'console', 'crate-stack', 'generator']);
     // Every piece in the level has a row in the height table, and the table has no other answer.
     WEB_TEST.props.forEach((prop) => expect(['tall', 'low']).toContain(PROP_HEIGHT[prop.art]));
   });
@@ -777,8 +788,8 @@ describe('the web test level', () => {
     // The key is in the cargo case at the far end of the corridor.
     hero.x = 3;
     hero.y = 1;
-    const loot = world.step(hero, -1, 0).filter((event) => event.type === 'card-gained');
-    expect(loot.map((event) => (event.type === 'card-gained' ? event.card.gear.id : ''))).toEqual(['health-canister', 'door-key']);
+    const loot = world.interact(hero).filter((event) => event.type === 'card-gained');
+    expect(loot.map((event) => (event.type === 'card-gained' ? event.card.gear.id : ''))).toEqual(['door-key']);
     const key = hero.hand.find((card) => card.gear.id === 'door-key')!;
     // A key is not used on a target.
     expect(world.validTargets(hero, key.uid)).toEqual([]);
@@ -802,6 +813,209 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     const minds = Object.fromEntries(world.actors.filter((a) => a.monster).map((a) => [a.monster!.id, a.monster!.mind]));
     expect(minds).toEqual({ 'grey-drone': 0, 'grey-trooper': 2 });
+  });
+
+  // --- WO-002, step 5: containers, traps, and credits -----------------------------------------
+
+  /** A quiet level: one Drone left, asleep in a far corner, so nothing is won and nothing interferes. */
+  function quiet(seed = 1): World {
+    const world = new World(WEB_TEST, ['ermess'], seed);
+    world.start();
+    world.actors.filter((a) => a.type === 'monster').forEach((a, n) => {
+      if (n === 0) {
+        a.mood = 'asleep';
+        a.x = 1;
+        a.y = 5;
+      } else {
+        a.alive = false;
+      }
+    });
+    world.grid.doors.forEach((door) => {
+      door.open = true;
+      door.locked = false;
+    });
+    return world;
+  }
+
+  test('running into a container does nothing, and R opens it', () => {
+    const world = quiet();
+    const hero = world.hero;
+    hero.x = 3;
+    hero.y = 1;
+    const turn = world.turn;
+    const bump = world.step(hero, -1, 0);
+    expect(types(bump)).toEqual(['blocked', 'log']);
+    expect(world.turn).toBe(turn);
+    expect(world.grid.propOn(2, 1)!.opened).toBe(false);
+    const opened = world.interact(hero);
+    expect(types(opened)).toContain('prop-opened');
+    expect(opened.filter((event) => event.type === 'card-gained')).toMatchObject([{ x: 2, y: 1 }]);
+    expect(world.turn).toBe(turn + 1);
+    // It opens once.
+    expect(world.interactTargets(hero)).toEqual([]);
+  });
+
+  test('a trapped locker opens and the trap goes off: the damage trap hurts', () => {
+    const world = quiet();
+    const hero = world.hero;
+    hero.x = 5;
+    hero.y = 9;
+    const before = hero.body;
+    const opened = world.interact(hero);
+    expect(opened.filter((event) => event.type === 'trap')).toEqual([{ type: 'trap', kind: 'damage', x: 6, y: 9, disarmed: false }]);
+    expect(hero.body).toBe(before - 2);
+    // The hero still gets what was inside: a key and ten credits.
+    expect(hero.hand.filter((card) => card.gear.id === 'door-key')).toHaveLength(1);
+    expect(world.credits).toBe(10);
+  });
+
+  test('with the right gear, the trap is found and does nothing', () => {
+    const world = quiet();
+    const hero = world.hero;
+    // The Tool Kit lies on the floor at the back of the storeroom.  Stepping on it picks it up.
+    expect(world.pileAt(20, 2)!.cards.map((card) => card.gear.id)).toEqual(['tool-kit']);
+    hero.x = 19;
+    hero.y = 2;
+    const step = world.step(hero, 1, 0);
+    expect(step.filter((event) => event.type === 'card-gained')).toMatchObject([{ x: 20, y: 2 }]);
+    expect(step.filter((event) => event.type === 'pile')).toMatchObject([{ x: 20, y: 2, count: 0 }]);
+    expect(world.pileAt(20, 2)).toBeNull();
+    expect(world.hasTrapGear(hero)).toBe(true);
+
+    hero.x = 5;
+    hero.y = 9;
+    const before = hero.body;
+    const opened = world.interact(hero);
+    expect(opened.filter((event) => event.type === 'trap')).toEqual([{ type: 'trap', kind: 'damage', x: 6, y: 9, disarmed: true }]);
+    expect(hero.body).toBe(before);
+  });
+
+  test('between two containers, R alone does nothing and R with a direction picks', () => {
+    const world = quiet();
+    const hero = world.hero;
+    hero.x = 18;
+    hero.y = 2;
+    expect(world.interactTargets(hero).map((target) => target.name).sort()).toEqual(['strongbox', 'supply case']);
+    expect(world.interact(hero)).toEqual([]);
+    // Straight up is the supply case.  Up and to the right is the strongbox.
+    const supply = world.interact(hero, 0, -1);
+    expect(types(supply)).toContain('prop-opened');
+    expect(world.grid.propOn(18, 1)!.opened).toBe(true);
+    expect(world.grid.propOn(19, 1)!.opened).toBe(false);
+  });
+
+  test('a locked container does not open without a key', () => {
+    const world = quiet();
+    const hero = world.hero;
+    hero.x = 19;
+    hero.y = 2;
+    const strongbox = world.grid.propOn(19, 1)!;
+    const turn = world.turn;
+    expect(types(world.interact(hero, 0, -1))).toEqual(['log']);
+    expect(strongbox.opened).toBe(false);
+    expect(world.turn).toBe(turn);
+    // With a key it opens, and the key is spent.
+    world.grid.propOn(2, 1)!.opened = false;
+    hero.x = 3;
+    hero.y = 1;
+    world.interact(hero);
+    const key = hero.hand.find((card) => card.gear.id === 'door-key')!;
+    hero.x = 19;
+    hero.y = 2;
+    const opened = world.interact(hero, 0, -1);
+    expect(opened.filter((event) => event.type === 'card-used')).toEqual([{ type: 'card-used', actor: hero.id, card: key.uid, kept: false }]);
+    expect(strongbox.opened).toBe(true);
+  });
+
+  test('the teleport trap sends the hero to a random spot, and breaks a fight off', () => {
+    const world = quiet(9);
+    const hero = world.hero;
+    const drone = world.actors.find((a) => a.type === 'monster' && a.alive)!;
+    drone.mood = 'engaged';
+    hero.x = 19;
+    hero.y = 2;
+    const strongbox = world.grid.propOn(19, 1)!;
+    strongbox.locked = false;
+    const opened = world.interact(hero, 0, -1);
+    const jump = opened.find((event) => event.type === 'teleport');
+    expect(jump).toMatchObject({ actor: hero.id, fromX: 19, fromY: 2 });
+    expect([hero.x, hero.y]).not.toEqual([19, 2]);
+    expect(world.grid.walkable(hero.x, hero.y)).toBe(true);
+    // The hero keeps what was inside.
+    expect(hero.hand.filter((card) => card.gear.id === 'health-canister')).toHaveLength(2);
+    // Nobody is "!" any more.
+    expect(world.actors.some((a) => a.alive && a.mood === 'engaged' && !world.adjacent(a.x, a.y, hero.x, hero.y))).toBe(false);
+  });
+
+  test('the alert trap brings nearby enemies, and with none near it spawns some in the fog', () => {
+    // Nearby: a Trooper on patrol, seven cells off.
+    const near = new World(WEB_TEST, ['ermess'], 1);
+    near.start();
+    near.grid.doors.forEach((door) => {
+      door.open = true;
+      door.locked = false;
+    });
+    const [trooper, other] = near.actors.filter((a) => a.monster?.id === 'grey-trooper');
+    other.alive = false;
+    trooper.x = 11;
+    trooper.y = 2;
+    near.hero.x = 18;
+    near.hero.y = 2;
+    const count = near.actors.length;
+    const rang = near.interact(near.hero, 0, -1);
+    expect(rang.filter((event) => event.type === 'trap')).toMatchObject([{ kind: 'alert', disarmed: false }]);
+    expect(near.credits).toBe(25);
+    expect(near.actors).toHaveLength(count);
+    expect(trooper.mood).toBe('alerted');
+    expect(near.markOf(trooper)).toBe('?');
+    // It heads that way on the tick.
+    const before = Math.hypot(trooper.x - 18, trooper.y - 2);
+    near.hero.x = 20;
+    near.hero.y = 2;
+    near.tick();
+    expect(Math.hypot(trooper.x - 18, trooper.y - 2)).toBeLessThan(before);
+
+    // Nobody near: two Drones start somewhere the crew has never seen.
+    const far = quiet();
+    far.hero.x = 18;
+    far.hero.y = 2;
+    const had = far.actors.length;
+    far.interact(far.hero, 0, -1);
+    const fresh = far.actors.slice(had);
+    expect(fresh.map((a) => a.monster!.id)).toEqual(['grey-drone', 'grey-drone']);
+    expect(fresh.every((a) => a.mood === 'alerted' && !a.discovered)).toBe(true);
+  });
+
+  test('the hero gets credits for each monster killed, with nothing to pick up', () => {
+    const world = quiet(3);
+    const hero = world.hero;
+    const drone = world.actors.find((a) => a.type === 'monster' && a.alive)!;
+    drone.x = hero.x + 1;
+    drone.y = hero.y;
+    drone.discovered = true;
+    let paid: GameEvent[] = [];
+    for (let i = 0; i < 40 && drone.alive; i += 1) {
+      paid = world.step(hero, 1, 0);
+    }
+    expect(drone.alive).toBe(false);
+    expect(paid.filter((event) => event.type === 'credits')).toEqual([{ type: 'credits', amount: 5, total: 5, x: drone.x, y: drone.y }]);
+    expect(world.credits).toBe(5);
+    expect(world.piles.filter((pile) => pile.x === drone.x && pile.y === drone.y)).toEqual([]);
+  });
+
+  test('with a full stack, what does not fit stays on the floor', () => {
+    const world = quiet();
+    const hero = world.hero;
+    // Fill the stack to the limit.
+    while (hero.hand.length < HAND_MAX) {
+      hero.hand.push({ ...hero.hand[0], uid: 900 + hero.hand.length });
+    }
+    hero.x = 19;
+    hero.y = 2;
+    const step = world.step(hero, 1, 0);
+    expect(step.filter((event) => event.type === 'card-gained')).toEqual([]);
+    expect(world.pileAt(20, 2)!.cards.map((card) => card.gear.id)).toEqual(['tool-kit']);
+    expect(hero.hand).toHaveLength(HAND_MAX);
   });
 
   // --- WO-002, step 4: noticed, engaged, and the tick -----------------------------------------

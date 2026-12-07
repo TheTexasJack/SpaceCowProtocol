@@ -12,7 +12,8 @@ import { CSS, FONT_BODY, FONT_DISPLAY } from './theme';
  *
  * The frame is Nathan's wide panel with a title bar.  What is written on it, and where, is a
  * PLACEHOLDER layout: it will change to fit a dossier frame with its own panels when he draws
- * one.  Cows rescued, credits and status have no rules in the web test yet.
+ * one.  Credits come from kills and loot since v0.1.17.  Cows rescued and status have no rules
+ * in the web test yet.
  */
 
 /** The dossier on screen.  It keeps the shape of Nathan's panel. */
@@ -39,7 +40,7 @@ const INK_SOFT = '#6f5236';
 const INK_HERO = '#a3410f';
 
 /** Builds the dossier for one hero.  Its origin is its center. */
-export function makeDossier(scene: Phaser.Scene, hero: Actor): Phaser.GameObjects.Container {
+export function makeDossier(scene: Phaser.Scene, hero: Actor, credits = 0): Phaser.GameObjects.Container {
   const def = hero.hero as HeroDef;
   const root = scene.add.container(0, 0);
   root.add(scene.add.image(0, 0, 'panel-wide-title').setDisplaySize(DOSSIER_W, DOSSIER_H));
@@ -139,7 +140,7 @@ export function makeDossier(scene: Phaser.Scene, hero: Actor): Phaser.GameObject
     write(x, TOP + 302, text, { fontFamily: FONT_DISPLAY, fontSize: size, color: CSS.brown });
   };
   tally(COL_C, 'COWS RESCUED', '0', '40px');
-  tally(COL_C + 134, 'CREDITS', '0', '40px');
+  tally(COL_C + 134, 'CREDITS', String(credits), '40px');
   tally(COL_C + 226, 'STATUS', 'None', '26px');
 
   root.setSize(DOSSIER_W, DOSSIER_H);

@@ -72,6 +72,18 @@ export const GEAR: Record<string, GearDef> = {
     text: 'Opens one lock.  Press R at a locked door.  One use.',
     flavor: 'Somebody wrote the code on the back.',
   },
+  // WO-002, step 5: the gear that deals with traps.  Nathan: "Disarming a trap needs a tool kit."
+  // Until the mini game exists, having it is the whole check.  The picture is a PLACEHOLDER.
+  'tool-kit': {
+    id: 'tool-kit',
+    name: 'Tool Kit',
+    kind: 'gear',
+    art: 'gear-tool-kit',
+    effect: { type: 'tool', tool: 'traps', reach: 0 },
+    charge: { type: 'none' },
+    text: 'Finds and disarms a trap on anything you open.',
+    flavor: 'Nine tools.  You will use the hammer.',
+  },
   'health-canister': {
     id: 'health-canister',
     name: 'Health Canister',

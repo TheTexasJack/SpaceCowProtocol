@@ -109,6 +109,9 @@ export class BoardView {
   private shadeDue = Infinity;
   private readonly doorViews: DoorView[] = [];
   private readonly propViews: Phaser.GameObjects.Image[] = [];
+  /** Padlocks on locked containers, by prop id, and the piles of cards lying on the floor, by pile id. */
+  private readonly propLocks = new Map<number, Phaser.GameObjects.Container>();
+  private readonly pileViews = new Map<number, Phaser.GameObjects.Image>();
   /** Glowing outlines on the tall pieces, up while the cover key is held.  By prop id. */
   private readonly coverViews = new Map<number, Phaser.GameObjects.Image>();
   private coverOn = false;
@@ -318,11 +321,7 @@ export class BoardView {
       scene.tweens.add({ targets: glow, alpha: 0.45, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       let lock: Phaser.GameObjects.Container | null = null;
       if (door.locked) {
-        // PLACEHOLDER: a padlock drawn in code, until locked doors have art.
-        const body = scene.add.rectangle(0, 5, 22, 18, COLOR.mustard).setStrokeStyle(2, 0x05070c);
-        const shackle = scene.add.arc(0, -4, 8, 180, 360, false).setStrokeStyle(4, COLOR.mustard).setClosePath(false);
-        const hole = scene.add.circle(0, 5, 3, 0x05070c);
-        lock = scene.add.container(center.x, center.y, [shackle, body, hole]);
+        lock = this.padlock(center.x, center.y);
         this.layers.marks.add(lock);
       }
       this.doorViews.push({ door, cover, red, blue, glow, center, lock, redX, blueX });
@@ -365,7 +364,66 @@ export class BoardView {
       image.setScale(((def.drawW ?? def.w) * CELL) / image.width);
       this.layers.props.add(image);
       this.propViews[prop.id] = image;
+      if (prop.locked) {
+        const lock = this.padlock((def.x + def.w / 2) * CELL, (def.y + 0.5) * CELL);
+        this.layers.props.add(lock);
+        this.propLocks.set(prop.id, lock);
+      }
     }
+    for (const pile of this.world.piles) {
+      this.setPile(pile.id, pile.x, pile.y, pile.cards.length);
+    }
+  }
+
+  /** PLACEHOLDER: a padlock drawn in code, until locked things have art. */
+  private padlock(x: number, y: number): Phaser.GameObjects.Container {
+    const { scene } = this;
+    const body = scene.add.rectangle(0, 5, 22, 18, COLOR.mustard).setStrokeStyle(2, 0x05070c);
+    const shackle = scene.add.arc(0, -4, 8, 180, 360, false).setStrokeStyle(4, COLOR.mustard).setClosePath(false);
+    const hole = scene.add.circle(0, 5, 3, 0x05070c);
+    return scene.add.container(x, y, [shackle, body, hole]);
+  }
+
+  /**
+   * A pile of cards on a floor cell: a quick item, or the gear a hero dropped.  It sits under the
+   * fog like the furniture does.  A count of 0 takes it away.  The picture is Nathan's fallen gear.
+   */
+  setPile(id: number, x: number, y: number, count: number): void {
+    let view = this.pileViews.get(id);
+    if (count <= 0) {
+      view?.destroy();
+      this.pileViews.delete(id);
+      return;
+    }
+    if (!view) {
+      view = this.scene.add.image((x + 0.5) * CELL, (y + 0.5) * CELL, 'fallen-gear');
+      view.setScale((CELL * 0.78) / Math.max(view.width, view.height));
+      this.layers.decals.add(view);
+      this.pileViews.set(id, view);
+    }
+  }
+
+  /** A token is somewhere else all at once: it fades out where it was and fades in where it is. */
+  teleportToken(id: number, x: number, y: number): Promise<void> {
+    const token = this.tokens.get(id);
+    if (!token) {
+      return Promise.resolve();
+    }
+    const at = this.cellCenter(x, y);
+    token.cx = x;
+    token.cy = y;
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: token.root,
+        alpha: 0,
+        scale: 0.4,
+        duration: 220,
+        onComplete: () => {
+          token.root.setPosition(at.x, at.y);
+          this.scene.tweens.add({ targets: token.root, alpha: 1, scale: 1, duration: 260, onComplete: () => resolve() });
+        },
+      });
+    });
   }
 
   // --- What blocks a shot -------------------------------------------------------------------
@@ -952,11 +1010,15 @@ export class BoardView {
 
   /** A prop hops when a hero opens it. */
   popProp(propId: number): void {
+    this.propLocks.get(propId)?.destroy();
+    this.propLocks.delete(propId);
     const image = this.propViews[propId];
     if (!image) {
       return;
     }
     const scale = image.scale;
+    // An opened container goes dull, so an empty one reads at a glance.  PLACEHOLDER for open-lid art.
+    image.setTint(0x8f8f8f);
     this.scene.tweens.add({ targets: image, scaleY: scale * 1.18, scaleX: scale * 0.94, duration: 90, yoyo: true });
   }
 

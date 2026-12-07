@@ -44,6 +44,15 @@ export type GearEffect =
        */
       type: 'key';
       reach: number;
+    }
+  | {
+      /**
+       * A tool.  It works while the hero has it.  'traps' finds and disarms a trap on anything
+       * the hero opens.  Nathan: "anyone can search, and only the right gear will work."
+       */
+      type: 'tool';
+      tool: 'traps';
+      reach: number;
     };
 
 /**
@@ -142,6 +151,8 @@ export interface MonsterDef {
    * most non-psions are 2.  "Once spotted, enemies who have a mind of 2 or more can open" doors.
    */
   mind: number;
+  /** Credits the hero gets for killing it.  Nathan: "They don't pick it up, they just get it."  PLACEHOLDER. */
+  credits: number;
   /** How far it sees, in cells.  A hero inside this range and in its line of sight is noticed.  PLACEHOLDER. */
   sight: number;
   flavor: string;
@@ -171,8 +182,17 @@ export interface PropDef {
   /** Width on screen, in cells.  Defaults to the footprint width. */
   drawW?: number;
   blocksMove: boolean;
-  /** Gear ids handed over when a hero bumps it.  It opens once. */
+  /**
+   * Gear ids inside it.  A piece with loot or credits is a container.  It opens once, with the
+   * interact key only.  Nathan: "I'm fine with making them exclusive to R."
+   */
   loot?: string[];
+  /** Credits inside it. */
+  credits?: number;
+  /** A locked container does not open without a key. */
+  locked?: boolean;
+  /** A trapped container opens and the trap goes off. */
+  trap?: TrapKind;
   /** Name used in the message log. */
   name?: string;
 }
@@ -244,6 +264,13 @@ export interface LevelDef {
   map: string[];
   heroStart: { x: number; y: number };
   monsters: MonsterSpawn[];
+  /**
+   * Quick items on the floor.  Nathan: "Quick items that don't need opening a chest."  Stepping
+   * on one picks it up.
+   */
+  items?: { gear: string; x: number; y: number }[];
+  /** What an alert trap brings when no enemy is near enough to come.  PLACEHOLDER. */
+  alertSpawn?: { kind: string; count: number };
   /** Doors that are locked or trapped.  A door not listed is neither. */
   doors?: DoorDef[];
   props: PropDef[];

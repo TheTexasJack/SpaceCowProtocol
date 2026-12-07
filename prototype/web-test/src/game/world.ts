@@ -2,8 +2,8 @@ import { EFFECTS } from '../data/effects';
 import { GEAR } from '../data/gear';
 import { HEROES } from '../data/heroes';
 import { MONSTERS } from '../data/monsters';
-import type { EffectDef, GearDef, HeroDef, LevelDef, MonsterDef, Side } from '../data/types';
-import { type Door, Grid, STEPS_4, STEPS_8 } from './grid';
+import type { EffectDef, GearDef, HeroDef, LevelDef, MonsterDef, Side, TrapKind } from '../data/types';
+import { type Door, Grid, type Prop, STEPS_4, STEPS_8 } from './grid';
 import { Rng } from './rng';
 
 /*
@@ -68,6 +68,34 @@ export const NOTICE_TICKS = 3;
 /** How long an enemy looks around after a fight breaks off, before it heads back.  The default of 2. */
 export const SEARCH_TICKS = 2;
 
+/*
+ * Containers, traps, and credits (WO-002, step 5).  Every number is a PLACEHOLDER.
+ */
+
+/**
+ * The most gear cards a hero holds.  Nathan: "we already set max to what the cards show."  This
+ * is how many fit along the hand strip and stay readable.  What does not fit stays on the floor.
+ */
+export const HAND_MAX = 8;
+
+/** What a damage trap does.  The default of 2. */
+export const TRAP_DAMAGE = 2;
+
+/** How near an enemy has to be to answer an alert trap, in cells. */
+export const ALERT_RANGE = 8;
+
+/**
+ * Cards lying on a floor cell.  Stepping on the cell picks them up.  A 'loose' pile is a quick
+ * item.  A 'gear' pile is what a hero dropped on dying.
+ */
+export interface Pile {
+  id: number;
+  x: number;
+  y: number;
+  cards: Card[];
+  kind: 'loose' | 'gear';
+}
+
 /**
  * What an enemy is doing about the hero.
  *   'calm'       At its spot, or walking its route.
@@ -76,8 +104,9 @@ export const SEARCH_TICKS = 2;
  *   'searching'  The fight broke off.  It looks around for a moment and shows a "?".
  *   'returning'  It walks back to its spot.
  *   'asleep'     An effect has put it to sleep.  It shows a "z".
+ *   'alerted'    An alert trap went off.  It heads for the spot and shows a "?".
  */
-export type Mood = 'calm' | 'noticed' | 'engaged' | 'searching' | 'returning' | 'asleep';
+export type Mood = 'calm' | 'noticed' | 'engaged' | 'searching' | 'returning' | 'asleep' | 'alerted';
 
 /** "z" is an enemy asleep.  PLACEHOLDER mark, drawn in code. */
 export type Mark = '?' | '!' | 'z' | null;
@@ -130,6 +159,8 @@ export interface Actor {
   /** The points it walks between, and which one it is heading for.  Null for one that stands still. */
   route: { x: number; y: number }[] | null;
   leg: number;
+  /** Where an alerted enemy is heading. */
+  goal: { x: number; y: number } | null;
   /** True once a hero has seen it.  Heroes are always discovered. */
   discovered: boolean;
   /**
@@ -185,7 +216,15 @@ export type GameEvent =
   | { type: 'card-used'; actor: number; card: number; kept: boolean }
   /** A card's charge changed: uses left, or steps to go on a recharge. */
   | { type: 'card-charge'; actor: number; card: number; wait: number; usesLeft: number | null }
-  | { type: 'card-gained'; actor: number; card: Card; prop: number }
+  /** A card joins the hero's stack.  It flies in from the cell given. */
+  | { type: 'card-gained'; actor: number; card: Card; x: number; y: number }
+  /** A trap is found.  It goes off, or the right gear disarms it. */
+  | { type: 'trap'; kind: TrapKind; x: number; y: number; disarmed: boolean }
+  | { type: 'teleport'; actor: number; fromX: number; fromY: number; toX: number; toY: number }
+  /** Credits earned.  Nothing is picked up: the hero just gets them. */
+  | { type: 'credits'; amount: number; total: number; x: number; y: number }
+  /** A pile on the floor appears, changes, or is gone at a count of 0. */
+  | { type: 'pile'; id: number; x: number; y: number; count: number; kind: Pile['kind'] }
   | { type: 'prop-opened'; prop: number }
   /** An active effect lands on someone, counts down, or ends. */
   | { type: 'effect-on'; actor: number; uid: number; effect: string; stepsLeft: number | null }
@@ -203,7 +242,7 @@ export type GameEvent =
 
 /** One thing the interact key can act on, and the cells of it that are next to the hero. */
 export interface InteractTarget {
-  kind: 'door';
+  kind: 'door' | 'container';
   id: number;
   cells: { x: number; y: number }[];
   name: string;
@@ -226,6 +265,11 @@ export class World {
   ticks = 0;
   /** Steps the player has taken.  Recharges count these. */
   steps = 0;
+  /** Credits the hero has.  They come from kills and from loot. */
+  credits = 0;
+  /** Cards lying on the floor. */
+  readonly piles: Pile[] = [];
+  private nextPileId = 0;
   /** The recharge card used on this step.  Its count starts on the next one. */
   private spentNow = -1;
   /** What the last batch of events told the screen about being engaged. */
@@ -276,6 +320,7 @@ export class World {
         home: { x: level.heroStart.x + i, y: level.heroStart.y },
         route: null,
         leg: 0,
+        goal: null,
         discovered: true,
         unknown: false,
         hand: def.startGear.map((gearId) => this.makeCard(gearId)),
@@ -284,38 +329,54 @@ export class World {
     });
 
     level.monsters.forEach((spawn) => {
-      const def = MONSTERS[spawn.kind];
-      if (!def) {
-        throw new Error(`No monster called "${spawn.kind}"`);
-      }
       if (!this.grid.walkable(spawn.x, spawn.y)) {
         throw new Error(`Monster "${spawn.kind}" at ${spawn.x},${spawn.y} is not on open floor`);
       }
-      this.actors.push({
-        id: this.actors.length,
-        type: 'monster',
-        side: 'horde',
-        hero: null,
-        monster: def,
-        name: def.name,
-        x: spawn.x,
-        y: spawn.y,
-        body: def.body,
-        maxBody: def.body,
-        alive: true,
-        mood: 'calm',
-        moodTicks: 0,
-        fresh: false,
-        spotted: false,
-        home: { x: spawn.x, y: spawn.y },
-        route: spawn.patrol && spawn.patrol.length > 0 ? spawn.patrol.map((point) => ({ ...point })) : null,
-        leg: 0,
-        discovered: false,
-        unknown: false,
-        hand: [],
-        effects: [],
-      });
+      this.addMonster(spawn.kind, spawn.x, spawn.y, spawn.patrol);
     });
+
+    for (const item of level.items ?? []) {
+      if (!this.grid.walkable(item.x, item.y)) {
+        throw new Error(`The item "${item.gear}" at ${item.x},${item.y} is not on open floor`);
+      }
+      this.dropCards(item.x, item.y, [this.makeCard(item.gear)], 'loose');
+    }
+    // Nothing has been shown yet.  The screen draws the first piles from `piles`.
+    this.events = [];
+  }
+
+  private addMonster(kind: string, x: number, y: number, patrol?: { x: number; y: number }[]): Actor {
+    const def = MONSTERS[kind];
+    if (!def) {
+      throw new Error(`No monster called "${kind}"`);
+    }
+    const monster: Actor = {
+      id: this.actors.length,
+      type: 'monster',
+      side: 'horde',
+      hero: null,
+      monster: def,
+      name: def.name,
+      x,
+      y,
+      body: def.body,
+      maxBody: def.body,
+      alive: true,
+      mood: 'calm',
+      moodTicks: 0,
+      fresh: false,
+      spotted: false,
+      home: { x, y },
+      route: patrol && patrol.length > 0 ? patrol.map((point) => ({ ...point })) : null,
+      leg: 0,
+      goal: null,
+      discovered: false,
+      unknown: false,
+      hand: [],
+      effects: [],
+    };
+    this.actors.push(monster);
+    return monster;
   }
 
   // --- Reading the world --------------------------------------------------------------------
@@ -362,7 +423,18 @@ export class World {
 
   /** The mark an enemy wears. */
   markOf(actor: Actor): Mark {
-    return actor.mood === 'engaged' ? '!' : actor.mood === 'noticed' || actor.mood === 'searching' ? '?' : actor.mood === 'asleep' ? 'z' : null;
+    switch (actor.mood) {
+      case 'engaged':
+        return '!';
+      case 'noticed':
+      case 'searching':
+      case 'alerted':
+        return '?';
+      case 'asleep':
+        return 'z';
+      default:
+        return null;
+    }
   }
 
   /** True when this monster can see a cell from where it stands: inside its sight range, with a clear line. */
@@ -433,8 +505,9 @@ export class World {
     if (effect.type === 'attack') {
       return target.side !== user.side && this.inReach(user.x, user.y, target.x, target.y, effect.reach);
     }
-    if (effect.type === 'key') {
-      // A key is spent at a lock with the interact key.  It is never used on a target.
+    if (effect.type === 'key' || effect.type === 'tool') {
+      // A key is spent at a lock with the interact key, and a tool works by being carried.
+      // Neither is used on a target.
       return false;
     }
     if (effect.type === 'effect') {
@@ -456,7 +529,7 @@ export class World {
     const card = user.hand.find((c) => c.uid === cardUid);
     const target = this.actors[targetId];
     const effect = card?.gear.effect;
-    if (!card || !target || !effect || effect.type === 'heal' || effect.type === 'key' || (effect.type === 'effect' && effect.on === 'self')) {
+    if (!card || !target || !effect || effect.type === 'heal' || effect.type === 'key' || effect.type === 'tool' || (effect.type === 'effect' && effect.on === 'self')) {
       return null;
     }
     if (this.over || !target.alive || !target.discovered || target.side === user.side || this.canUse(user, card, target)) {
@@ -619,20 +692,11 @@ export class World {
 
     const prop = this.grid.propOn(x, y);
     if (prop && prop.def.blocksMove) {
-      if (prop.def.loot && !prop.opened) {
-        prop.opened = true;
-        this.events.push({ type: 'prop-opened', prop: prop.id });
-        const names: string[] = [];
-        for (const gearId of prop.def.loot) {
-          const card = this.makeCard(gearId);
-          hero.hand.push(card);
-          names.push(card.gear.name);
-          this.events.push({ type: 'card-gained', actor: hero.id, card, prop: prop.id });
-        }
-        this.log(`${hero.name} opens the ${prop.def.name ?? 'case'} and takes: ${names.join(', ')}.`, 'good');
-        return this.endTurn();
-      }
       this.events.push({ type: 'blocked', actor: hero.id });
+      if (prop.container && !prop.opened) {
+        // Running into a container does nothing.  The line is an offer Nathan has not confirmed.
+        this.log(`Press R to open the ${prop.def.name ?? 'case'}.`, 'system');
+      }
       return this.flush();
     }
 
@@ -644,7 +708,11 @@ export class World {
         this.log(this.keyOf(hero) ? 'The door is locked.  Press R to use the key.' : 'The door is locked.  It needs a key.', 'system');
         return this.flush();
       }
-      this.openDoor(door);
+      this.openDoor(door, hero);
+      if (!hero.alive || hero.x !== x - dx || hero.y !== y - dy) {
+        // A trap on the door killed the hero or sent them somewhere else.
+        return this.endTurn();
+      }
     }
 
     if (!this.grid.walkable(x, y)) {
@@ -655,6 +723,7 @@ export class World {
     this.events.push({ type: 'move', actor: hero.id, fromX: hero.x, fromY: hero.y, toX: x, toY: y });
     hero.x = x;
     hero.y = y;
+    this.pickUp(hero);
     return this.endTurn(dx !== 0 && dy !== 0 ? DIAGONAL_COST : 1);
   }
 
@@ -676,6 +745,17 @@ export class World {
         out.push({ kind: 'door', id: door.id, cells: near, name: door.open ? 'open door' : door.locked ? 'locked door' : 'door' });
       }
     }
+    for (const prop of this.grid.props) {
+      if (!prop.container || prop.opened) {
+        continue;
+      }
+      const near = prop.cells
+        .map((cell) => ({ x: this.grid.xOf(cell), y: this.grid.yOf(cell) }))
+        .filter((cell) => this.adjacent(hero.x, hero.y, cell.x, cell.y));
+      if (near.length > 0) {
+        out.push({ kind: 'container', id: prop.id, cells: near, name: prop.def.name ?? 'case' });
+      }
+    }
     return out;
   }
 
@@ -695,6 +775,9 @@ export class World {
     }
     if (targets.length !== 1) {
       return [];
+    }
+    if (targets[0].kind === 'container') {
+      return this.openContainer(hero, this.grid.props[targets[0].id]);
     }
     const door = this.grid.doors[targets[0].id];
     if (door.open) {
@@ -718,8 +801,230 @@ export class World {
       door.locked = false;
       this.log(`${hero.name} uses the ${key.gear.name}.  The lock lets go.`, 'good');
     }
-    this.openDoor(door);
+    this.openDoor(door, hero);
     return this.endTurn();
+  }
+
+  /**
+   * Opens a container.  Nathan: a locked one does not open without a key, and a trapped one
+   * opens and the trap goes off.  The hero takes what is inside first, so a trap that moves the
+   * hero does not leave it behind.
+   */
+  private openContainer(hero: Actor, prop: Prop): GameEvent[] {
+    const name = prop.def.name ?? 'case';
+    if (prop.locked) {
+      const key = this.keyOf(hero);
+      if (!key) {
+        this.log(`The ${name} is locked.  It needs a key.`, 'system');
+        return this.flush();
+      }
+      this.spend(hero, key);
+      prop.locked = false;
+      this.log(`${hero.name} uses the ${key.gear.name} on the ${name}.`, 'good');
+    }
+    prop.opened = true;
+    this.events.push({ type: 'prop-opened', prop: prop.id });
+    const at = { x: prop.def.x, y: prop.def.y };
+    const cards = (prop.def.loot ?? []).map((gearId) => this.makeCard(gearId));
+    const got: string[] = cards.map((card) => card.gear.name);
+    if (prop.def.credits) {
+      got.push(`${prop.def.credits} credits`);
+    }
+    this.log(`${hero.name} opens the ${name} and takes: ${got.join(', ') || 'nothing'}.`, 'good');
+    this.give(hero, cards, at);
+    if (prop.def.credits) {
+      this.addCredits(prop.def.credits, at.x, at.y);
+    }
+    if (prop.trap) {
+      const kind = prop.trap;
+      prop.trap = null;
+      this.trap(hero, kind, name, at);
+    }
+    return this.endTurn();
+  }
+
+  // --- Traps --------------------------------------------------------------------------------
+
+  /** True when the hero carries the gear that finds and disarms traps.  It is the whole check for now. */
+  hasTrapGear(hero: Actor): boolean {
+    return hero.hand.some((card) => card.gear.effect.type === 'tool' && card.gear.effect.tool === 'traps');
+  }
+
+  /** A trap is met.  With the right gear the hero finds it and it does nothing.  Without, it goes off. */
+  private trap(hero: Actor, kind: TrapKind, on: string, at: { x: number; y: number }): void {
+    if (this.hasTrapGear(hero)) {
+      this.events.push({ type: 'trap', kind, x: at.x, y: at.y, disarmed: true });
+      this.log(`${hero.name} finds a trap on the ${on} and disarms it.`, 'good');
+      return;
+    }
+    this.events.push({ type: 'trap', kind, x: at.x, y: at.y, disarmed: false });
+    if (kind === 'damage') {
+      hero.body = Math.max(0, hero.body - TRAP_DAMAGE);
+      this.events.push({ type: 'effect-damage', actor: hero.id, effect: 'trap', amount: TRAP_DAMAGE, body: hero.body });
+      this.log(`A trap on the ${on} goes off.  ${hero.name} takes ${TRAP_DAMAGE}.`, 'bad');
+      if (hero.body === 0) {
+        this.kill(hero);
+      }
+    } else if (kind === 'alert') {
+      this.log(`A trap on the ${on} goes off.  An alarm howls.`, 'bad');
+      this.raiseAlarm(hero.x, hero.y);
+    } else {
+      this.log(`A trap on the ${on} goes off.  The room folds away.`, 'bad');
+      this.teleport(hero);
+    }
+  }
+
+  /**
+   * The alert trap.  Nathan: "nearby enemies head that way.  If there are none, some spawn in the
+   * fog."  An enemy already in a fight, or asleep, does not come.
+   */
+  private raiseAlarm(x: number, y: number): void {
+    const near = this.actors.filter(
+      (a) => a.type === 'monster' && a.alive && Math.hypot(a.x - x, a.y - y) <= ALERT_RANGE + 0.5,
+    );
+    const comers = near.length > 0 ? near : this.spawnInFog();
+    for (const monster of comers) {
+      if (monster.mood === 'engaged' || monster.mood === 'asleep') {
+        continue;
+      }
+      monster.goal = { x, y };
+      this.setMood(monster, 'alerted');
+    }
+    this.log(comers.length === 1 ? 'Something is coming to look.' : 'Enemies are coming to look.', 'bad');
+  }
+
+  /** New enemies for an alarm nobody was near enough to hear.  They start on floor the crew has never seen. */
+  private spawnInFog(): Actor[] {
+    const want = this.level.alertSpawn;
+    if (!want) {
+      return [];
+    }
+    const { grid } = this;
+    const open: number[] = [];
+    const shade: number[] = [];
+    for (let cell = 0; cell < grid.width * grid.height; cell += 1) {
+      const cx = grid.xOf(cell);
+      const cy = grid.yOf(cell);
+      if (grid.tileAt(cx, cy) !== 'floor' || !grid.walkable(cx, cy) || this.actorAt(cx, cy)) {
+        continue;
+      }
+      if (!this.seen[cell]) {
+        open.push(cell);
+      } else if (!this.visible[cell]) {
+        shade.push(cell);
+      }
+    }
+    // The fog first.  With no fog left on the map, somewhere out of the hero's sight.
+    const pool = open.length > 0 ? open : shade;
+    const out: Actor[] = [];
+    for (let i = 0; i < want.count && pool.length > 0; i += 1) {
+      const [cell] = pool.splice(Math.floor(this.rng.next() * pool.length), 1);
+      out.push(this.addMonster(want.kind, grid.xOf(cell), grid.yOf(cell)));
+    }
+    return out;
+  }
+
+  /**
+   * The teleport trap.  Nathan: it "sends the hero to a random spot on the map."  PROVISIONAL:
+   * it breaks a fight off, the way he said a teleporter does.
+   */
+  private teleport(hero: Actor): void {
+    const { grid } = this;
+    const spots: number[] = [];
+    for (let cell = 0; cell < grid.width * grid.height; cell += 1) {
+      const cx = grid.xOf(cell);
+      const cy = grid.yOf(cell);
+      if (grid.tileAt(cx, cy) === 'floor' && grid.walkable(cx, cy) && !this.actorAt(cx, cy)) {
+        spots.push(cell);
+      }
+    }
+    if (spots.length === 0) {
+      return;
+    }
+    const cell = this.rng.pick(spots);
+    const from = { x: hero.x, y: hero.y };
+    hero.x = grid.xOf(cell);
+    hero.y = grid.yOf(cell);
+    this.events.push({ type: 'teleport', actor: hero.id, fromX: from.x, fromY: from.y, toX: hero.x, toY: hero.y });
+    for (const monster of this.actors) {
+      if (monster.alive && monster.mood === 'engaged') {
+        this.setMood(monster, 'searching');
+      }
+    }
+    this.pickUp(hero);
+  }
+
+  // --- Credits and things on the floor --------------------------------------------------------
+
+  private addCredits(amount: number, x: number, y: number): void {
+    this.credits += amount;
+    this.events.push({ type: 'credits', amount, total: this.credits, x, y });
+  }
+
+  pileAt(x: number, y: number): Pile | null {
+    return this.piles.find((pile) => pile.x === x && pile.y === y) ?? null;
+  }
+
+  /** Puts cards on a floor cell.  They join the pile that is there, if one is. */
+  private dropCards(x: number, y: number, cards: Card[], kind: Pile['kind']): void {
+    if (cards.length === 0) {
+      return;
+    }
+    let pile = this.pileAt(x, y);
+    if (!pile) {
+      pile = { id: this.nextPileId, x, y, cards: [], kind };
+      this.nextPileId += 1;
+      this.piles.push(pile);
+    }
+    if (kind === 'gear') {
+      pile.kind = 'gear';
+    }
+    pile.cards.push(...cards);
+    this.events.push({ type: 'pile', id: pile.id, x, y, count: pile.cards.length, kind: pile.kind });
+  }
+
+  /**
+   * Hands cards to a hero.  Nathan: with a full inventory, what does not fit "stays on the
+   * floor."  The rest goes down where the hero stands.
+   */
+  private give(hero: Actor, cards: Card[], from: { x: number; y: number }): void {
+    const left: Card[] = [];
+    for (const card of cards) {
+      if (hero.hand.length < HAND_MAX) {
+        hero.hand.push(card);
+        this.events.push({ type: 'card-gained', actor: hero.id, card, x: from.x, y: from.y });
+      } else {
+        left.push(card);
+      }
+    }
+    if (left.length > 0) {
+      this.log(`No room for: ${left.map((card) => card.gear.name).join(', ')}.  It stays on the floor.`, 'system');
+      this.dropCards(hero.x, hero.y, left, 'loose');
+    }
+  }
+
+  /** Nathan: "Stepping over it picks it up."  The hero takes what fits from the pile underfoot. */
+  private pickUp(hero: Actor): void {
+    const pile = this.pileAt(hero.x, hero.y);
+    if (!pile) {
+      return;
+    }
+    const taken: Card[] = [];
+    while (pile.cards.length > 0 && hero.hand.length < HAND_MAX) {
+      const card = pile.cards.shift() as Card;
+      hero.hand.push(card);
+      taken.push(card);
+      this.events.push({ type: 'card-gained', actor: hero.id, card, x: pile.x, y: pile.y });
+    }
+    if (taken.length > 0) {
+      this.log(`${hero.name} picks up: ${taken.map((card) => card.gear.name).join(', ')}.`, 'good');
+    }
+    if (pile.cards.length > 0) {
+      this.log(`No room for the rest: ${pile.cards.map((card) => card.gear.name).join(', ')}.`, 'system');
+    } else {
+      this.piles.splice(this.piles.indexOf(pile), 1);
+    }
+    this.events.push({ type: 'pile', id: pile.id, x: pile.x, y: pile.y, count: pile.cards.length, kind: pile.kind });
   }
 
   /** A key card in the hero's stack, if there is one. */
@@ -727,10 +1032,17 @@ export class World {
     return hero.hand.find((card) => card.gear.effect.type === 'key') ?? null;
   }
 
-  private openDoor(door: Door): void {
+  /** A door opens.  When a hero opens it, a trap on it is met.  An enemy that opens it leaves the trap be. */
+  private openDoor(door: Door, by: Actor | null = null): void {
     door.open = true;
     this.events.push({ type: 'door', door: door.id, open: true });
     this.log('The bulkhead door hisses open.', 'system');
+    if (by && by.type === 'hero' && door.trap) {
+      const kind = door.trap;
+      door.trap = null;
+      const cell = door.cells[Math.floor(door.cells.length / 2)];
+      this.trap(by, kind, 'door', { x: this.grid.xOf(cell), y: this.grid.yOf(cell) });
+    }
   }
 
   /** Pass the turn on purpose. */
@@ -1127,6 +1439,19 @@ export class World {
     switch (monster.mood) {
       case 'asleep':
         return;
+      case 'alerted': {
+        const goal = monster.goal;
+        const before = monster.x * 1000 + monster.y;
+        if (goal && !this.adjacent(monster.x, monster.y, goal.x, goal.y) && !(monster.x === goal.x && monster.y === goal.y)) {
+          this.walk(monster, goal.x, goal.y);
+        }
+        if (monster.x * 1000 + monster.y === before) {
+          // It is there, or it cannot get any nearer.  It looks around, then heads back.
+          monster.goal = null;
+          this.setMood(monster, 'searching');
+        }
+        return;
+      }
       case 'noticed':
         // Nathan: "Patrols stop once they see the player."
         return;
@@ -1393,6 +1718,7 @@ export class World {
       this.removeEffect(target, effect);
     }
     if (target.type === 'monster') {
+      this.addCredits((target.monster as MonsterDef).credits, target.x, target.y);
       // One that drops in plain sight of another starts the fight with the other.
       for (const other of this.actors) {
         if (other.type === 'monster' && other.alive && other.mood !== 'engaged' && this.monsterSees(other, target.x, target.y)) {

@@ -21,6 +21,11 @@ export interface Prop {
   tall: boolean;
   /** True once its loot has been taken. */
   opened: boolean;
+  /** A container: it has something inside.  It opens with the interact key. */
+  container: boolean;
+  locked: boolean;
+  /** The trap on it, if it has one left to go off. */
+  trap: TrapKind | null;
 }
 
 /** The four straight steps, then the four diagonal steps. */
@@ -108,7 +113,16 @@ export class Grid {
     }
 
     level.props.forEach((def) => {
-      const prop: Prop = { id: this.props.length, def, cells: [], tall: isTall(def.art), opened: false };
+      const prop: Prop = {
+        id: this.props.length,
+        def,
+        cells: [],
+        tall: isTall(def.art),
+        opened: false,
+        container: Boolean(def.loot || def.credits),
+        locked: def.locked ?? false,
+        trap: def.trap ?? null,
+      };
       for (let dy = 0; dy < def.h; dy += 1) {
         for (let dx = 0; dx < def.w; dx += 1) {
           const cell = this.index(def.x + dx, def.y - dy);

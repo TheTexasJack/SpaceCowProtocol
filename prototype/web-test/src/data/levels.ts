@@ -42,17 +42,25 @@ export const WEB_TEST: LevelDef = {
   // WO-002, step 3: the storeroom door at the east end of the corridor is locked.  The key is
   // in the cargo case at the west end.  PLACEHOLDER layout.
   doors: [{ x: 16, y: 1, locked: true }],
+  // A quick item on the floor at the back of the storeroom.  Stepping on it picks it up.
+  items: [{ gear: 'tool-kit', x: 20, y: 2 }],
+  alertSpawn: { kind: 'grey-drone', count: 2 },
   props: [
     // The tube station the dive starts from.
     { art: 'tube-station', x: 1, y: 11, w: 1, h: 2, drawW: 1.05, blocksMove: true, name: 'tube station' },
     // A block of lockers in the middle of the room.  It is tall, so it hides whatever stands
     // behind it.  Which pieces are tall is set in props.ts.
-    { art: 'lockers', x: 6, y: 9, w: 2, h: 2, drawW: 1.95, blocksMove: true, name: 'lockers' },
+    // WO-002, step 5: the lockers are a container with a damage trap.  PLACEHOLDER contents.
+    { art: 'lockers', x: 6, y: 9, w: 2, h: 2, drawW: 1.95, blocksMove: true, name: 'lockers', loot: ['door-key'], credits: 10, trap: 'damage' },
     { art: 'column', x: 3, y: 7, w: 1, h: 1, drawW: 0.8, blocksMove: true, name: 'column' },
     { art: 'console', x: 10, y: 11, w: 1, h: 1, drawW: 1.0, blocksMove: true, name: 'console' },
     { art: 'canisters', x: 10, y: 5, w: 1, h: 1, drawW: 0.95, blocksMove: true, name: 'canisters' },
     // Corridor.  Nothing here is tall, so the corridor has no cover from a shot.
-    { art: 'cargo-case', x: 2, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, loot: ['health-canister', 'door-key'], name: 'cargo case' },
+    { art: 'cargo-case', x: 2, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, loot: ['door-key'], name: 'cargo case' },
+    // The storeroom: two cases side by side, to prove R and a direction.  One has an alert
+    // trap.  The other is locked and has a teleport trap.  PLACEHOLDER contents.
+    { art: 'cargo-case', x: 18, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, credits: 25, trap: 'alert', name: 'supply case' },
+    { art: 'cargo-case', x: 19, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, loot: ['health-canister'], locked: true, trap: 'teleport', name: 'strongbox' },
     { art: 'crate-stack', x: 9, y: 1, w: 1, h: 1, drawW: 1.0, blocksMove: true, name: 'crate stack' },
     // The generator stands in the storeroom now, clear of its door.
     { art: 'generator', x: 20, y: 1, w: 1, h: 1, drawW: 0.98, blocksMove: true, name: 'generator' },

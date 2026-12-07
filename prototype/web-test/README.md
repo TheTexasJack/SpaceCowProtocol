@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.16 (first playable, with fifteen rounds of changes)
+**Version:** v0.1.17 (first playable, with sixteen rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -59,8 +59,8 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
 | F | A test switch.  Tries fog by whole room, then goes back to line of sight.  The game carries on. |
 | B | A test switch.  Breaks the fight off, the way a teleporter will, so the search and the walk back can be seen. |
-| R | The interact key.  Next to a door, it opens it or closes it.  With more than one thing in reach, R and then a direction picks. |
 | M | Sound on or off |
+| R | Use what is next to you: open or close a door, open a container, use a key on a lock.  With two things in reach, press a direction after it. |
 | Backspace | Restart.  A placeholder key: R is the interact key since v0.1.16. |
 
 ## Provisional calls
@@ -317,6 +317,36 @@ Placeholders and picks in this step, none of them Nathan's:
 | The padlock | Drawn in code over a locked door | `buildDoors` in `board.ts` |
 
 Something this step shows about the rules as set: a hero who shuts a door on the Drones is safe from them and stays engaged, since nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.
+
+## Changes in v0.1.17: containers, traps and credits (WO-002, step 5)
+
+* **Containers open on R.**  Stand next to one and press R.  The lockers, the cargo case in the corridor and the two cases in the storeroom are containers.  What is inside goes to the stack.  An opened one goes dull.  Running into a container does nothing.
+* **R and a direction now has a spot.**  In the storeroom the two cases stand side by side.  Between them R asks which one, and a direction key picks.
+* **A locked container.**  The strongbox has a padlock.  R spends a Door Key on it.  A second key is in the lockers.
+* **Three traps.**  Damage (the lockers): the hero takes 2.  Alert (the supply case): enemies within 8 cells head for the spot, and if there are none, two Drones spawn in the fog and come.  Teleport (the strongbox): the hero lands on a random open cell, and a fight in progress breaks off.
+* **The right gear disarms a trap.**  The Tool Kit lies on the storeroom floor.  With it in the stack, a trap is found and does nothing.
+* **Quick items.**  Stepping onto something on the floor picks it up.
+* **A full stack.**  The stack holds 8 cards.  What does not fit stays on the floor where the hero stands.
+* **Credits.**  A kill pays (Drone 5, Trooper 10), and so do some containers.  The total shows in the side panel and in the dossier.
+* **The loot comes before the trap**, so a teleport trap does not leave the loot behind.
+
+Placeholders and picks in this step, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| Trap damage | 2 | `TRAP_DAMAGE` in `world.ts` |
+| How far an alarm carries | 8 cells | `ALERT_RANGE` in `world.ts` |
+| What an alarm spawns | 2 Grey Drones, on floor never seen, or out of sight when none is left | `alertSpawn` in `src/data/levels.ts` |
+| Who answers an alarm | Enemies that are not in a fight and not asleep.  They walk to the spot, look around, and go back. | `raiseAlarm` in `world.ts` |
+| The teleport trap | Any open floor cell on the map.  It breaks a fight off, the way a teleporter does. | `teleport` in `world.ts` |
+| Disarming | Carrying the Tool Kit is the whole check.  No roll, and the kit is not used up. | `hasTrapGear` in `world.ts` |
+| The stack limit | 8 cards, base gear included | `HAND_MAX` in `world.ts` |
+| Credits | Drone 5, Trooper 10, lockers 10, supply case 25 | `src/data/monsters.ts`, `src/data/levels.ts` |
+| What is in each container, and which trap | Lockers: Door Key, 10 credits, damage.  Cargo case: Door Key.  Supply case: 25 credits, alert.  Strongbox: Health Canister, locked, teleport. | `src/data/levels.ts` |
+| Reaching a container | Any of the eight cells around it, corners included | `interactTargets` in `world.ts` |
+| An opened container | Tinted dull grey, until there is open-lid art | `popProp` in `board.ts` |
+| Things on the floor | The fallen gear picture from the first archive | `setPile` in `board.ts` |
+| The Tool Kit card | The picture is cut from `g_various_2.png` | `tools/slice-art.mjs` |
 
 ## Not in this build
 
