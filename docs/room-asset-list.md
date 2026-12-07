@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Room Asset List
 
-**Document version:** v0.2
+**Document version:** v0.3
 **Status:** Working list for Nathan's art pass.  Checked against the art on hand on 2026-12-06.  The look pitches and the new ideas are offers, and none of them are approved.
 **Companion docs:** [monster-asset-list.md](monster-asset-list.md), [lore-spine.md](lore-spine.md), [design-pillars.md](design-pillars.md), [WO-001](work-orders/WO-001-web-test.md)
 
@@ -154,6 +154,8 @@ Small pieces that tell the player what kind of room this is.  Every set is an of
 
 The pasture dome comes from the lore: the cows are often found just grazing in fields.
 
+Dr. Zenthraxa is never revealed.  That is set by Nathan: she is always in the shadow and always a silhouette.  No piece in her rooms shows her face.  If she appears in a room at all, it is as a silhouette.
+
 ---
 
 ## Outside this list
@@ -169,5 +171,6 @@ The art inventory's other gaps are not room dressing: dice faces, card faces, th
 
 ## Change log
 
+* **v0.3, 2026-12-06.**  Dr. Zenthraxa is never revealed, set by Nathan.  Noted under her rooms.
 * **v0.2, 2026-12-06.**  Checked against the art on hand.  The "Source" column is replaced by "On hand."  Corrected v0.1, which listed the corridor as having no art and listed several pieces as new that already exist in the first drop.  Added the list of what is still missing.
 * **v0.1, 2026-12-06.**  First list.

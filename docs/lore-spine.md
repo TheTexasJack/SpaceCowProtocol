@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.15
+**Document version:** v0.16
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.16 | 2026-12-06 | Nathan's call on Dr. Zenthraxa: she is never revealed.  Always in the shadow, always a silhouette. |
 | v0.15 | 2026-12-06 | Nathan clarified the theme line: late-70s retro futurism space disco. |
 | v0.14 | 2026-12-05 | Nathan's calls on the follow-ups: "mercs" and "heroes" are both true, and Dr. Zenthraxa is the story boss and is never faced.  The roster and pillars now say there are many cows. |
 | v0.13 | 2026-12-05 | Nathan set the final names for all eight heroes.  They are also recorded in roster.md v0.4. |
@@ -91,6 +92,7 @@
 * She is desperate to understand the immense intelligence of the cows.
 * In that desperation she releases hordes of creatures to stop the heroes from recovering the cows.
 * She is the story boss.  The heroes never face her.
+* She is never revealed.  She gets "the Dr. Claw treatment": always in the shadow, always a silhouette.
 
 ### Aliens
 
@@ -123,6 +125,7 @@ Details for Dr. Zenthraxa, each optional:
 
 * **She never finds out either.**  She asks the same question the player asks, and the game answers neither of them.
 * **Her rooms show the desperation.**  Labs, observation windows, boards of crossed-out theories.
+* **Where the silhouette shows up.**  A dark shape against a lit observation window, a shadow thrown across the diploma wall, or an outline on a view screen.
 * **Diplomas on every wall.**  Her rooms are lined with degrees and awards, and her title is always given in full.
 * **A roster tag.**  Each monster family gets marked as hers or as unconnected.
 

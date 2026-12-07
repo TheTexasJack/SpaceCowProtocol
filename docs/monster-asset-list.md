@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Monster Asset List
 
-**Document version:** v0.1
+**Document version:** v0.2
 **Status:** Working list for Nathan's art pass.  The existing monsters come from [roster.md](roster.md), where the monster section is still draft.  The new ideas are offers and none of them are approved.
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md), [design-pillars.md](design-pillars.md)
 
@@ -142,7 +142,7 @@ If Dr. Zenthraxa's creatures should read as hers at a glance, one shared mark wo
 These are not monsters, and the card work will still need them.
 
 * **The cows.**  There are many, so more than one cow card is possible.
-* **Dr. Zenthraxa the Vile.**  The heroes never face her, so she needs no token.  A portrait would serve the story cards.
+* **Dr. Zenthraxa the Vile.**  Set by Nathan: she is never revealed.  She is always in the shadow and always a silhouette.  The heroes never face her, so she needs no token and no portrait.  Any art of her is a silhouette.
 * **The big boss on the final floor.**  Still open in the pillars.
 
 ## Open
@@ -152,3 +152,8 @@ These are not monsters, and the card work will still need them.
 * Monster names
 * Which creatures belong to Dr. Zenthraxa
 * What guards a fallen hero's gear
+
+## Change log
+
+* **v0.2, 2026-12-06.**  Dr. Zenthraxa is never revealed, set by Nathan.  The portrait is replaced by a silhouette.
+* **v0.1, 2026-12-06.**  First list.
