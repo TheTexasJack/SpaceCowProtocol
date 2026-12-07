@@ -1364,10 +1364,11 @@ describe('the web test level', () => {
     const skeletons = world.actors.filter((a) => a.corpse && a.alive);
     expect(skeletons).toHaveLength(MAX_PLAYER_SKELETONS);
     expect(skeletons.map((a) => [a.x, a.y])).toEqual([[4, 9], [8, 10]]);
-    // Fresh: very weak.  3 body, 2 attack dice and 1 defend die become 1, 1 and 0.
+    // Fresh: very weak.  3 body, 2 attack dice and 1 defend die become 1, 1 and 1.  No tag
+    // takes a number to 0.
     const def = skeletons[0].monster!;
     expect([def.id, def.name, def.tier]).toEqual(['skeleton@fresh', 'Fresh Skeleton Spacer', 'fresh']);
-    expect([skeletons[0].maxBody, def.attackDice, def.defendDice]).toEqual([1, 1, 0]);
+    expect([skeletons[0].maxBody, def.attackDice, def.defendDice]).toEqual([1, 1, 1]);
     // With one put down, the next death raises a new one.
     skeletons[0].alive = false;
     hero.x = 6;
@@ -1390,9 +1391,15 @@ describe('the web test level', () => {
           expect(ladder[i][stat], `${ladder[i].name} ${stat}`).toBeGreaterThanOrEqual(ladder[i - 1][stat]);
         }
       }
-      // Nothing drops to a body or an attack of none.
-      expect(ladder[0].body).toBeGreaterThanOrEqual(1);
-      expect(ladder[0].attackDice).toBeGreaterThanOrEqual(1);
+      // Nathan: "No tag can lower a monster to 0."  Whatever starts above 0 stays at 1 or more.
+      for (const stat of ['body', 'attackDice', 'defendDice', 'sight', 'credits'] as const) {
+        if (def[stat] > 0) {
+          expect(ladder[0][stat], `${ladder[0].name} ${stat}`).toBeGreaterThanOrEqual(1);
+        }
+      }
+      // What starts at 0 is not pushed under it, and Mind is never touched.
+      expect(withTier({ ...def, defendDice: 0 }, 'fresh').defendDice).toBe(0);
+      expect(ladder[0].mind).toBe(def.mind);
     }
     const ancient = withTier(trooper, 'ancient');
     expect([ancient.name, ancient.body, ancient.attackDice, ancient.defendDice, ancient.reach, ancient.mind]).toEqual([

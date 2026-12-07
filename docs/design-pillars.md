@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.43
+**Document version:** v0.44
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.44 | 2026-12-07 | Nathan's rule on toughness tags, added to "Enemies": no tag can lower a monster to 0. |
 | v0.43 | 2026-12-07 | Nathan's call on toughness tags, added to "Enemies" and "Death and cloning": a series of tags from weakened to extremely tough that go on any monster, a fresh and very weak skeleton on a first floor, one new skeleton per death, and a default cap of 2 player skeletons for the balance pass. |
 | v0.42 | 2026-12-07 | Nathan's call after a death loop at the tube in the web test, added to "Death and cloning": a hero is invisible as soon as they spawn, the first step breaks it, and waiting does not. |
 | v0.41 | 2026-12-07 | Nathan's call on losing engagement, added to "Patrols and being engaged": enemies shut behind a door that cannot reach the hero lose engagement, and 10 ticks out of line of sight resets it. |
@@ -113,8 +114,9 @@ Set by Nathan on 2026-12-06: "We'll give everything a difficulty pass once we ge
 No game master.  The PC runs every enemy through enemy AI.
 
 * Toughness tags, set by Nathan on 2026-12-07: "Lets create a series of tags that add weaken to extremely tough stats to any monster."  "Come up with a tier of toughness for each mob."
+* The floor, set by Nathan on 2026-12-07: "We should note that no tag can lower a monster to 0.  If something has a body of 1 and it's fresh, it should still be 1."  A number that starts above 0 never drops below 1.  A number that starts at 0, like a Drone's Mind, is left as it is.
 * Age is toughness: "We'll assume the older they are the tougher they are."
-* The ladder on offer, not yet reviewed by Nathan.  Names and numbers are placeholders for the balance pass, and live in `prototype/web-test/src/data/tiers.ts`.  Body and attack dice never drop below 1.  Reach, Mind, and the block number do not change.
+* The ladder on offer, not yet reviewed by Nathan.  Names and numbers are placeholders for the balance pass, and live in `prototype/web-test/src/data/tiers.ts`.  Reach, Mind, and the block number do not change.
 
 | Tag | Body | Attack dice | Defend dice | Sight | Credits |
 | --- | --- | --- | --- | --- | --- |

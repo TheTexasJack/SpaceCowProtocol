@@ -24,9 +24,15 @@ export const TIERS: Record<TierId, TierDef> = {
 export const TIER_ORDER: TierId[] = ['fresh', 'green', 'standard', 'seasoned', 'hardened', 'ancient'];
 
 /**
- * A monster with a tag on it.  Body and attack dice never drop below 1, defend dice and sight
- * never below 0 and 1.  Reach, Mind and the block number are left alone.
+ * Nathan, 2026-12-07: "No tag can lower a monster to 0.  If something has a body of 1 and it's
+ * fresh, it should still be 1."  A number that starts above 0 never drops below 1.  A number
+ * that starts at 0 stays as the tag leaves it, and never goes under 0.
  */
+function shift(base: number, by: number): number {
+  return Math.max(base > 0 ? 1 : 0, base + by);
+}
+
+/** A monster with a tag on it.  Reach, Mind and the block number are left alone. */
 export function withTier(def: MonsterDef, tierId: TierId): MonsterDef {
   const tier = TIERS[tierId];
   if (tier.id === 'standard') {
@@ -37,10 +43,10 @@ export function withTier(def: MonsterDef, tierId: TierId): MonsterDef {
     id: `${def.id}@${tier.id}`,
     name: `${tier.name} ${def.name}`,
     tier: tier.id,
-    body: Math.max(1, def.body + tier.body),
-    attackDice: Math.max(1, def.attackDice + tier.attackDice),
-    defendDice: Math.max(0, def.defendDice + tier.defendDice),
-    sight: Math.max(1, def.sight + tier.sight),
-    credits: Math.max(1, Math.round(def.credits * tier.credits)),
+    body: shift(def.body, tier.body),
+    attackDice: shift(def.attackDice, tier.attackDice),
+    defendDice: shift(def.defendDice, tier.defendDice),
+    sight: shift(def.sight, tier.sight),
+    credits: def.credits > 0 ? Math.max(1, Math.round(def.credits * tier.credits)) : 0,
   };
 }
