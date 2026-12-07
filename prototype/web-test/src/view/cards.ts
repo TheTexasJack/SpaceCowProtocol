@@ -1,18 +1,26 @@
 import * as Phaser from 'phaser';
 import type { GearDef, HeroDef, MonsterDef } from '../data/types';
+import type { Actor } from '../game/world';
 import { CELL, COLOR, CSS, FONT_BODY, FONT_DISPLAY } from './theme';
 
 /*
- * Cards, drawn in code.
+ * Cards.
  *
- * A card is a frame texture, a picture from the source art, and a few lines of text.
- * The frames are PLACEHOLDERS in the room art's colors until real card faces exist.
+ * A full card is one of Nathan's two blank card fronts, a picture from the source art, and
+ * what the card says, written into the places the front gives it.
+ *
+ *   A character card (a hero or an enemy) is "Blank Sci-Fi  Card Template.png": the shield
+ *   holds Defend, the twelve boxes hold Body, and the two ruled lines hold Mind and Attack.
+ *
+ *   A gear card is "Blank Futuristic Industrial Frame.png", the same frame with an open face.
+ *
+ * The small enemy cards in the top row are still drawn in code.
  * Nothing on a card animates by itself.  Cards move as whole objects.
  */
 
-/** Size of a full card before any scaling. */
+/** Size of a full card before any scaling.  It keeps the shape of Nathan's card fronts. */
 export const CARD_W = 300;
-export const CARD_H = 420;
+export const CARD_H = 416;
 /** Size of a small enemy card in the top row. */
 export const MINI_W = 110;
 export const MINI_H = 146;
@@ -22,22 +30,48 @@ export type CardFace = 'hero' | 'melee' | 'ranged' | 'heal' | 'enemy';
 export interface CardSpec {
   face: CardFace;
   name: string;
-  /** The small line under the picture, such as "HERO  HEAVY". */
+  /** The small line under the title plate, such as "HERO  HEAVY". */
   label: string;
   art: string;
-  /** One line of numbers. */
+  /** A character card's numbers.  A gear card has none. */
+  sheet?: CharacterSheet;
+  /** A gear card's one line of numbers. */
   stats: string;
+  /** A gear card's rules text. */
   rules: string;
+  /** On a gear card it sits at the bottom.  On an enemy's card it takes the second ruled line. */
   flavor: string;
 }
 
-const BAND: Record<CardFace, [string, string]> = {
-  hero: ['#e8742c', '#b8480f'],
-  melee: ['#c9571b', '#8f3a0c'],
-  ranged: ['#2aa3ab', '#156970'],
-  heal: ['#5fae3f', '#357a21'],
-  enemy: ['#c9333b', '#7d1219'],
+/** What a character card writes into the shield, the boxes and the ruled lines. */
+export interface CharacterSheet {
+  /** Defend dice, in the shield. */
+  defend: number;
+  /** Body points, one to a box.  Lost points show as empty rings. */
+  body: number;
+  maxBody: number;
+  /** Mind points, a short row of boxes on the first ruled line.  Left out when the card has none. */
+  mind?: number;
+  attack: CardAttack;
+}
+
+export interface CardAttack {
+  dice: number;
+  /** What the attack is made with, such as "Power Fist" or "Ray Rifle, 5 cells". */
+  note: string;
+}
+
+/** The ink each kind of card is written in. */
+const INK: Record<CardFace, string> = {
+  hero: '#a3410f',
+  melee: '#8f3a0c',
+  ranged: '#12656c',
+  heal: '#2f6f1c',
+  enemy: '#8a1820',
 };
+
+/** The band on a small enemy card. */
+const MINI_BAND: [string, string] = ['#c9333b', '#7d1219'];
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   ctx.beginPath();
@@ -93,73 +127,6 @@ function drawWindow(ctx: CanvasRenderingContext2D, x: number, y: number, w: numb
   ctx.stroke();
 }
 
-function drawFullFace(scene: Phaser.Scene, face: CardFace): void {
-  const dark = face === 'enemy';
-  const ctx = canvasTexture(scene, `cardface-${face}`, CARD_W, CARD_H, 2);
-
-  // Brushed steel frame.
-  const steel = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
-  if (dark) {
-    steel.addColorStop(0, '#6a727e');
-    steel.addColorStop(0.5, '#2e343d');
-    steel.addColorStop(1, '#59616c');
-  } else {
-    steel.addColorStop(0, '#c9cfd6');
-    steel.addColorStop(0.5, '#7b838e');
-    steel.addColorStop(1, '#b4bbc3');
-  }
-  roundRect(ctx, 0, 0, CARD_W, CARD_H, 20);
-  ctx.fillStyle = steel;
-  ctx.fill();
-
-  // Inner panel.
-  const panel = ctx.createLinearGradient(0, 0, 0, CARD_H);
-  if (dark) {
-    panel.addColorStop(0, '#242b3d');
-    panel.addColorStop(1, '#151a28');
-  } else {
-    panel.addColorStop(0, '#f7ecd3');
-    panel.addColorStop(1, '#e6d4aa');
-  }
-  roundRect(ctx, 7, 7, CARD_W - 14, CARD_H - 14, 14);
-  ctx.fillStyle = panel;
-  ctx.fill();
-
-  // Name band.
-  const band = ctx.createLinearGradient(0, 14, 0, 60);
-  band.addColorStop(0, BAND[face][0]);
-  band.addColorStop(1, BAND[face][1]);
-  roundRect(ctx, 14, 14, CARD_W - 28, 46, 10);
-  ctx.fillStyle = band;
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-  ctx.stroke();
-
-  drawWindow(ctx, 20, 68, CARD_W - 40, 196, 10, 7 + face.length * 13);
-
-  // Three racing stripes under the picture.
-  const stripes = dark ? ['#7d1219', '#c9333b', '#3fe0e6'] : ['#6b3a1c', '#d95f1e', '#e9a52b'];
-  stripes.forEach((color, i) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(20, 271 + i * 6, CARD_W - 40, 5);
-  });
-  // A tab for the label, sitting on the stripes.
-  roundRect(ctx, 62, 268, CARD_W - 124, 24, 6);
-  ctx.fillStyle = dark ? '#151a28' : '#f7ecd3';
-  ctx.fill();
-
-  // Rules box.
-  roundRect(ctx, 20, 298, CARD_W - 40, 104, 8);
-  ctx.fillStyle = dark ? '#0f1320' : '#fcf5e3';
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = dark ? '#39425a' : '#cdb98a';
-  ctx.stroke();
-
-  (scene.textures.get(`cardface-${face}`) as Phaser.Textures.CanvasTexture).refresh();
-}
-
 function drawMiniFace(scene: Phaser.Scene): void {
   const ctx = canvasTexture(scene, 'minicard-enemy', MINI_W, MINI_H, 2);
   const steel = ctx.createLinearGradient(0, 0, MINI_W, MINI_H);
@@ -171,8 +138,8 @@ function drawMiniFace(scene: Phaser.Scene): void {
   ctx.fill();
   drawWindow(ctx, 5, 5, MINI_W - 10, MINI_H - 36, 6, 91);
   const band = ctx.createLinearGradient(0, MINI_H - 28, 0, MINI_H - 5);
-  band.addColorStop(0, BAND.enemy[0]);
-  band.addColorStop(1, BAND.enemy[1]);
+  band.addColorStop(0, MINI_BAND[0]);
+  band.addColorStop(1, MINI_BAND[1]);
   roundRect(ctx, 5, MINI_H - 28, MINI_W - 10, 23, 5);
   ctx.fillStyle = band;
   ctx.fill();
@@ -239,10 +206,9 @@ function drawFog(scene: Phaser.Scene): void {
 
 /** Makes every code-drawn texture.  Call once, before any card or board is built. */
 export function makeDrawnTextures(scene: Phaser.Scene): void {
-  if (scene.textures.exists('cardface-hero')) {
+  if (scene.textures.exists('minicard-enemy')) {
     return;
   }
-  (['hero', 'melee', 'ranged', 'heal', 'enemy'] as CardFace[]).forEach((face) => drawFullFace(scene, face));
   drawMiniFace(scene);
   for (let value = 1; value <= 6; value += 1) {
     drawDie(scene, value);
@@ -254,20 +220,27 @@ export function makeDrawnTextures(scene: Phaser.Scene): void {
 
 // --- What a card says ---------------------------------------------------------------------------
 
-export function heroSpec(def: HeroDef, body: number): CardSpec {
+/** The attack a bump makes right now: the readied melee card, or bare hands. */
+export function heroAttack(hero: Actor): CardAttack {
+  const card = hero.hand.find((held) => held.gear.effect.type === 'attack' && held.gear.effect.reach === 1);
+  if (card && card.gear.effect.type === 'attack') {
+    return { dice: card.gear.effect.dice, note: card.gear.name };
+  }
+  return { dice: (hero.hero as HeroDef).unarmedDice, note: 'bare hands' };
+}
+
+export function heroSpec(hero: Actor): CardSpec {
+  const def = hero.hero as HeroDef;
   return {
     face: 'hero',
     name: def.name,
     label: `HERO   ${def.role.toUpperCase()}`,
     art: def.art,
-    stats: heroStats(def, body),
-    rules: 'Bump an enemy to swing.  Drag gear onto a target to use it.',
-    flavor: def.flavor,
+    sheet: { defend: def.defendDice, body: hero.body, maxBody: def.body, mind: def.mind, attack: heroAttack(hero) },
+    stats: '',
+    rules: '',
+    flavor: '',
   };
-}
-
-export function heroStats(def: HeroDef, body: number): string {
-  return `BODY ${body}/${def.body}    DEF ${def.defendDice}`;
 }
 
 export function gearSpec(def: GearDef): CardSpec {
@@ -284,14 +257,15 @@ export function gearSpec(def: GearDef): CardSpec {
 }
 
 export function monsterSpec(def: MonsterDef): CardSpec {
-  const reach = def.reach > 1 ? `Ranged, ${def.reach} cells.` : 'Melee.';
+  const note = def.reach > 1 ? `${def.attackName}, ${def.reach} cells` : def.attackName;
   return {
     face: 'enemy',
     name: def.name,
     label: `ENEMY   ${def.family.toUpperCase()}`,
     art: def.art,
-    stats: `BODY ${def.body}    ATK ${def.attackDice}    DEF ${def.defendDice}`,
-    rules: `${def.attackName}.  ${reach}`,
+    sheet: { defend: def.defendDice, body: def.body, maxBody: def.body, attack: { dice: def.attackDice, note } },
+    stats: '',
+    rules: '',
     flavor: def.flavor,
   };
 }
@@ -303,87 +277,276 @@ function fitImage(image: Phaser.GameObjects.Image, maxW: number, maxH: number): 
   image.setScale(scale);
 }
 
-/** A full card: name band, picture, label, numbers, and rules.  Its origin is its center. */
+/*
+ * Where things sit on Nathan's card fronts.  The slicer cuts both fronts to 600 by 832 pixels,
+ * two pixels to a card unit, and every number below was measured on that cut on 2026-12-06.
+ */
+const FRONT = {
+  /** The title plate: its middle, and the room a name has. */
+  plate: { x: 300, y: 77, room: 372 },
+  /** The small line under the plate. */
+  label: { x: 300, y: 143 },
+  /** A character's picture stands on the box grid's frame. */
+  figure: { x: 306, bottom: 525, w: 440, h: 364 },
+  /** The shield piece, and the middle of its face. */
+  shield: { x: 92.6, y: 468.4, w: 118, h: 120, faceX: 91.5, faceY: 463 },
+  /** The middle of each box: six across, two down. */
+  boxX: [89, 173, 257.5, 342.5, 427, 510.5],
+  boxY: [565, 616.5],
+  /** The two ruled lines. */
+  lineY: [696, 736],
+  lineLeft: 68,
+  lineRight: 532,
+  /** A gear card's open face. */
+  gearArt: { x: 300, y: 318, w: 400, h: 296 },
+  gearStats: { x: 300, y: 514 },
+  gearRules: { x: 300, top: 548, room: 440 },
+  gearFlavor: { x: 300, bottom: 746, room: 430 },
+};
+
+/** Card units from a card's middle, for a place given in pixels of the 600 by 832 cut. */
+const ux = (px: number): number => px / 2 - CARD_W / 2;
+const uy = (px: number): number => px / 2 - CARD_H / 2;
+
+/** Colors on the parchment. */
+const INK_DARK = '#3d2414';
+const INK_SOFT = '#6f5236';
+const BODY_PIP: Record<'hero' | 'enemy', number> = { hero: 0x1c8f99, enemy: 0xc02a32 };
+const MIND_PIP = 0x6a3fb8;
+const PIP_EDGE = 0x2a1a10;
+/** The most Body a card shows as boxes.  The template has twelve. */
+const MAX_BOXES = FRONT.boxX.length * FRONT.boxY.length;
+
+/** A full card: a card front, a picture, and what the card says.  Its origin is its center. */
 export class CardView extends Phaser.GameObjects.Container {
   readonly spec: CardSpec;
-  private readonly statsText: Phaser.GameObjects.Text;
+  private readonly sheet: CharacterSheet | null;
+  private readonly pips: Phaser.GameObjects.Graphics | null = null;
+  private readonly bodyText: Phaser.GameObjects.Text | null = null;
+  private attackParts: Phaser.GameObjects.Text[] = [];
+  private attackLine = 0;
 
   constructor(scene: Phaser.Scene, spec: CardSpec) {
     super(scene, 0, 0);
     this.spec = spec;
-    const dark = spec.face === 'enemy';
-    const ink = dark ? CSS.cream : CSS.brown;
+    this.sheet = spec.sheet ? { ...spec.sheet } : null;
+    const ink = INK[spec.face];
 
-    const face = scene.add.image(0, 0, `cardface-${spec.face}`).setDisplaySize(CARD_W, CARD_H);
-    const art = scene.add.image(0, 68 + 98 - CARD_H / 2, spec.art);
-    fitImage(art, CARD_W - 52, 184);
+    const front = scene.add.image(0, 0, this.sheet ? 'card-front-character' : 'card-front-gear').setDisplaySize(CARD_W, CARD_H);
+    this.add(front);
 
     const name = scene.add
-      .text(0, 37 - CARD_H / 2, spec.name, {
-        fontFamily: FONT_DISPLAY,
-        fontSize: '25px',
-        color: CSS.cream,
-        resolution: 2,
-      })
+      .text(ux(FRONT.plate.x), uy(FRONT.plate.y), spec.name, { fontFamily: FONT_DISPLAY, fontSize: '23px', color: ink, resolution: 2 })
       .setOrigin(0.5);
-    name.setShadow(0, 2, 'rgba(0,0,0,0.45)', 0, false, true);
-    // Long names shrink to fit the band.
-    const room = CARD_W - 44;
+    // Long names shrink to fit the plate.
+    const room = FRONT.plate.room / 2;
     if (name.width > room) {
       name.setScale(room / name.width);
     }
-
     const label = scene.add
-      .text(0, 280 - CARD_H / 2, spec.label, {
-        fontFamily: FONT_BODY,
-        fontSize: '13px',
-        fontStyle: 'bold',
-        color: dark ? CSS.cyan : CSS.orangeDark,
-        resolution: 2,
-      })
-      .setOrigin(0.5);
-
-    this.statsText = scene.add
-      .text(0, 318 - CARD_H / 2, spec.stats, {
-        fontFamily: FONT_DISPLAY,
-        fontSize: '20px',
-        color: dark ? CSS.mustard : CSS.orangeDark,
-        resolution: 2,
-      })
-      .setOrigin(0.5);
-
-    const rules = scene.add
-      .text(0, 334 - CARD_H / 2, spec.rules, {
-        fontFamily: FONT_BODY,
-        fontSize: '16px',
-        color: ink,
-        align: 'center',
-        wordWrap: { width: CARD_W - 60 },
-        resolution: 2,
-      })
-      .setOrigin(0.5, 0);
-
-    const flavor = scene.add
-      .text(0, 396 - CARD_H / 2, spec.flavor, {
+      .text(ux(FRONT.label.x), uy(FRONT.label.y), spec.label, {
         fontFamily: FONT_BODY,
         fontSize: '12px',
-        fontStyle: 'italic',
-        color: dark ? CSS.steel : '#7a5a3a',
-        align: 'center',
-        wordWrap: { width: CARD_W - 56 },
+        fontStyle: 'bold',
+        color: INK_SOFT,
         resolution: 2,
       })
-      .setOrigin(0.5, 1);
-    // Flavor only shows when it does not run into the rules text.
-    flavor.setVisible(rules.y + rules.height + 4 < flavor.y - flavor.height);
+      .setOrigin(0.5);
 
-    this.add([face, art, name, label, this.statsText, rules, flavor]);
+    if (this.sheet) {
+      // The picture goes down first, so the shield and the boxes stay on top of it.
+      const art = scene.add.image(ux(FRONT.figure.x), uy(FRONT.figure.bottom), spec.art).setOrigin(0.5, 1);
+      fitImage(art, FRONT.figure.w / 2, FRONT.figure.h / 2);
+      const shield = scene.add
+        .image(ux(FRONT.shield.x), uy(FRONT.shield.y), 'card-shield')
+        .setDisplaySize(FRONT.shield.w / 2, FRONT.shield.h / 2);
+      const defend = scene.add
+        .text(ux(FRONT.shield.faceX), uy(FRONT.shield.faceY), String(this.sheet.defend), {
+          fontFamily: FONT_DISPLAY,
+          fontSize: '27px',
+          color: INK_DARK,
+          resolution: 2,
+        })
+        .setOrigin(0.5);
+      this.add([art, shield, defend, name, label]);
+
+      this.pips = scene.add.graphics();
+      this.bodyText = scene.add
+        .text(ux(300), uy((FRONT.boxY[0] + FRONT.boxY[1]) / 2), '', { fontFamily: FONT_DISPLAY, fontSize: '26px', color: INK_DARK, resolution: 2 })
+        .setOrigin(0.5)
+        .setVisible(false);
+      this.add([this.pips, this.bodyText]);
+      this.drawBody();
+
+      // The ruled lines: Mind first when the card has it, then Attack, then a line of flavor.
+      let line = 0;
+      if (this.sheet.mind !== undefined) {
+        this.writeMind(line, this.sheet.mind);
+        line += 1;
+      }
+      this.attackLine = line;
+      this.writeAttack();
+      line += 1;
+      if (line < FRONT.lineY.length && spec.flavor) {
+        const flavor = scene.add
+          .text(ux(300), uy(FRONT.lineY[line]) - 3, spec.flavor, {
+            fontFamily: FONT_BODY,
+            fontSize: '13px',
+            fontStyle: 'italic',
+            color: INK_SOFT,
+            resolution: 2,
+          })
+          .setOrigin(0.5, 1);
+        const lineRoom = (FRONT.lineRight - FRONT.lineLeft) / 2;
+        if (flavor.width > lineRoom) {
+          flavor.setScale(lineRoom / flavor.width);
+        }
+        this.add(flavor);
+      }
+    } else {
+      const art = scene.add.image(ux(FRONT.gearArt.x), uy(FRONT.gearArt.y), spec.art);
+      fitImage(art, FRONT.gearArt.w / 2, FRONT.gearArt.h / 2);
+      const stats = scene.add
+        .text(ux(FRONT.gearStats.x), uy(FRONT.gearStats.y), spec.stats, { fontFamily: FONT_DISPLAY, fontSize: '23px', color: ink, resolution: 2 })
+        .setOrigin(0.5);
+      const rules = scene.add
+        .text(ux(FRONT.gearRules.x), uy(FRONT.gearRules.top), spec.rules, {
+          fontFamily: FONT_BODY,
+          fontSize: '16px',
+          color: INK_DARK,
+          align: 'center',
+          wordWrap: { width: FRONT.gearRules.room / 2 },
+          resolution: 2,
+        })
+        .setOrigin(0.5, 0);
+      const flavor = scene.add
+        .text(ux(FRONT.gearFlavor.x), uy(FRONT.gearFlavor.bottom), spec.flavor, {
+          fontFamily: FONT_BODY,
+          fontSize: '12px',
+          fontStyle: 'italic',
+          color: INK_SOFT,
+          align: 'center',
+          wordWrap: { width: FRONT.gearFlavor.room / 2 },
+          resolution: 2,
+        })
+        .setOrigin(0.5, 1);
+      // Flavor only shows when it does not run into the rules text.
+      flavor.setVisible(rules.y + rules.height + 4 < flavor.y - flavor.height);
+      this.add([art, name, label, stats, rules, flavor]);
+    }
+
     this.setSize(CARD_W, CARD_H);
     scene.add.existing(this);
   }
 
-  setStats(text: string): void {
-    this.statsText.setText(text);
+  /** Body points now.  A lost point turns from a pip into an empty ring. */
+  setBody(body: number): void {
+    if (this.sheet) {
+      this.sheet.body = body;
+      this.drawBody();
+    }
+  }
+
+  /** The attack a bump makes, when the readied weapon changes. */
+  setAttack(attack: CardAttack): void {
+    if (this.sheet) {
+      this.sheet.attack = attack;
+      this.writeAttack();
+    }
+  }
+
+  /** One pip to a box, filling the top row first. */
+  private drawBody(): void {
+    const sheet = this.sheet;
+    const g = this.pips;
+    if (!sheet || !g || !this.bodyText) {
+      return;
+    }
+    g.clear();
+    if (sheet.maxBody > MAX_BOXES) {
+      // More Body than boxes: write the number across the grid.
+      this.bodyText.setText(`BODY ${sheet.body} / ${sheet.maxBody}`).setVisible(true);
+      return;
+    }
+    this.bodyText.setVisible(false);
+    const fill = BODY_PIP[this.spec.face === 'enemy' ? 'enemy' : 'hero'];
+    const across = FRONT.boxX.length;
+    for (let i = 0; i < sheet.maxBody; i += 1) {
+      const x = ux(FRONT.boxX[i % across]);
+      const y = uy(FRONT.boxY[Math.floor(i / across)]);
+      if (i < sheet.body) {
+        g.fillStyle(PIP_EDGE, 1);
+        g.fillCircle(x, y, 9.6);
+        g.fillStyle(fill, 1);
+        g.fillCircle(x, y, 8);
+        g.fillStyle(0xffffff, 0.35);
+        g.fillCircle(x - 2.5, y - 2.7, 2.4);
+      } else {
+        g.lineStyle(1.8, PIP_EDGE, 0.5);
+        g.strokeCircle(x, y, 8);
+      }
+    }
+  }
+
+  /** A word in small capitals at the left end of a ruled line. */
+  private lineWord(line: number, word: string): Phaser.GameObjects.Text {
+    const text = this.scene.add
+      .text(ux(FRONT.lineLeft), uy(FRONT.lineY[line]) - 4, word, {
+        fontFamily: FONT_BODY,
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: INK[this.spec.face],
+        resolution: 2,
+      })
+      .setOrigin(0, 1);
+    this.add(text);
+    return text;
+  }
+
+  /** Mind: a short row of small boxes on a ruled line, one pip to a box. */
+  private writeMind(line: number, mind: number): void {
+    const word = this.lineWord(line, 'MIND');
+    const start = word.x + word.width + 9;
+    const side = 15;
+    const gap = 4;
+    const bottom = uy(FRONT.lineY[line]) - 3.5;
+    const g = this.scene.add.graphics();
+    for (let i = 0; i < mind; i += 1) {
+      const x = start + i * (side + gap);
+      g.fillStyle(0xf4ecdc, 0.85);
+      g.fillRect(x, bottom - side, side, side);
+      g.lineStyle(1.5, 0x3b3f47, 1);
+      g.strokeRect(x, bottom - side, side, side);
+      g.fillStyle(PIP_EDGE, 1);
+      g.fillCircle(x + side / 2, bottom - side / 2, 5);
+      g.fillStyle(MIND_PIP, 1);
+      g.fillCircle(x + side / 2, bottom - side / 2, 3.9);
+    }
+    this.add(g);
+  }
+
+  /** Attack: the dice, then what the attack is made with. */
+  private writeAttack(): void {
+    const sheet = this.sheet;
+    if (!sheet) {
+      return;
+    }
+    this.attackParts.forEach((part) => part.destroy());
+    const line = this.attackLine;
+    const y = uy(FRONT.lineY[line]);
+    const word = this.lineWord(line, 'ATTACK');
+    const dice = this.scene.add
+      .text(word.x + word.width + 8, y - 1, String(sheet.attack.dice), { fontFamily: FONT_DISPLAY, fontSize: '19px', color: INK_DARK, resolution: 2 })
+      .setOrigin(0, 1);
+    const note = this.scene.add
+      .text(dice.x + dice.width + 8, y - 3.5, sheet.attack.note, { fontFamily: FONT_BODY, fontSize: '13px', color: INK_DARK, resolution: 2 })
+      .setOrigin(0, 1);
+    const noteRoom = ux(FRONT.lineRight) - note.x;
+    if (note.width > noteRoom) {
+      note.setScale(noteRoom / note.width);
+    }
+    this.add([dice, note]);
+    this.attackParts = [word, dice, note];
   }
 }
 

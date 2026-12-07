@@ -5,7 +5,8 @@ import { DEFAULT_FOG, World, type FogMode, type GameEvent } from '../game/world'
 import { preloadArt } from './art';
 import { Sound, type Spot } from './audio';
 import { BoardView, FLOAT, RAT_TARGET } from './board';
-import { CardView, type CardSpec, heroSpec, makeDrawnTextures, monsterSpec } from './cards';
+import { CardView, type CardSpec, makeDrawnTextures, monsterSpec } from './cards';
+import { makeDossier } from './dossier';
 import { EnemyRow } from './enemyRow';
 import { HandView } from './hand';
 import { KeyMap } from './keys';
@@ -147,7 +148,7 @@ export class GameScene extends Phaser.Scene {
         showTargets: (ids, color, blocked) => this.board.showTargets(ids, color, blocked),
         hoverTarget: (id) => this.board.hoverTarget(id),
         clearTargets: () => this.board.clearTargets(),
-        heroInfo: () => this.showInfo(heroSpec(this.world.hero.hero!, this.world.hero.body)),
+        heroInfo: () => this.showDossier(),
         hint: (text) => this.setHint(text),
       },
       this.sfx,
@@ -725,6 +726,16 @@ export class GameScene extends Phaser.Scene {
     this.openModal(card, 1.45, []);
   }
 
+  /** The hero's dossier: the full sheet behind the lean card in the hand.  Any click puts it away. */
+  private showDossier(): void {
+    if (this.modal) {
+      return;
+    }
+    const dossier = makeDossier(this, this.world.hero);
+    dossier.setPosition(BOARD.w / 2, VIEW_H / 2 - 24);
+    this.openModal(dossier, 1, [], true);
+  }
+
   /** A face-down card, large: all the crew knows is that something is there. */
   private showUnknown(): void {
     if (this.busy || !this.started || this.hand.holding || this.modal) {
@@ -745,7 +756,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Puts one big thing in the middle of the screen over a dark shade.  Any click puts it away. */
-  private openModal(main: Phaser.GameObjects.Image | Phaser.GameObjects.Container, scale: number, extra: Phaser.GameObjects.GameObject[]): void {
+  private openModal(
+    main: Phaser.GameObjects.Image | Phaser.GameObjects.Container,
+    scale: number,
+    extra: Phaser.GameObjects.GameObject[],
+    turn = false,
+  ): void {
     this.hand.cancel();
     this.sfx.cardPick();
     const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x04060b, 0.72).setOrigin(0).setInteractive();
@@ -753,7 +769,13 @@ export class GameScene extends Phaser.Scene {
       .text(BOARD.w / 2, VIEW_H / 2 + 330, 'Click anywhere to put it away', { fontFamily: FONT_BODY, fontSize: '18px', color: CSS.dim })
       .setOrigin(0.5);
     this.modal = this.add.container(0, 0, [shade, main, ...extra, note]).setDepth(DEPTH.popup);
-    this.tweens.add({ targets: main, scale, duration: 200, ease: 'Back.easeOut' });
+    if (turn) {
+      // Opens like a card turned over: edge on first, then its full width.
+      main.setScale(0.04, scale);
+      this.tweens.add({ targets: main, scaleX: scale, duration: 220, ease: 'Cubic.easeOut' });
+    } else {
+      this.tweens.add({ targets: main, scale, duration: 200, ease: 'Back.easeOut' });
+    }
     // A short wait, so the click that opened the card does not also close it.
     this.time.delayedCall(120, () => shade.once('pointerdown', () => this.closeInfo()));
   }

@@ -2,8 +2,8 @@
  * Sizes, colors, and fonts for the screen.
  *
  * The palette follows Nathan's room art: cream, burnt orange, and brushed steel
- * with cyan lights.  The card frames and the font are code-drawn PLACEHOLDERS
- * until real card faces and a chosen font exist.
+ * with cyan lights.  The full cards use Nathan's card fronts.  The small enemy cards
+ * and the font are PLACEHOLDERS until real ones are chosen.
  */
 
 /** The game is laid out on a fixed 1920 by 1080 canvas and scaled to fit the window. */

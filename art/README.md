@@ -173,7 +173,7 @@ Nathan's two blank card fronts, unchanged and under his file names.
 | `Blank Futuristic Industrial Frame.png` | The frame, the title plate, and an empty parchment face |
 | `Blank Sci-Fi  Card Template.png` | The same frame design with a shield badge at the left, a grid of twelve boxes (six across, two down), and two ruled lines at the bottom.  It comes from his first archive.  The file name has two spaces after "Sci-Fi". |
 
-## What the web test uses (v0.1.6)
+## What the web test uses (v0.1.7)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
 
@@ -188,6 +188,8 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 | `room-art/Untitled3.png`, `5`, `6` and `9` | The tube station, lockers, console, cargo case, crates, canisters, generator, floor arrows and column.  The fallen gear, tape library and exit hatch are cut too and are not placed in the level yet. |
 | `SpaceCow-Rat-Run-30/rat-run-sheet.png` | The rat's run loop |
 | `card-back-2.png` | The back of a face-down enemy card |
+| `Blank Sci-Fi  Card Template.png` | The front of a hero's or an enemy's card, and the shield badge by itself |
+| `Blank Futuristic Industrial Frame.png` | The front of a gear card |
 
 The tube light, window, vent and damaged wall on `Untitled9.png` were in v0.1 and are out of v0.1.1.  Set by Nathan on 2026-12-06: anything on a wall needs top-down art.  The list of wall pieces is in [room-asset-list.md](../docs/room-asset-list.md) under "Wall pieces."
 

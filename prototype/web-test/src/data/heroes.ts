@@ -13,6 +13,7 @@ export const HEROES: Record<string, HeroDef> = {
     head: 'head-ermess',
     art: 'card-ermess',
     body: 8,
+    mind: 2,
     unarmedDice: 1,
     defendDice: 2,
     blockOn: 5,

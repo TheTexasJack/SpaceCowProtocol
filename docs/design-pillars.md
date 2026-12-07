@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.11
+**Document version:** v0.12
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.12 | 2026-12-06 | Nathan's calls on the hero's card, added to "Board and cards": the hero card is also a place to store other info, Mind points stay, the card in the hand stays lean, and clicking it opens a dossier whose frame Nathan is drawing.  Three new open items follow from it. |
 | v0.11 | 2026-12-06 | Nathan's calls on the enemy row and on difficulty.  "Board and cards": the row shows who is in the room, and an enemy that is not visible gets an unknown card, a card turned over, that changes to the correct card when revealed.  New "Difficulty": one pass once more of the enemies are in. |
 | v0.10 | 2026-12-06 | Nathan's call on sight, added as "Sight and fog": the fog lifts by line of sight, and an area that has been revealed and is out of line of sight shows shaded. |
 | v0.9 | 2026-12-06 | Nathan's call on diagonal steps, added to "Turns": a diagonal step costs one move, enemies use diagonals too, and a bump attack around a corner is a melee tactic.  Steps sit on keys the player can change. |
@@ -127,6 +128,13 @@ Set by Nathan on 2026-12-06.
 * The enemy row shows who is in the room.  "Lets set it so it's who is in the room."
 * An enemy in the room that is not visible gets an unknown card.  The unknown card changes to the correct card when the enemy is revealed.
 * The unknown card is a card turned over.  "This would be a good use of those card backs.  We could have cards turned over for the unknown."
+* The hero's card holds more than the fight.  "The main hero card should also be a place we can store other info."
+* HeroQuest's character sheet is the starting point for it.  When more room is needed, new card art can be asked of Nathan: "you can just ask me to create that."
+* Agreed by Nathan: the blank card template maps onto that sheet.  The shield is Defend, the twelve boxes are Body, and the title plate and the ruled lines cover the rest.
+* Agreed by Nathan: the card in the hand stays lean.  It carries the picture, the name, Body boxes, the Defend shield, and Attack.
+* Agreed by Nathan: clicking the hero's card opens a dossier, a full-size personnel file with gear slots, currency, cows rescued, and a status line for things like poisoned or stunned.
+* Mind points stay.  "Keep the mind point.  We need it."  They show on the card in the hand as a second, shorter row of boxes.
+* Nathan is drawing the dossier frame.  Until it arrives, a build shows a placeholder.
 * Slay the Spire is a good guide for how this handles.  It is a reference for feel only, and everything in the game stays original.
 
 ### Sound
@@ -180,6 +188,9 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Which melee gear a bump uses when the hero holds more than one
 * How valid targets are shown while a card is dragged
 * What an enemy's card does when its count reaches zero: fly off, vanish, or shrink
+* What Mind does, and each hero's Mind number
+* The name of the currency
+* The shape of the dossier frame: on its side like a folder, or upright like a card
 
 ---
 

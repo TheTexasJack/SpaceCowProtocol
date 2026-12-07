@@ -49,6 +49,11 @@ export interface HeroDef {
   head: string;
   art: string;
   body: number;
+  /**
+   * Mind points.  Nathan kept them on 2026-12-06: "keep the mind point.  we need it."
+   * The hero's card shows them.  No rule in the web test uses them yet.
+   */
+  mind: number;
   /** Attack dice rolled with no melee gear in the stack. */
   unarmedDice: number;
   defendDice: number;

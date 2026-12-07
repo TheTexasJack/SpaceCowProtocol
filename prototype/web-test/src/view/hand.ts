@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import type { Actor, Card } from '../game/world';
 import { TargetArrow } from './arrow';
 import type { Sound } from './audio';
-import { CARD_H, CARD_W, CardView, gearSpec, heroSpec, heroStats } from './cards';
+import { CARD_H, CARD_W, CardView, gearSpec, heroAttack, heroSpec } from './cards';
 import { BOARD, COLOR, CSS, DEPTH, FONT_DISPLAY, HAND_H, VIEW_H } from './theme';
 
 /*
@@ -86,7 +86,7 @@ export class HandView {
     private readonly host: HandHost,
     private readonly sound: Sound,
   ) {
-    const heroView = new CardView(scene, heroSpec(hero.hero!, hero.body));
+    const heroView = new CardView(scene, heroSpec(hero));
     this.entries.push(this.makeEntry(-1, null, heroView));
     hero.hand.forEach((card) => this.entries.push(this.makeEntry(card.uid, card, new CardView(scene, gearSpec(card.gear)))));
     this.arrow = new TargetArrow(scene);
@@ -144,9 +144,10 @@ export class HandView {
     this.entries.forEach((entry, index) => {
       const armed = entry === this.dragging || entry === this.selected;
       const raised = armed || entry === this.hovered;
-      const x = this.slotX(index);
       const y = armed ? ARMED_Y : raised ? HOVER_Y : REST_Y;
       const scale = armed ? ARMED : raised ? HOVER : REST;
+      // A raised card grows, so the first one steps right far enough to stay whole on screen.
+      const x = Math.max(this.slotX(index), raised ? (CARD_W * scale) / 2 + 8 : 0);
       entry.view.setDepth(DEPTH.hand + index + (raised ? 60 : 0));
       entry.view.setAlpha(1).setAngle(0);
       this.scene.tweens.killTweensOf(entry.view);
@@ -167,6 +168,8 @@ export class HandView {
         found = true;
       }
     }
+    // The hero's card says what a bump rolls, so it follows the readied weapon.
+    this.entries[0].view.setAttack(heroAttack(this.hero));
   }
 
   private find(uid: number): Entry | undefined {
@@ -474,7 +477,7 @@ export class HandView {
   /** Updates the body points on the hero's card.  The card shakes when the hero is hurt. */
   setHeroBody(body: number, hurt: boolean): void {
     const view = this.entries[0].view;
-    view.setStats(heroStats(this.hero.hero!, body));
+    view.setBody(body);
     if (hurt) {
       this.scene.tweens.add({ targets: view, angle: { from: -4, to: 4 }, duration: 50, yoyo: true, repeat: 2, onComplete: () => view.setAngle(0) });
     }

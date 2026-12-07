@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.6 (first playable, with five rounds of play-test changes)
+**Version:** v0.1.7 (first playable, with six rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -21,6 +21,9 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Keys.**  K, or "change keys" in the controls list, opens the keys screen.  The eight steps and the wait are laid out like a compass, and each holds up to three keys.  Click a key, then press the new one.  The choice is kept in the browser, and the controls list follows it.
 * **The board.**  Head icons only: the hero in a cyan ring, enemies in red rings, body points as pips under each head.  The board slides to keep the hero and nearby enemies in view.
 * **The hand.**  The hero's card sits at the bottom left with the gear stack trailing off it: Power Fist, Ray Pistol, Health Canister.  Every card shows whole at rest and grows when the pointer is over it.  No deck and no draw.
+* **The cards.**  Every full card is one of Nathan's two blank card fronts.  A hero's or an enemy's card has the name on the title plate, the picture, Defend dice in the shield, Body as one pip to a box, and Attack on a ruled line.  A lost Body point turns from a pip into an empty ring.  A gear card has an open face with its picture, its numbers and its rules text.
+* **Mind.**  Set by Nathan: Mind points stay.  The hero's card shows them as a short row of boxes on the first ruled line.  No rule uses them yet.
+* **The dossier.**  Agreed by Nathan: the card in the hand stays lean, and clicking the hero's card opens the dossier, the hero's full sheet.  Nathan is drawing its frame.  Until that arrives the dossier is a placeholder drawn in code.
 * **Using a card.**  Press a card and drag.  The card stays by the hand and an arrow runs from it to the pointer.  The tip of the arrow is the placement point: put it on a target and let go.  Valid targets get a ring while the card is held, and the arrow takes the ring's color when it is on one.  The backup works too: click a card, then click the target.  Esc or a right click puts the card back.  Letting go on nothing costs no turn.
 * **Bump to fight.**  Walking into an enemy is a melee attack with the card marked BUMP.
 * **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Tall furniture blocks the line both ways: the crate stack, the lockers and the column stop the hero's shots and the Greys' shots alike.  While a ranged card is held, an enemy in reach with no clear line wears a grey "no" sign in place of a ring.  Point at it and the board draws a red line to whatever is in the way, and the hint names it.  Letting go there costs no turn.
@@ -49,7 +52,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | Click a card, then click a target | The same, without dragging |
 | Esc or right click | Put a held card back, or close a big card |
 | Click an enemy card | Read it |
-| Click the hero card | Read it |
+| Click the hero card | Open the dossier |
 | 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
 | F | A test switch.  Tries fog by whole room, then goes back to line of sight.  The game carries on. |
 | M | Sound on or off |
@@ -92,7 +95,16 @@ None of these are approved.  Each one is a default picked so the build could be 
 | Gear numbers | Power Fist 3 dice, Ray Pistol 2 dice at reach 6, Health Canister heals 4 | `src/data/gear.ts` |
 | The canister's reach | It works on the hero or on anything alive next to the hero, enemies included | `src/data/gear.ts` |
 | Loot | One cargo case holding one Health Canister | `src/data/levels.ts` |
-| Card frames and type | Frames are drawn in code.  The display face is Righteous (open license). | `src/view/cards.ts`, `src/view/theme.ts` |
+| Which card front goes with which card | Heroes and enemies use `Blank Sci-Fi  Card Template.png`.  Gear uses `Blank Futuristic Industrial Frame.png`. | `tools/slice-art.mjs`, `src/view/cards.ts` |
+| Body on a card | One pip to a box, top row first.  A lost point is an empty ring.  The hero's pips are teal, like the hero's pips on the board, and an enemy's are red.  More than twelve Body is written as a number across the boxes. | `src/view/cards.ts`, `drawBody` |
+| Mind on the hero's card | A short row of small boxes on the first ruled line, with one violet pip each.  Ermess has 2, a number picked for this test. | `src/view/cards.ts`, `writeMind`, and `src/data/heroes.ts` |
+| Attack on a card | A ruled line: the dice, then what the attack is made with.  On the hero's card it is what a bump rolls now, and it follows the readied weapon.  On an enemy's card it adds the reach in cells. | `src/view/cards.ts`, `writeAttack` and `heroAttack` |
+| An enemy's card | The same front as a hero's, with no Mind.  Its second ruled line carries its flavor line. | `src/view/cards.ts`, `monsterSpec` |
+| A gear card | The name on the plate, the picture, one line of numbers, the rules text, and a flavor line when there is room | `src/view/cards.ts`, `CardView` |
+| The dossier | A placeholder drawn in code.  It lies on its side like a folder, with panels for the picture, vitals, gear, cows rescued, credits, status and notes.  "Credits" is a stand-in name.  Cows rescued and credits stay at 0 and status stays at "None," since the test has no rules for them. | `src/view/dossier.ts` |
+| How the dossier opens | Like a card turned over: edge on first, then its full width | `src/view/GameScene.ts`, `openModal` |
+| The small enemy cards | Still drawn in code | `src/view/cards.ts`, `drawMiniFace` |
+| Type | The display face is Righteous (open license). | `src/view/theme.ts` |
 | Gear pictures | The Power Fist is cut from Ermess's own sheet.  The pistol and canister are cut from the gear sheets. | `tools/slice-art.mjs` |
 | Sounds | Synthesized.  The work order leaves real effects as an open choice.  The light crackle is a first pass, at half its first level. | `src/view/audio.ts` |
 
@@ -150,6 +162,15 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 ## Changes in v0.1.6
 
 * **The real card back.**  Nathan added his eight full-size card backs.  They are in `art/source/` and listed under "Card backs" in [art/README.md](../../art/README.md).  The face-down card is now cut from the full-size `card-back-2.png`, and the thumbnail is gone.
+
+## Changes in v0.1.7
+
+* **Nathan's card fronts.**  The card frames drawn in code are gone.  Heroes and enemies sit on `Blank Sci-Fi  Card Template.png`, and gear sits on `Blank Futuristic Industrial Frame.png`.  Both files are in `art/source/`.
+* **The hero's card.**  Nathan agreed to a lean card in the hand: the picture, the name, Body in the twelve boxes, Defend in the shield, and Attack.
+* **Mind.**  Nathan: "keep the mind point.  we need it."  The hero's card shows Mind as a short row of boxes.  Ermess has 2, a number picked for this test, and no rule uses Mind yet.
+* **The dossier.**  Nathan: "The main hero card should also be a place we can store other info."  Clicking the hero's card now opens a dossier with the picture, vitals, gear, cows rescued, credits, status and notes.  He is drawing its frame: "I'll work on the dossier frame."  The one in this build is a placeholder.
+* **A raised card stays on screen.**  The first card in the hand used to lose a few pixels off the left edge when it grew under the pointer.
+* **The first archive.**  The rest of Nathan's first art archive is in `art/source/first-archive/`.  This build cuts nothing from it.
 
 Noted for later and not built:
 
