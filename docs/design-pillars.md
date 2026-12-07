@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.25
+**Document version:** v0.26
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.26 | 2026-12-07 | Nathan's call, added to "Ranks": a rank survives death. |
 | v0.25 | 2026-12-07 | Nathan's call on Mind points, added to "The book, translated" as "Mind and Body as levels": powers are not paid for with Mind, and some things need a high enough Mind or Body, reached through ranks or gear that raises stats. |
 | v0.24 | 2026-12-07 | Nathan's calls on what limits an ability and on hero pairs, added to "The book, translated": gear is permanent and everything else runs on a charge, by recharge or by use, gear that disarms is for a scout or an engineer, and there are two heroes for each set of action.  His loose ideas on other ways into mind powers are marked as brainstorm. |
 | v0.23 | 2026-12-07 | Nathan went through all the cards.  His translated abilities and hazards are added to "The book, translated" as "Abilities, translated" and "Hazards, translated," with a default of 2 until the balance pass.  The art each card needs is in the new card-art-list.md. |
@@ -210,6 +211,7 @@ Ranks:
 * Leveling up is buying ranks.  "I'm thinking we mix it with the purpose they are given.  They head back to base, and they buy 'ranks' and that's the level up."
 * "Ranks are cards like everything else.  You level up, you get a rank card, it's added to your stack."
 * A rank card can peek out from under the hero's card, the way the gear does under a geared monster.
+* A rank survives death.  "Otherwise we are starting them over and later on corpse runs impossible."
 
 Powers:
 
@@ -395,7 +397,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Each hero's Mind number.  For a hero, Mind is a level that some things need.  For enemies, a Mind of 2 or more opens doors, so each monster needs a Mind number too.
 * The name of the currency.  Nathan wrote "credits" in his own words on 2026-12-07.
 * The name of the main adventure hub
-* What a rank gives, what it costs, and whether ranks stay with the hero through a death
+* What a rank costs, and what each rank gives
 * What the hub sells, and what is only ever found
 * What a rescued cow earns the hero
 * Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
