@@ -86,7 +86,7 @@ A cow is the objective of every mission.  There are many cows, and each one is t
 
 | HeroQuest family | SpaceCow family | Members | Status |
 | --- | --- | --- | --- |
-| Orc-kin | **Greys**, the abductors | Drone, tech, trooper, psi-adept, enforcer, brute | Prototype core |
+| Orc-kin | **Greys**, the abductors | Punk, tech, trooper, psi-adept, enforcer, brute | Prototype core |
 | Undead | **The Lost Crew** | Skeleton spacers, abductee zombies, cryo-mummies, signal ghost, brain in a jar (Lich slot) | Prototype core |
 | Chaos | **Saucer Elite** | Ray sniper, knight, captain, sentinel | Prototype (2) |
 | Dragons | **Boss beasts** | The five lineup beasts, one breath each | 1 in prototype |
@@ -104,7 +104,7 @@ Eight monster types, anchored to the HeroQuest base box.
 
 | HeroQuest anchor | SpaceCow | Hook |
 | --- | --- | --- |
-| Goblin | Grey Drone | Fast, fragile, everywhere |
+| Goblin | Grey Punk | Fast, fragile, everywhere |
 | Orc | Grey Trooper | Ray-gun line infantry |
 | Abomination | Goo Cube | Slow, tough, gross |
 | Skeleton | Skeleton Spacer | The last team hired to rescue a cow |

@@ -99,7 +99,7 @@ The order above is unchanged.  These notes record where the v0.1 build differs f
 * **Cards are in.**  The order lists cards as out of scope.  The "Board and cards" pillar was approved after this order was written, and the build follows the pillar: the hand, drag to use, and the enemy row.
 * **Art.**  Tokens and cards are cut from the pack 2 art.  The two old sheets in the Assets table are no longer used.
 * **The door.**  It follows "Door states" in the room asset list: no open-door picture, two lamps, red for closed and blue for open.
-* **Enemies.**  Five Greys in place of three: three Drones in the room and two Troopers with ray rifles in the corridor, so ranged fire can be tested from both sides.
+* **Enemies.**  Five Greys in place of three: three Punks in the room and two Troopers with ray rifles in the corridor, so ranged fire can be tested from both sides.
 * **The hum bed.**  Must-have 7 lists a low hum for the room.  Nathan cut it after his first play-test (2026-12-06): long 70s background tones take its place later.  The light's ting became a crackle at the same time.
 * **Wall pieces.**  Set by Nathan after the play-test (2026-12-06): anything on a wall needs top-down art.  The face-on tube light, porthole, vent and cracked panel are out of v0.1.1 until top-down versions exist.  The lights show as pools on the floor in the meantime.
 * **Diagonals.**  Must-have 2 asks for four-way steps with an eight-way toggle.  Nathan set diagonals after play-testing (2026-12-06): one move each, on by default, and enemies use them too.  The toggle stays as a test switch, and steps can be put on other keys.

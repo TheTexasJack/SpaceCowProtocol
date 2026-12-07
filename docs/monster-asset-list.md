@@ -33,11 +33,11 @@
 
 ## 1. First: what WO-001 needs
 
-WO-001 puts three Greys in the room.  They sleep, wake on sight, and attack up close.  That is the Grey Drone.
+WO-001 puts three Greys in the room.  They sleep, wake on sight, and attack up close.  That is the Grey Punk.
 
 | Monster | Art on hand | Source | Role | Tie | Look pitch |
 | --- | --- | --- | --- | --- | --- |
-| Grey Drone | Yes.  `m_grey_drone.png` (action pose) and `m_grey_drone_straight.png` (standing pose). | Existing | Fodder.  Fast, fragile, everywhere. | Zenthraxa | Small and quick.  Silver-grey skin, huge mirrored black eyes, a plain silver jumpsuit with one colored collar stripe, and a stun prod.  Lit from below in cyan. |
+| Grey Punk | Yes.  `m_grey_drone.png` (action pose) and `m_grey_drone_straight.png` (standing pose). | Existing | Fodder.  Fast, fragile, everywhere. | Zenthraxa | Small and quick.  Silver-grey skin, huge mirrored black eyes, a plain silver jumpsuit with one colored collar stripe, and a stun prod.  Lit from below in cyan. |
 
 ## 2. The rest of the prototype set
 

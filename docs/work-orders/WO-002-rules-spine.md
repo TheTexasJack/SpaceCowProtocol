@@ -51,8 +51,8 @@ Each step ends in a playable build.
 * R is the interact key.
 * R next to a door opens it and closes it.  Running into a door still opens it.
 * Doors can be locked and trapped, like containers.  A found key opens a locked one.
-* Monsters have a Mind number.  Grey Drone 0.  Grey Trooper 2.  (Corrected by Nathan after the order was built: the Grey Drone is a minion, not a robot, and has Mind 2.  The Toaster Drone has Mind 0.  Web test v0.1.40.)
-* Once the hero has been spotted, an enemy with a Mind of 2 or more can open a door.  A Drone cannot.
+* Monsters have a Mind number.  Grey Punk 0.  Grey Trooper 2.  (Corrected by Nathan after the order was built: the Grey Punk is a minion, not a robot, and has Mind 2.  The Toaster Drone has Mind 0.  Web test v0.1.40.)
+* Once the hero has been spotted, an enemy with a Mind of 2 or more can open a door.  A Punk cannot.
 * The restart moves off R.  The new key is a placeholder until Nathan names one.
 
 ### Step 4: noticed, engaged, and the tick
@@ -117,7 +117,7 @@ Asked for by Nathan on 2026-12-07.
 
 ## Test checklist (Nathan)
 
-* Close a door on the Drones and they stay out.  The Troopers open it.
+* Close a door on the Punks and they stay out.  The Troopers open it.
 * Step into view and back out in one turn, and nobody comes.  Stay in view, and it is a fight.
 * Watch the Troopers walk their route from the shade without being engaged.
 * A recharge card comes back after the same number of steps in a fight and out of one.

@@ -1595,7 +1595,7 @@ export class World {
 
   /**
    * Nathan: "Once spotted, enemies who have a mind of 2 or more can open them."  So a Trooper
-   * that has been in a fight with the hero opens doors, and a Drone never does.  Nobody opens a
+   * that has been in a fight with the hero opens doors, and a Toaster Drone (Mind 0) never does.  Nobody opens a
    * locked one.
    */
   private opensDoors(monster: Actor): boolean {

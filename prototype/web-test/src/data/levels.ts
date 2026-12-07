@@ -30,10 +30,10 @@ export const WEB_TEST: LevelDef = {
   ],
   heroStart: { x: 2, y: 10 },
   monsters: [
-    // Three Drones in the room.  The lockers stand between the hero and the third.
-    { kind: 'grey-drone', x: 8, y: 5 },
-    { kind: 'grey-drone', x: 5, y: 6 },
-    { kind: 'grey-drone', x: 9, y: 8 },
+    // Three Punks in the room.  The lockers stand between the hero and the third.
+    { kind: 'grey-punk', x: 8, y: 5 },
+    { kind: 'grey-punk', x: 5, y: 6 },
+    { kind: 'grey-punk', x: 9, y: 8 },
     // The two Troopers walk the corridor as a pair, end to end and back.  The route is a
     // PLACEHOLDER (WO-002, step 4).  One lap takes 18 ticks.
     { kind: 'grey-trooper', x: 12, y: 1, patrol: [{ x: 3, y: 2 }, { x: 12, y: 2 }] },
@@ -47,7 +47,7 @@ export const WEB_TEST: LevelDef = {
   doors: [{ x: 16, y: 1, locked: true }],
   // A quick item on the floor at the back of the storeroom.  Stepping on it picks it up.
   items: [{ gear: 'tool-kit', x: 20, y: 2 }],
-  alertSpawn: { kind: 'grey-drone', count: 2 },
+  alertSpawn: { kind: 'grey-punk', count: 2 },
   // A first floor: the hero's skeleton is fresh, so very weak.
   corpseTier: 'fresh',
   props: [

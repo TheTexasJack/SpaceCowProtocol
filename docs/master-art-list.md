@@ -40,7 +40,7 @@ Result of the check: every "on hand" entry in the monster list and in the room l
 | Group | What is there |
 | --- | --- |
 | Heroes | All eight, each with an action pose and a standing pose |
-| Prototype monsters | All nine: Grey Drone, Grey Trooper, Goo Cube, Skeleton Spacer, Abductee Zombie, Cryo-Mummy, Saucer Knight, Crystal Sentinel, and the boss beast |
+| Prototype monsters | All nine: Grey Punk, Grey Trooper, Goo Cube, Skeleton Spacer, Abductee Zombie, Cryo-Mummy, Saucer Knight, Crystal Sentinel, and the boss beast |
 | More monsters | Grey Tech, Psi-adept, Enforcer, Brute, Signal Ghost, Brain in a Jar, Ray Sniper, Saucer Captain, five breath forms of the boss beast, and the five young on one sheet |
 | Rooms | 81 pieces on nine sheets: markers, furniture, debris, and a set for ten room types |
 | Containers | Lockers, a cargo case, a footlocker, and a crate stack |

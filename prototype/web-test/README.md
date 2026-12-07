@@ -32,10 +32,10 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.  Add `?not
 * **Healing.**  Drop the Health Canister on the hero's head or on the hero's card.  It is used up.  The pillar in the room is a healing fountain: stand next to it and each step gives 1 body back.
 * **Loot.**  Stand next to a container and press R.  What is inside flies into the hand, and a trap on it goes off.  Things lying on the floor are picked up by stepping on them.
 * **The enemy row.**  Set by Nathan: the row shows who is in the room.  The first sighting of a kind grows a card out of that enemy's head into the row along the top.  Each further sighting flies a small card in and bumps the count.  A kill ticks the count down, and the card leaves at zero.  Click a card in the row to read it.
-* **Unknown cards.**  An enemy that is in the room and has not been seen gets a card too, dealt face down with a card back showing.  When the hero sees that enemy, its card turns over into the correct card.  A kind the row already shows flies into that card and bumps the count.  At the start, the Drone behind the lockers is one face-down card.  When the bulkhead opens, the two Troopers are dealt face down.
+* **Unknown cards.**  An enemy that is in the room and has not been seen gets a card too, dealt face down with a card back showing.  When the hero sees that enemy, its card turns over into the correct card.  A kind the row already shows flies into that card and bumps the count.  At the start, the Punk behind the lockers is one face-down card.  When the bulkhead opens, the two Troopers are dealt face down.
 * **The door.**  The bulkhead never changes its picture.  Two lamps beside it tell the state: red lit for closed, blue lit for open, and the lamp that is off shows white.  The door opens on the step that moves into it, and R next to it opens and closes it.  The storeroom door is locked and wants a Door Key.
 * **Sight and fog.**  Set by Nathan: the fog lifts by line of sight, and every cell is in one of three states.  A cell the hero has never seen is under the fog.  A cell in view from where the hero stands is fully lit.  A cell seen before and out of view now sits under a shade.  Seeing and shooting use the same line, so a shaded enemy is one the hero cannot shoot.  The shade fades in and out as the hero moves.  F is a test switch: it tries whole-room fog, with no shade, while the game carries on, and goes back on the next press.
-* **Enemies.**  Three Grey Drones (melee) in the room.  Two Grey Troopers (ray rifles) and a Toaster Drone (plunger laser) in the corridor.  Outside a fight a clock ticks once a second and the Troopers walk a patrol.  An enemy that sees the hero shows "?", and "!" when it becomes a fight.  A fight goes step by step.
+* **Enemies.**  Three Grey Punks (melee) in the room.  Two Grey Troopers (ray rifles) and a Toaster Drone (plunger laser) in the corridor.  Outside a fight a clock ticks once a second and the Troopers walk a patrol.  An enemy that sees the hero shows "?", and "!" when it becomes a fight.  A fight goes step by step.
 * **Dice.**  Each attack die hits on 4 or higher.  A hero defend die blocks on 5 or higher, a Grey's on a 6.  The side panel shows the last roll as dice, and the log keeps every line.
 * **Sound.**  All of it is synthesized in code: the crackle of a failing tube light, the rat's skitter, the door hiss, steps, hits, misses, blocks, deaths, the ray, card sounds.  There is no background bed.  The hero is the listener, so a sound pans and fades by where it sits from the hero.  Corridor sounds are muffled while the door is closed.
 * **Room life.**  Two overhead lights drop out and fight their way back on, and each catch is a snap in the sound.  Only their pools of light show on the floor.  No light flashes more than three times a second.  A rat runs along a wall now and then and stops for a breath on the way.  Nothing else on the board animates, and no creature or character does.
@@ -234,7 +234,7 @@ Step 4 of WO-002, built first at Nathan's ask: "since step 4 is the trickiest to
 * **Noticed.**  An enemy that sees the hero stops and shows a "?".  The hero has one move to get out of its sight.  Out of sight in that move, and it goes back to what it was doing.
 * **Engaged.**  Still in sight after that move, and the enemy shows a "!".  The game goes step by step, as it did before.  An "ENGAGED" tag sits over the hero's card.
 * **No warning with nowhere to go.**  When no cell one step from the hero is out of the enemy's sight, it is a "!" at once.
-* **Sight ranges.**  Ermess sees 9 cells, a Trooper 6, a Drone 4.  The fog now lifts only as far as the hero sees.
+* **Sight ranges.**  Ermess sees 9 cells, a Trooper 6, a Punk 4.  The fog now lifts only as far as the hero sees.
 * **Breaking off.**  `B` is a test switch.  It breaks the fight off the way a teleporter will.  The enemies show a "?", look around for 2 ticks, and walk back.  One that still sees the hero picks the fight back up.
 * **Enemies out of view are not drawn**, unless they are in the fight.
 
@@ -242,7 +242,7 @@ Placeholders and picks in this step, none of them Nathan's:
 
 | Pick | What the build does | Where to change it |
 | --- | --- | --- |
-| Sight ranges | Ermess 9, Trooper 6, Drone 4, measured as a circle | `sight` in `src/data/heroes.ts` and `monsters.ts` |
+| Sight ranges | Ermess 9, Trooper 6, Punk 4, measured as a circle | `sight` in `src/data/heroes.ts` and `monsters.ts` |
 | Patrol speed | One step a tick | `PATROL_TICKS_PER_STEP` in `world.ts` |
 | The patrol route | The corridor, end to end, 18 ticks a lap | `patrol` in `src/data/levels.ts` |
 | A noticed hero who takes no move | Engaged after 3 ticks | `NOTICE_TICKS` in `world.ts` |
@@ -300,8 +300,8 @@ Placeholders and picks in this step, none of them Nathan's:
 * **R is the interact key.**  R next to a door opens it and closes it.  Running into a door still opens it.  Opening and closing are each a turn.
 * **The restart moved to Backspace.**  A placeholder until Nathan names a key.
 * **A door will not close on someone standing in it.**
-* **Monsters have Mind.**  Grey Drone 0, Grey Trooper 2.  An enemy's card shows it.
-* **Once it has spotted the hero, an enemy with Mind 2 or more opens doors.**  Opening one is its move.  A Drone never does: close a door on the Drones and they stay out.
+* **Monsters have Mind.**  Grey Punk 0, Grey Trooper 2.  An enemy's card shows it.
+* **Once it has spotted the hero, an enemy with Mind 2 or more opens doors.**  Opening one is its move.  A Punk never does: close a door on the Punks and they stay out.
 * **A locked door.**  The storeroom at the east end of the corridor is new, and its door is locked.  The Door Key is in the cargo case at the west end.  R at the door spends the key.  Running into a locked door does nothing.  Nobody opens a locked door without a key, enemies included.
 * **Doors can carry a trap** in the data (`doors` in `src/data/levels.ts`).  The traps themselves come with step 5.
 * **R and a direction.**  With more than one thing in reach, R asks which one and the next direction key picks.  Esc cancels.  The room has no spot where that happens yet.  Containers join in step 5.
@@ -318,18 +318,18 @@ Placeholders and picks in this step, none of them Nathan's:
 | The side door | The same bulkhead art turned a quarter turn and cut short | `buildDoors` in `board.ts` |
 | The padlock | Drawn in code over a locked door | `buildDoors` in `board.ts` |
 
-Something this step shows about the rules as set: a hero who shuts a door on the Drones is safe from them and stays engaged, since nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.  Answered by Nathan in v0.1.20: ten ticks out of line of sight ends it.
+Something this step shows about the rules as set: a hero who shuts a door on the Punks is safe from them and stays engaged, since nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.  Answered by Nathan in v0.1.20: ten ticks out of line of sight ends it.
 
 ## Changes in v0.1.17: containers, traps and credits (WO-002, step 5)
 
 * **Containers open on R.**  Stand next to one and press R.  The lockers, the cargo case in the corridor and the two cases in the storeroom are containers.  What is inside goes to the stack.  An opened one goes dull.  Running into a container does nothing.
 * **R and a direction now has a spot.**  In the storeroom the two cases stand side by side.  Between them R asks which one, and a direction key picks.
 * **A locked container.**  The strongbox has a padlock.  R spends a Door Key on it.  A second key is in the lockers.
-* **Three traps.**  Damage (the lockers): the hero takes 2.  Alert (the supply case): enemies within 8 cells head for the spot, and if there are none, two Drones spawn in the fog and come.  Teleport (the strongbox): the hero lands on a random open cell, and a fight in progress breaks off.
+* **Three traps.**  Damage (the lockers): the hero takes 2.  Alert (the supply case): enemies within 8 cells head for the spot, and if there are none, two Punks spawn in the fog and come.  Teleport (the strongbox): the hero lands on a random open cell, and a fight in progress breaks off.
 * **The right gear disarms a trap.**  The Tool Kit lies on the storeroom floor.  With it in the stack, a trap is found and does nothing.
 * **Quick items.**  Stepping onto something on the floor picks it up.
 * **A full stack.**  The stack holds 8 cards.  What does not fit stays on the floor where the hero stands.
-* **Credits.**  A kill pays (Drone 5, Trooper 10), and so do some containers.  The total shows in the side panel and in the dossier.
+* **Credits.**  A kill pays (Punk 5, Trooper 10), and so do some containers.  The total shows in the side panel and in the dossier.
 * **The loot comes before the trap**, so a teleport trap does not leave the loot behind.
 
 Placeholders and picks in this step, none of them Nathan's:
@@ -338,12 +338,12 @@ Placeholders and picks in this step, none of them Nathan's:
 | --- | --- | --- |
 | Trap damage | 2 | `TRAP_DAMAGE` in `world.ts` |
 | How far an alarm carries | 8 cells | `ALERT_RANGE` in `world.ts` |
-| What an alarm spawns | 2 Grey Drones, on floor never seen, or out of sight when none is left | `alertSpawn` in `src/data/levels.ts` |
+| What an alarm spawns | 2 Grey Punks, on floor never seen, or out of sight when none is left | `alertSpawn` in `src/data/levels.ts` |
 | Who answers an alarm | Enemies that are not in a fight and not asleep.  They walk to the spot, look around, and go back. | `raiseAlarm` in `world.ts` |
 | The teleport trap | Any open floor cell on the map.  It breaks a fight off, the way a teleporter does. | `teleport` in `world.ts` |
 | Disarming | Carrying the Tool Kit is the whole check.  No roll, and the kit is not used up. | `hasTrapGear` in `world.ts` |
 | The stack limit | 8 cards, base gear included | `HAND_MAX` in `world.ts` |
-| Credits | Drone 5, Trooper 10, lockers 10, supply case 25 | `src/data/monsters.ts`, `src/data/levels.ts` |
+| Credits | Punk 5, Trooper 10, lockers 10, supply case 25 | `src/data/monsters.ts`, `src/data/levels.ts` |
 | What is in each container, and which trap | Lockers: Door Key, 10 credits, damage.  Cargo case: Door Key.  Supply case: 25 credits, alert.  Strongbox: Health Canister, locked, teleport. | `src/data/levels.ts` |
 | Reaching a container | Any of the eight cells around it, corners included | `interactTargets` in `world.ts` |
 | An opened container | Tinted dull grey, until there is open-lid art | `popProp` in `board.ts` |
@@ -386,7 +386,7 @@ Two things this step shows about the rules as set.  A hero who falls within sigh
 
 ## Changes in v0.1.20: losing engagement
 
-* **Out of line of sight for 10 ticks, an enemy gives up.**  Nathan: "Shutting a door and they are unable to reach you means they lose engagement.  I think out of LOS for 10 ticks can reset engagement."  In a fight each of the hero's moves is a tick.  Shut the door on the Drones, take ten turns, and the fight is over: they look around and walk back, and the clock runs again.
+* **Out of line of sight for 10 ticks, an enemy gives up.**  Nathan: "Shutting a door and they are unable to reach you means they lose engagement.  I think out of LOS for 10 ticks can reset engagement."  In a fight each of the hero's moves is a tick.  Shut the door on the Punks, take ten turns, and the fight is over: they look around and walk back, and the clock runs again.
 * **A Trooper that opens the door and sees the hero** starts its count again from nothing.
 
 Picks in this change, none of them Nathan's:
@@ -419,7 +419,7 @@ Picks in this change, none of them Nathan's:
 
 The ladder is an offer for Nathan to review.  Every name and number is a placeholder (`src/data/tiers.ts`).  Set by Nathan in v0.1.23: "No tag can lower a monster to 0.  If something has a body of 1 and it's fresh, it should still be 1."  A number that starts above 0 never drops below 1, and one that starts at 0 stays 0 or better.  Reach, Mind and the block number do not change.
 
-| Tag | Body | Attack dice | Defend dice | Sight | Credits | Grey Drone | Grey Trooper | Skeleton Spacer |
+| Tag | Body | Attack dice | Defend dice | Sight | Credits | Grey Punk | Grey Trooper | Skeleton Spacer |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Fresh | -2 | -1 | -1 | -1 | half | 1 body, 1 atk, 1 def | 1 body, 2 atk, 1 def | 1 body, 1 atk, 1 def |
 | Green | -1 | 0 | -1 | 0 | three quarters | 1, 2, 1 | 2, 3, 1 | 2, 2, 1 |
@@ -660,17 +660,26 @@ Checked in a headless browser at 1920 by 1080 and 1768 by 893: the buttons move 
 
 Nathan, from the first tester build: "Zeta waves works on the toaster drone."  His rule: "Drones have no mind.  So 0."  Nothing that works on the mind does anything to Mind 0.
 
-- **Zeta Waves no longer works on anything with Mind 0**: the Grey Drone and the Toaster Drone in this build.  They do not light up as targets.  Drop the card on one anyway and a line from the "no" set floats up, the log says why ("The Toaster Drone has no mind.  The Zeta Waves does nothing to it."), and no turn or charge is spent.  Troopers (Mind 2) and Skeleton Spacers (Mind 1) still sleep.
+- **Zeta Waves no longer works on anything with Mind 0**: the Grey Punk and the Toaster Drone in this build.  They do not light up as targets.  Drop the card on one anyway and a line from the "no" set floats up, the log says why ("The Toaster Drone has no mind.  The Zeta Waves does nothing to it."), and no turn or charge is spent.  Troopers (Mind 2) and Skeleton Spacers (Mind 1) still sleep.
 - **The rule is on the effect, not the card.**  An effect marked `mental: true` in `src/data/effects.ts` slides off Mind 0 however it arrives: a card, a trap, a cloud.  Zeta Sleep is the only one so far.  Electrical Discharge and Personal Shield were checked and are not mind effects.
 
-## Changes in v0.1.40: the Grey Drone has a mind
+## Changes in v0.1.40: the Grey Punk has a mind
 
 Nathan, the same evening: "that's a crossover term we discovered, from robot drone to minions.  Thats a cross of wires in english.  yes, they should have a mind of 2 as they are not beasts.  the toaster drone has a mind of 0."
 
-- **The Grey Drone is Mind 2**, up from 0.  It is a minion, not a machine.  Zeta Waves works on it again.
+- **The Grey Punk is Mind 2**, up from 0.  It is a minion, not a machine.  Zeta Waves works on it again.
 - **The Toaster Drone stays Mind 0** and is the only thing in this build that Zeta Waves does nothing to.
-- **A side effect of Mind 2: a Grey Drone that has spotted the hero now opens doors**, the same as a Trooper.  Shutting the door on the Drones no longer holds them.  Logged in `docs/difficulty-pass.md`.
-- The name "Grey Drone" is unchanged.  This supersedes the Mind numbers given under v0.1.16 and v0.1.39 above.
+- **A side effect of Mind 2: a Grey Punk that has spotted the hero now opens doors**, the same as a Trooper.  Shutting the door on the Punks no longer holds them.  Logged in `docs/difficulty-pass.md`.
+- This supersedes the Mind numbers given under v0.1.16 and v0.1.39 above.
+
+## Changes in v0.1.41: the Grey Drone is the Grey Punk
+
+Nathan: "lets do punk.  when we do their voices we'll lean into it."  "Drone" had crossed two meanings, robot and minion, so the Grey minion has a name of its own now.
+
+- **Grey Drone is Grey Punk** on its card, in the enemy row, in the log and in the dossier.  Mind 2, and every other number, is unchanged.
+- In the code it is `grey-punk` (`src/data/monsters.ts`), with art keys `head-grey-punk` and `card-grey-punk`.  Nathan's source files keep their names: `art/source/m_grey_drone.png` and `m_grey_drone_straight.png`.
+- The docs and the older sections of this page use the new name too, outside Nathan's quoted words.  Where an older section says a Punk has Mind 0 or cannot open a door, v0.1.40 is the rule that stands.
+- The Toaster Drone keeps its name.  It is a robot.
 
 ## Not in this build
 

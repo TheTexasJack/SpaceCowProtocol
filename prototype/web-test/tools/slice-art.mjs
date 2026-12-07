@@ -110,13 +110,13 @@ const PIECES = {
 
   // --- Head tokens (round) and card art (whole figure) ---------------------------------------
   'head-ermess': head('hero_Gunnery_sgt_Ermess.png', 1388, 128, 200),
-  'head-grey-drone': head('m_grey_drone_straight.png', 543, 215, 430),
+  'head-grey-punk': head('m_grey_drone_straight.png', 543, 215, 430),
   'head-grey-trooper': head('m_grey_trooper.png', 1205, 165, 330),
   'head-skeleton': head('m_skeleton.png', 1207, 152, 236),
   // Nathan's toaster drone is drawn top-down, so the token is the whole machine seen from above.
   'head-toaster-drone': head('Retro Space Toaster Drone.png', 640, 680, 1010),
   'card-ermess': { src: 'hero_Gunnery_sgt_Ermess.png', box: [100, 60, 790, 827], trim: true, fit: [560, 560] },
-  'card-grey-drone': { src: 'm_grey_drone.png', trim: true, fit: [560, 560] },
+  'card-grey-punk': { src: 'm_grey_drone.png', trim: true, fit: [560, 560] },
   'card-grey-trooper': { src: 'm_grey_trooper.png', box: [0, 0, 800, 1086], trim: true, fit: [560, 560] },
   // The standing figure on the right of the sheet.
   'card-skeleton': { src: 'm_skeleton.png', box: [968, 0, 568, 1024], trim: true, fit: [560, 560] },

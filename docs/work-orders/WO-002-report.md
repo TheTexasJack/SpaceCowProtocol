@@ -17,7 +17,7 @@ All six steps are built, tested, and live.  Step 4 went first, at Nathan's ask. 
 | 4 | v0.1.13 | A clock ticks once a second outside a fight and moves everything but the hero.  The two corridor Troopers walk a patrol, in the fog and the shade too.  An enemy that sees the hero shows "?" and the hero has one turn to get out of sight.  Staying in view, or having no shade within reach, makes it "!" and a fight.  A fight goes step by step, with an ENGAGED tag over the hero card.  When a fight breaks off the enemies search for a moment and walk back. |
 | 1 | v0.1.14 | Cards have a kind (gear or trigger) and a charge (none, uses, or recharge).  A recharge counts the hero's own steps, in a fight and out of one, never the clock.  A recharging card wears a veil with the steps to go.  A card can need a Mind or Body level. |
 | 2 | v0.1.15 | Effects sit on the hero or an enemy for a number of the player's steps and show as small cards over the hero card.  Three exist: Personal Shield, Zeta Waves (sleep), and Burning.  An effect that hurts goes off once per step taken, never on the clock.  Putting the last enemy in a fight to sleep ends the fight. |
-| 3 | v0.1.16 | R is the interact key.  It opens and closes doors, and running into a door still opens it.  Monsters have Mind: Drone 0, Trooper 2.  Once it has spotted the hero, an enemy with Mind 2 or more opens doors, and a Drone never does.  A locked door wants a Door Key and R.  Restart moved to Backspace.  The map gained a locked storeroom. |
+| 3 | v0.1.16 | R is the interact key.  It opens and closes doors, and running into a door still opens it.  Monsters have Mind: Punk 0, Trooper 2.  Once it has spotted the hero, an enemy with Mind 2 or more opens doors, and a Punk never does.  A locked door wants a Door Key and R.  Restart moved to Backspace.  The map gained a locked storeroom. |
 | 5 | v0.1.17 | Containers open on R, and running into one does nothing.  With two things in reach, R and then a direction picks.  Three traps: damage, alert, and teleport.  The Tool Kit disarms them.  Things on the floor are picked up by stepping on them.  The stack holds 8 and the rest stays on the floor.  Kills and some containers pay credits. |
 | 6 | v0.1.18 | A death is no longer the end.  A hostile Skeleton Spacer gets up where the hero fell, the gear is a pile under it, and a clone with credits and base gear steps out of the tube.  Each death leaves its own pile.  A death while carrying a recovered pile leaves one pile with all of it.  With a full stack, R on the pile switches things out. |
 | End | v0.1.19 | Clean up pass, and a frame rate readout on P for the optimization pass. |
@@ -30,7 +30,7 @@ In the project files, under `web-test/`: `v0.1.13/` through `v0.1.18/`.  The las
 
 ## Nathan's test checklist, from the order
 
-* Close a door on the Drones and they stay out.  The Troopers open it.
+* Close a door on the Punks and they stay out.  The Troopers open it.
 * Step into view and back out in one turn, and nobody comes.  Stay in view, and it is a fight.
 * Watch the Troopers walk their route from the shade without being engaged.
 * A recharge card comes back after the same number of steps in a fight and out of one.
@@ -46,7 +46,7 @@ None of these is Nathan's rule.  Each is the build's pick, waiting on him or on 
 
 | Pick | What the build does | Where to change it |
 | --- | --- | --- |
-| Sight ranges | Ermess 9, Trooper 6, Drone 4, measured as a circle | `sight` in `src/data/heroes.ts` and `monsters.ts` |
+| Sight ranges | Ermess 9, Trooper 6, Punk 4, measured as a circle | `sight` in `src/data/heroes.ts` and `monsters.ts` |
 | Patrol speed | One step a tick | `PATROL_TICKS_PER_STEP` in `world.ts` |
 | The patrol route | The corridor, end to end, 18 ticks a lap | `patrol` in `src/data/levels.ts` |
 | A noticed hero who takes no move | Engaged after 3 ticks | `NOTICE_TICKS` in `world.ts` |
@@ -99,12 +99,12 @@ None of these is Nathan's rule.  Each is the build's pick, waiting on him or on 
 | --- | --- | --- |
 | Trap damage | 2 | `TRAP_DAMAGE` in `world.ts` |
 | How far an alarm carries | 8 cells | `ALERT_RANGE` in `world.ts` |
-| What an alarm spawns | 2 Grey Drones, on floor never seen, or out of sight when none is left | `alertSpawn` in `src/data/levels.ts` |
+| What an alarm spawns | 2 Grey Punks, on floor never seen, or out of sight when none is left | `alertSpawn` in `src/data/levels.ts` |
 | Who answers an alarm | Enemies that are not in a fight and not asleep.  They walk to the spot, look around, and go back. | `raiseAlarm` in `world.ts` |
 | The teleport trap | Any open floor cell on the map.  It breaks a fight off, the way a teleporter does. | `teleport` in `world.ts` |
 | Disarming | Carrying the Tool Kit is the whole check.  No roll, and the kit is not used up. | `hasTrapGear` in `world.ts` |
 | The stack limit | 8 cards, base gear included | `HAND_MAX` in `world.ts` |
-| Credits | Drone 5, Trooper 10, lockers 10, supply case 25 | `src/data/monsters.ts`, `src/data/levels.ts` |
+| Credits | Punk 5, Trooper 10, lockers 10, supply case 25 | `src/data/monsters.ts`, `src/data/levels.ts` |
 | What is in each container, and which trap | Lockers: Door Key, 10 credits, damage.  Cargo case: Door Key.  Supply case: 25 credits, alert.  Strongbox: Health Canister, locked, teleport. | `src/data/levels.ts` |
 | Reaching a container | Any of the eight cells around it, corners included | `interactTargets` in `world.ts` |
 | An opened container | Tinted dull grey, until there is open-lid art | `popProp` in `board.ts` |
@@ -137,7 +137,7 @@ None of these is Nathan's rule.  Each is the build's pick, waiting on him or on 
 
 These are not bugs.  They are what the rules as set do, and each is Nathan's to keep or change.
 
-1. **Shutting the Drones out leaves the hero engaged for good.**  A Drone cannot open a door, and nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.  **Answered by Nathan the same day and built in v0.1.20:** ten ticks out of line of sight ends an enemy's engagement.
+1. **Shutting the Punks out leaves the hero engaged for good.**  A Punk cannot open a door, and nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.  **Answered by Nathan the same day and built in v0.1.20:** ten ticks out of line of sight ends an enemy's engagement.
 2. **A hero who falls within sight of the tube meets the skeleton at once.**  The clone steps out in its view.  **Answered by Nathan after his play-test and built in v0.1.21:** a hero fresh out of the tube is unseen until the first move, and waiting keeps it.
 3. **The game can no longer be lost.**  The old win rate is now read as "won with no death."
 4. **The alert trap with nobody near** spawns its enemies on floor never seen.  Once the whole map has been seen, they appear out of the hero's sight instead.

@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.47
+**Document version:** v0.48
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.48 | 2026-12-07 | Nathan's name for the Grey minion, to end the mix-up with robot drones: the Grey Drone is now the Grey Punk ("lets do punk.  when we do their voices we'll lean into it.").  Renamed through this document, outside his quoted words. |
 | v0.47 | 2026-12-07 | Nathan's correction on Mind for monsters, added to "Doors": "drone" crossed two meanings, robot and minion.  Grey Drones are minions with Mind 2, and the Toaster Drone, a robot, is Mind 0. |
 | v0.46 | 2026-12-07 | Nathan's call on healing fountains, added to "Death and cloning": something that radiates healing each round to the squares immediately around it, a way to heal outside of gear, to be used rarely and placed carefully in later levels. |
 | v0.45 | 2026-12-07 | Nathan's note, added to "Enemies" as a future idea and not for building: the floor is for monster tags only, and cursed gear can take a stat to 0 and kill. |
@@ -117,7 +118,7 @@ Set by Nathan on 2026-12-06: "We'll give everything a difficulty pass once we ge
 No game master.  The PC runs every enemy through enemy AI.
 
 * Toughness tags, set by Nathan on 2026-12-07: "Lets create a series of tags that add weaken to extremely tough stats to any monster."  "Come up with a tier of toughness for each mob."
-* The floor, set by Nathan on 2026-12-07: "We should note that no tag can lower a monster to 0.  If something has a body of 1 and it's fresh, it should still be 1."  A number that starts above 0 never drops below 1.  A number that starts at 0, like a Drone's Mind, is left as it is.
+* The floor, set by Nathan on 2026-12-07: "We should note that no tag can lower a monster to 0.  If something has a body of 1 and it's fresh, it should still be 1."  A number that starts above 0 never drops below 1.  A number that starts at 0, like a Toaster Drone's Mind, is left as it is.
 * The floor is for tags, not for gear.  A future idea, not built: "Now, gear with a -10 Body absolutely can kill you.  Not that we have that.  But that can be a future expansion... cursed gear."
 * Age is toughness: "We'll assume the older they are the tougher they are."
 * The ladder on offer, not yet reviewed by Nathan.  Names and numbers are placeholders for the balance pass, and live in `prototype/web-test/src/data/tiers.ts`.  Reach, Mind, and the block number do not change.

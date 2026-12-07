@@ -9,7 +9,7 @@ import { LOSE_TICKS, DEFAULT_FOG, HAND_MAX, MAX_PLAYER_SKELETONS, World, type Ac
 
 /*
  * The level most checks run on: the web test without the Toaster Drone that joined the hall in
- * v0.1.24.  The checks were written around three Drones and two Troopers, and stay that way.
+ * v0.1.24.  The checks were written around three Punks and two Troopers, and stay that way.
  * The Toaster Drone has its own checks, and the bot plays the level as it ships.
  */
 const WEB_TEST = { ...LIVE_LEVEL, monsters: LIVE_LEVEL.monsters.filter((spawn) => spawn.kind !== 'toaster-drone') };
@@ -153,14 +153,14 @@ describe('the web test level', () => {
     expect(state(6, 2)).toBe('shaded');
   });
 
-  test('with whole-room fog, the first look shows the whole room and its three Drones, and nothing past the door', () => {
+  test('with whole-room fog, the first look shows the whole room and its three Punks, and nothing past the door', () => {
     const world = new World(WEB_TEST, ['ermess'], 1, 'room');
     const events = world.start();
     const found = events.filter((event) => event.type === 'discover');
     expect(found).toHaveLength(3);
-    expect(found[0]).toMatchObject({ kind: 'grey-drone', newKind: true, count: 1 });
-    expect(found[1]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 2 });
-    expect(found[2]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 3 });
+    expect(found[0]).toMatchObject({ kind: 'grey-punk', newKind: true, count: 1 });
+    expect(found[1]).toMatchObject({ kind: 'grey-punk', newKind: false, count: 2 });
+    expect(found[2]).toMatchObject({ kind: 'grey-punk', newKind: false, count: 3 });
     expect(world.monstersLeft()).toBe(5);
     expect(world.seen[world.grid.index(6, 2)]).toBe(0);
     // Every enemy in the room is seen at once, so no card is ever dealt face down.
@@ -168,7 +168,7 @@ describe('the web test level', () => {
     expect(world.unknowns()).toHaveLength(0);
   });
 
-  test('the first look finds two Drones, and the one behind the lockers stays hidden, and nobody has noticed the hero', () => {
+  test('the first look finds two Punks, and the one behind the lockers stays hidden, and nobody has noticed the hero', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     const found = world.start().filter((event) => event.type === 'discover');
     expect(found).toHaveLength(2);
@@ -180,11 +180,11 @@ describe('the web test level', () => {
   test('an unseen enemy in the hero\'s room is an unknown, and it turns into its own card when seen', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     const start = world.start();
-    const drones = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    const drones = world.actors.filter((a) => a.monster?.id === 'grey-punk');
     const troopers = world.actors.filter((a) => a.monster?.id === 'grey-trooper');
     const hidden = drones.find((a) => !a.discovered)!;
 
-    // From the tube: two Drones in view, and the one behind the lockers is known and unseen.
+    // From the tube: two Punks in view, and the one behind the lockers is known and unseen.
     expect(start.filter((event) => event.type === 'unknown')).toEqual([{ type: 'unknown', actor: hidden.id }]);
     expect(world.unknowns()).toEqual([hidden]);
     // The Troopers are past a closed door.  They are not in the room.
@@ -223,7 +223,7 @@ describe('the web test level', () => {
   test('the fog switch changes rule mid-game, costs no turn, and counts no enemy twice', () => {
     const world = new World(WEB_TEST, ['ermess'], 1, 'room');
     world.start();
-    // To line of sight: fog settles behind the furniture, and the three Drones stay found.
+    // To line of sight: fog settles behind the furniture, and the three Punks stay found.
     const toSight = world.setFog('sight');
     expect(types(toSight)).toEqual(['shroud']);
     expect(world.fog).toBe('sight');
@@ -242,14 +242,14 @@ describe('the web test level', () => {
     expect(world.setFog('room')).toEqual([]);
   });
 
-  test('switching to whole rooms finds the Drone that line of sight kept hidden', () => {
+  test('switching to whole rooms finds the Punk that line of sight kept hidden', () => {
     const world = new World(WEB_TEST, ['ermess'], 1, 'sight');
     world.start();
     expect(world.actors.filter((a) => a.type === 'monster' && a.discovered)).toHaveLength(2);
     const events = world.setFog('room');
     const found = events.filter((event) => event.type === 'discover');
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 3, wasUnknown: true });
+    expect(found[0]).toMatchObject({ kind: 'grey-punk', newKind: false, count: 3, wasUnknown: true });
     expect(world.unknowns()).toHaveLength(0);
     expect(world.turn).toBe(0);
   });
@@ -272,7 +272,7 @@ describe('the web test level', () => {
     world.start();
     world.grid.doorOn(6, 4)!.open = true;
     // The room is already cleared, as it was when Nathan found the shot the crates blocked.
-    world.actors.filter((a) => a.monster?.id === 'grey-drone').forEach((a) => (a.alive = false));
+    world.actors.filter((a) => a.monster?.id === 'grey-punk').forEach((a) => (a.alive = false));
     const hero = world.hero;
     hero.x = 8;
     hero.y = 1;
@@ -300,11 +300,11 @@ describe('the web test level', () => {
   test('behind the lockers, the pistol has no line, and the rules say what is in the way', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
-    const drones = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    const drones = world.actors.filter((a) => a.monster?.id === 'grey-punk');
     drones.slice(1).forEach((a) => (a.alive = false));
     const drone = drones[0];
     const hero = world.hero;
-    // The lockers cover columns 6 and 7 of rows 8 and 9.  The hero is on one side, the Drone on the other.
+    // The lockers cover columns 6 and 7 of rows 8 and 9.  The hero is on one side, the Punk on the other.
     hero.x = 5;
     hero.y = 9;
     drone.x = 8;
@@ -331,8 +331,8 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
     expect(world.eightWay).toBe(true);
-    // One Drone, straight up the diagonal from the hero, so its shortest walk is diagonal steps.
-    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    // One Punk, straight up the diagonal from the hero, so its shortest walk is diagonal steps.
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-punk');
     others.forEach((a) => (a.alive = false));
     world.hero.x = 2;
     world.hero.y = 10;
@@ -343,7 +343,7 @@ describe('the web test level', () => {
     const events = world.step(world.hero, 1, -1);
     expect(world.turn).toBe(1);
     expect([world.hero.x, world.hero.y]).toEqual([3, 9]);
-    // The hero and the Drone.  The Troopers behind the door walk on too, and are not counted.
+    // The hero and the Punk.  The Troopers behind the door walk on too, and are not counted.
     const moved = events.filter((event) => event.type === 'move' && (event.actor === world.hero.id || event.actor === drone.id));
     expect(moved).toHaveLength(2);
     expect([drone.x, drone.y]).toEqual([6, 6]);
@@ -353,9 +353,9 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
     world.grid.doorOn(6, 4)!.open = true;
-    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-punk');
     others.forEach((a) => (a.alive = false));
-    // The Drone stands in the doorway.  The hero is in the room, one cell down and to the left,
+    // The Punk stands in the doorway.  The hero is in the room, one cell down and to the left,
     // with the corner of the wall between them.
     drone.x = 5;
     drone.y = 4;
@@ -365,7 +365,7 @@ describe('the web test level', () => {
     const before = world.hero.body;
     const events = world.step(world.hero, 1, -1);
     const attacks = events.filter((event) => event.type === 'attack');
-    // The hero swings around the corner, and the Drone, if it lives, swings back the same way.
+    // The hero swings around the corner, and the Punk, if it lives, swings back the same way.
     expect(attacks[0]).toMatchObject({ attacker: world.hero.id, target: drone.id, ranged: false });
     if (drone.alive) {
       expect(attacks[1]).toMatchObject({ attacker: drone.id, target: world.hero.id });
@@ -396,7 +396,7 @@ describe('the web test level', () => {
   test('stepping into the door opens it, moves the hero in, and shows the corridor', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
-    // Put the Drones to one side so the walk to the door is quiet.
+    // Put the Punks to one side so the walk to the door is quiet.
     world.actors.filter((a) => a.type === 'monster' && a.y > 4).forEach((a) => (a.alive = false));
     world.hero.x = 6;
     world.hero.y = 5;
@@ -433,7 +433,7 @@ describe('the web test level', () => {
     const hero = world.hero;
     const fist = hero.hand.find((card) => card.gear.id === 'power-fist')!;
     const farDrone = world.actors.find((a) => a.type === 'monster' && a.discovered)!;
-    // The fist is melee, and the Drone is across the room.
+    // The fist is melee, and the Punk is across the room.
     expect(world.useCard(hero, fist.uid, farDrone.id)).toEqual([]);
     expect(world.turn).toBe(0);
     const pistol = hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
@@ -477,9 +477,9 @@ describe('the web test level', () => {
       const world = new World(WEB_TEST, ['ermess'], 3);
       world.start();
       const hero = world.hero;
-      const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+      const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-punk');
       others.forEach((a) => (a.alive = false));
-      // A tough Drone three cells off, so the fight outlasts the recharge.
+      // A tough Punk three cells off, so the fight outlasts the recharge.
       drone.body = drone.maxBody = 60;
       drone.x = hero.x + 3;
       drone.y = hero.y;
@@ -496,7 +496,7 @@ describe('the web test level', () => {
       expect(world.useCard(hero, zap.uid, drone.id)).toEqual([]);
       expect(world.notReady(hero, zap)).toBe('The Electrical Discharge is recharging.  6 more steps.');
       if (!fight) {
-        // The fight is over at once: the Drone is gone.
+        // The fight is over at once: the Punk is gone.
         drone.alive = false;
         world.wait(hero);
         expect(world.engaged).toBe(false);
@@ -574,7 +574,7 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 5);
     world.start();
     const hero = world.hero;
-    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-punk');
     others.forEach((a) => (a.alive = false));
     drone.x = hero.x + 1;
     drone.y = hero.y;
@@ -639,10 +639,10 @@ describe('the web test level', () => {
     const waves = hero.hand.find((card) => card.gear.id === 'zeta-waves')!;
     const blast = hero.hand.find((card) => card.gear.id === 'electrical-discharge')!;
     const mindless = Object.values(MONSTERS).filter((def) => def.mind === 0).map((def) => def.id);
-    // Only the robot.  A Grey Drone is a minion with Mind 2 (Nathan, 2026-12-07).
+    // Only the robot.  A Grey Punk is a minion with Mind 2 (Nathan, 2026-12-07).
     expect(mindless).toEqual(['toaster-drone']);
-    expect(MONSTERS['grey-drone'].mind).toBe(2);
-    const drone = world.actors.find((a) => a.monster?.id === 'grey-drone')!;
+    expect(MONSTERS['grey-punk'].mind).toBe(2);
+    const drone = world.actors.find((a) => a.monster?.id === 'grey-punk')!;
     const trooper = world.actors.find((a) => a.monster?.id === 'grey-trooper')!;
     world.actors.filter((a) => a.type === 'monster' && a !== drone && a !== trooper).forEach((a) => (a.alive = false));
     trooper.x = hero.x;
@@ -670,10 +670,10 @@ describe('the web test level', () => {
       expect(drone.effects).toEqual([]);
       expect(drone.mood).toBe('engaged');
     }
-    // Something with a mind still sleeps, and a Grey Drone has one.
+    // Something with a mind still sleeps, and a Grey Punk has one.
     expect(world.whyNot(hero, waves.uid, trooper.id)).toBeNull();
-    drone.monster = MONSTERS['grey-drone'];
-    drone.name = MONSTERS['grey-drone'].name;
+    drone.monster = MONSTERS['grey-punk'];
+    drone.name = MONSTERS['grey-punk'].name;
     expect(world.validTargets(hero, waves.uid)).toEqual(expect.arrayContaining([drone.id, trooper.id]));
     world.useCard(hero, waves.uid, drone.id);
     expect(drone.mood).toBe('asleep');
@@ -733,7 +733,7 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
     const hero = world.hero;
-    // One Drone is left, fast asleep, so the game is not won.
+    // One Punk is left, fast asleep, so the game is not won.
     world.actors.filter((a) => a.type === 'monster').forEach((a, n) => (n === 0 ? (a.mood = 'asleep') : (a.alive = false)));
     const door = world.grid.doorOn(6, 4)!;
     // Nothing in reach from the tube.
@@ -780,7 +780,7 @@ describe('the web test level', () => {
     expect(world.interactTargets(hero)).toEqual([]);
   });
 
-  test('close a door on a Toaster Drone and it stays out; Grey Drones and Troopers open it', () => {
+  test('close a door on a Toaster Drone and it stays out; Grey Punks and Troopers open it', () => {
     const chased = (kind: string): { opened: boolean; got: boolean } => {
       const world = new World(LIVE_LEVEL, ['ermess'], 4);
       world.start();
@@ -814,8 +814,8 @@ describe('the web test level', () => {
     };
     // A Toaster Drone has Mind 0.  It stands at the door and never gets through.
     expect(chased('toaster-drone')).toEqual({ opened: false, got: false });
-    // A Grey Drone and a Trooper have Mind 2.  They open the door and come on.
-    expect(chased('grey-drone').opened).toBe(true);
+    // A Grey Punk and a Trooper have Mind 2.  They open the door and come on.
+    expect(chased('grey-punk').opened).toBe(true);
     expect(chased('grey-trooper').opened).toBe(true);
   });
 
@@ -849,7 +849,7 @@ describe('the web test level', () => {
     }
     expect(drone.mood).toBe('engaged');
     expect(world.engaged).toBe(true);
-    // The tenth ends it.  The Drone looks around, and the clock runs again.
+    // The tenth ends it.  The Punk looks around, and the clock runs again.
     world.wait(hero);
     expect(drone.mood).toBe('searching');
     expect(world.engaged).toBe(false);
@@ -874,7 +874,7 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
     const hero = world.hero;
-    // One Drone is left, fast asleep, so the game is not won.
+    // One Punk is left, fast asleep, so the game is not won.
     world.actors.filter((a) => a.type === 'monster').forEach((a, n) => (n === 0 ? (a.mood = 'asleep') : (a.alive = false)));
     const door = world.grid.doorOn(16, 2)!;
     expect(door.locked).toBe(true);
@@ -912,15 +912,15 @@ describe('the web test level', () => {
     expect([hero.x, hero.y]).toEqual([16, 2]);
   });
 
-  test('monsters have Mind: a Grey Drone 2, a Trooper 2, a Toaster Drone 0', () => {
+  test('monsters have Mind: a Grey Punk 2, a Trooper 2, a Toaster Drone 0', () => {
     const world = new World(LIVE_LEVEL, ['ermess'], 1);
     const minds = Object.fromEntries(world.actors.filter((a) => a.monster).map((a) => [a.monster!.id, a.monster!.mind]));
-    expect(minds).toEqual({ 'grey-drone': 2, 'grey-trooper': 2, 'toaster-drone': 0 });
+    expect(minds).toEqual({ 'grey-punk': 2, 'grey-trooper': 2, 'toaster-drone': 0 });
   });
 
   // --- WO-002, step 5: containers, traps, and credits -----------------------------------------
 
-  /** A quiet level: one Drone left, asleep in a far corner, so nothing is won and nothing interferes. */
+  /** A quiet level: one Punk left, asleep in a far corner, so nothing is won and nothing interferes. */
   function quiet(seed = 1): World {
     const world = new World(WEB_TEST, ['ermess'], seed);
     world.start();
@@ -1078,14 +1078,14 @@ describe('the web test level', () => {
     near.tick();
     expect(Math.hypot(trooper.x - 18, trooper.y - 2)).toBeLessThan(before);
 
-    // Nobody near: two Drones start somewhere the crew has never seen.
+    // Nobody near: two Punks start somewhere the crew has never seen.
     const far = quiet();
     far.hero.x = 18;
     far.hero.y = 2;
     const had = far.actors.length;
     far.interact(far.hero, 0, -1);
     const fresh = far.actors.slice(had);
-    expect(fresh.map((a) => a.monster!.id)).toEqual(['grey-drone', 'grey-drone']);
+    expect(fresh.map((a) => a.monster!.id)).toEqual(['grey-punk', 'grey-punk']);
     expect(fresh.every((a) => a.mood === 'alerted' && !a.discovered)).toBe(true);
   });
 
@@ -1128,7 +1128,7 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
     world.grid.doorOn(6, 4)!.open = true;
-    world.actors.filter((a) => a.monster?.id === 'grey-drone').forEach((a) => (a.alive = false));
+    world.actors.filter((a) => a.monster?.id === 'grey-punk').forEach((a) => (a.alive = false));
     world.hero.x = heroX;
     world.hero.y = heroY;
     const [near, far] = world.actors.filter((a) => a.monster?.id === 'grey-trooper');
@@ -1141,7 +1141,7 @@ describe('the web test level', () => {
     const [near, far] = world.actors.filter((a) => a.monster?.id === 'grey-trooper');
     const spots = (): number[] => [near.x, near.y, far.x, far.y];
     const before = spots();
-    // Steps and waits in the room, far from every Drone.
+    // Steps and waits in the room, far from every Punk.
     world.step(world.hero, -1, 0);
     world.wait(world.hero);
     expect(spots()).toEqual(before);
@@ -1163,8 +1163,8 @@ describe('the web test level', () => {
     expect([near.x, near.y]).toEqual([12, 2]);
     expect([far.x, far.y]).toEqual([14, 2]);
     expect(world.engaged).toBe(false);
-    // The Drones have no route.  They stand where they are.
-    expect(world.actors.filter((a) => a.monster?.id === 'grey-drone').every((a) => a.x === a.home.x && a.y === a.home.y)).toBe(true);
+    // The Punks have no route.  They stand where they are.
+    expect(world.actors.filter((a) => a.monster?.id === 'grey-punk').every((a) => a.x === a.home.x && a.y === a.home.y)).toBe(true);
   });
 
   test('step into view and it is a "?", step back out in one turn and nobody comes', () => {
@@ -1285,9 +1285,9 @@ describe('the web test level', () => {
   test('when the fight breaks off, the enemies search with a "?", then walk back to their spots', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
-    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-punk');
     others.forEach((a) => (a.alive = false));
-    // The Drone has chased the hero to the far corner of the room.
+    // The Punk has chased the hero to the far corner of the room.
     drone.mood = 'engaged';
     drone.x = 4;
     drone.y = 9;
@@ -1314,7 +1314,7 @@ describe('the web test level', () => {
 
   // --- WO-002, step 6: death -----------------------------------------------------------------
 
-  /** A quiet room: one Drone left, asleep in its corner, so the game is neither won nor a fight. */
+  /** A quiet room: one Punk left, asleep in its corner, so the game is neither won nor a fight. */
   const afterlife = (): World => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
@@ -1386,9 +1386,9 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
     const hero = world.hero;
-    const [drone] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    const [drone] = world.actors.filter((a) => a.monster?.id === 'grey-punk');
     world.actors.filter((a) => a.type === 'monster' && a !== drone).forEach((a) => (a.alive = false));
-    // A Drone has the hero cornered right at the tube.
+    // A Punk has the hero cornered right at the tube.
     drone.x = 3;
     drone.y = 10;
     drone.discovered = true;
@@ -1400,7 +1400,7 @@ describe('the web test level', () => {
     }
     expect(world.deaths).toBe(1);
     expect(hero.hidden).toBe(true);
-    // The clone stands still.  Nobody attacks, and the Drone ends up back where it lives.
+    // The clone stands still.  Nobody attacks, and the Punk ends up back where it lives.
     for (let i = 0; i < 30; i += 1) {
       world.wait(hero);
       world.tick();
@@ -1440,7 +1440,7 @@ describe('the web test level', () => {
   });
 
   test('a toughness tag goes on any monster and shifts its numbers, from fresh to ancient', () => {
-    const drone = MONSTERS['grey-drone'];
+    const drone = MONSTERS['grey-punk'];
     const trooper = MONSTERS['grey-trooper'];
     // No tag: the monster as written.
     expect(withTier(drone, 'standard')).toBe(drone);
@@ -1470,7 +1470,7 @@ describe('the web test level', () => {
     const level = { ...WEB_TEST, monsters: WEB_TEST.monsters.map((spawn, n) => (n === 0 ? { ...spawn, tier: 'hardened' as const } : spawn)) };
     const world = new World(level, ['ermess'], 1);
     const tagged = world.actors.find((a) => a.monster?.tier === 'hardened')!;
-    expect([tagged.name, tagged.maxBody]).toEqual(['Hardened Grey Drone', drone.body + 2]);
+    expect([tagged.name, tagged.maxBody]).toEqual(['Hardened Grey Punk', drone.body + 2]);
   });
 
   test('credits are kept through a death', () => {

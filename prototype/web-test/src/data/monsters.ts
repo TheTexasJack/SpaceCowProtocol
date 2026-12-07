@@ -1,24 +1,24 @@
 import type { MonsterDef } from './types';
 
 /*
- * Monsters.  The Grey Drone uses WO-001's PLACEHOLDER numbers.
+ * Monsters.  The Grey Punk uses WO-001's PLACEHOLDER numbers.
  * The Grey Trooper's numbers are placeholders picked for this test.
  * Every `sight` is a PLACEHOLDER for the balance pass (WO-002, step 4).
  */
 export const MONSTERS: Record<string, MonsterDef> = {
-  'grey-drone': {
-    id: 'grey-drone',
-    name: 'Grey Drone',
+  'grey-punk': {
+    id: 'grey-punk',
+    name: 'Grey Punk',
     family: 'Greys',
-    head: 'head-grey-drone',
-    art: 'card-grey-drone',
+    head: 'head-grey-punk',
+    art: 'card-grey-punk',
     body: 2,
     attackName: 'Stun Prod',
     attackDice: 2,
     reach: 1,
     defendDice: 1,
     blockOn: 6,
-    // Nathan, 2026-12-07: "they should have a mind of 2 as they are not beasts."  A Grey Drone is
+    // Nathan, 2026-12-07: "they should have a mind of 2 as they are not beasts."  A Grey Punk is
     // a minion, not a robot: "a cross of wires in english."  Only a machine drone has Mind 0.
     mind: 2,
     credits: 5,

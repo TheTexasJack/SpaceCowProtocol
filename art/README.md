@@ -40,8 +40,8 @@ The "Asset list name" column is Claudia's match to [monster-asset-list.md](../do
 
 | File | Asset list name | What it shows |
 | --- | --- | --- |
-| `m_grey_drone.png` | Grey Drone | Silver flared jumpsuit, red collar stripe, stun prod.  Action pose only. |
-| `m_grey_drone_straight.png` | Grey Drone | The same drone, standing pose only. |
+| `m_grey_drone.png` | Grey Punk | Silver flared jumpsuit, red collar stripe, stun prod.  Action pose only. |
+| `m_grey_drone_straight.png` | Grey Punk | The same Grey, standing pose only. |
 | `m_grey_trooper.png` | Grey Trooper | Quilted silver suit, bubble helmet, ray rifle with a ringed barrel. |
 | `m_grey_scientist.png` | Grey Tech | Silver lab coat, tool belt, clipboard, scanner with colored bulbs. |
 | `m_grey_psi.png` | Grey Psi-adept | Tall and thin, silver robe with a high collar, purple gem at the brow. |
