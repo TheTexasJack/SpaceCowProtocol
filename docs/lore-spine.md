@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.19
+**Document version:** v0.20
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.20 | 2026-12-06 | Nathan's call: a small intro comic, about five pages, explains the story.  He is working on the shots.  An optional five-beat outline is under Options. |
 | v0.19 | 2026-12-06 | Nathan's call: the landing page and the start screen go with the 60s and 70s movie poster style.  Offers for it are under Options. |
 | v0.18 | 2026-12-06 | Nathan's call: card movement and control are needed for selling the style. |
 | v0.17 | 2026-12-06 | Inventory is no longer "later."  Nathan set it as cards, and the line now points to the pillars. |
@@ -103,6 +104,11 @@
 * She is the story boss.  The heroes never face her.
 * She is never revealed.  She gets "the Dr. Claw treatment": always in the shadow, always a silhouette.
 
+### Intro comic
+
+* A small intro comic explains the story.  It runs about five pages.
+* Nathan is working on the shots himself.
+
 ### Aliens
 
 * More than green aliens.  Whatever aliens fit the theme.
@@ -179,6 +185,18 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 * **The tagline.**  The Protocol in one line would fit the top of the sheet.
 * **Real credits.**  The credit block carries the game's own credits, set in the same narrow type.
 * **On hand.**  The first art drop holds a poster-style cover and the emblem.
+
+### Intro comic
+
+Two of Nathan's rules bear on the comic.  The player never learns why the cows wander off, get cownapped, or graze.  Dr. Zenthraxa is never revealed, so she appears only as a silhouette.
+
+A five-beat outline built only from what Nathan has set.  It is one page per beat, and every beat is optional.
+
+1. **The cows.**  The universe's greatest minds, grazing in a field as if nothing else mattered.
+2. **Trouble.**  A cow is gone.  Wandered off or cownapped, and nobody can say which.
+3. **Dr. Zenthraxa the Vile.**  A silhouette among her diplomas, envious and desperate to understand the cows, as she releases her hordes.
+4. **The Protocol.**  The Unified Worlds Alliance calls the SpaceCow Protocol, and the crew assembles.
+5. **The door.**  A hero stands at the bulkhead of the first floor.  A cow is in trouble, and that is what heroes do.
 
 ### Aliens
 
