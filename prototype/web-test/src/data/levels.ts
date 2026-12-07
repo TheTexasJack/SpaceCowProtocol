@@ -39,16 +39,17 @@ export const WEB_TEST: LevelDef = {
   ],
   props: [
     // The tube station the dive starts from.
-    { art: 'tube-station', x: 1, y: 11, w: 1, h: 2, drawW: 1.05, blocksMove: true, blocksSight: false, name: 'tube station' },
-    // A block of lockers in the middle of the room.  It hides whatever stands behind it.
-    { art: 'lockers', x: 6, y: 9, w: 2, h: 2, drawW: 1.95, blocksMove: true, blocksSight: true, name: 'lockers' },
-    { art: 'column', x: 3, y: 7, w: 1, h: 1, drawW: 0.8, blocksMove: true, blocksSight: true, name: 'column' },
-    { art: 'console', x: 10, y: 11, w: 1, h: 1, drawW: 1.0, blocksMove: true, blocksSight: false, name: 'console' },
-    { art: 'canisters', x: 10, y: 5, w: 1, h: 1, drawW: 0.95, blocksMove: true, blocksSight: false, name: 'canisters' },
-    // Corridor.
-    { art: 'cargo-case', x: 2, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, blocksSight: false, loot: ['health-canister'], name: 'cargo case' },
-    { art: 'crate-stack', x: 9, y: 1, w: 1, h: 1, drawW: 1.0, blocksMove: true, blocksSight: true, name: 'crate stack' },
-    { art: 'generator', x: 15, y: 1, w: 1, h: 1, drawW: 0.98, blocksMove: true, blocksSight: false, name: 'generator' },
+    { art: 'tube-station', x: 1, y: 11, w: 1, h: 2, drawW: 1.05, blocksMove: true, name: 'tube station' },
+    // A block of lockers in the middle of the room.  It is tall, so it hides whatever stands
+    // behind it.  Which pieces are tall is set in props.ts.
+    { art: 'lockers', x: 6, y: 9, w: 2, h: 2, drawW: 1.95, blocksMove: true, name: 'lockers' },
+    { art: 'column', x: 3, y: 7, w: 1, h: 1, drawW: 0.8, blocksMove: true, name: 'column' },
+    { art: 'console', x: 10, y: 11, w: 1, h: 1, drawW: 1.0, blocksMove: true, name: 'console' },
+    { art: 'canisters', x: 10, y: 5, w: 1, h: 1, drawW: 0.95, blocksMove: true, name: 'canisters' },
+    // Corridor.  Nothing here is tall, so the corridor has no cover from a shot.
+    { art: 'cargo-case', x: 2, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, loot: ['health-canister'], name: 'cargo case' },
+    { art: 'crate-stack', x: 9, y: 1, w: 1, h: 1, drawW: 1.0, blocksMove: true, name: 'crate stack' },
+    { art: 'generator', x: 15, y: 1, w: 1, h: 1, drawW: 0.98, blocksMove: true, name: 'generator' },
   ],
   decals: [
     // No wall pieces.  Nathan's call after the play-test: anything on a wall needs top-down

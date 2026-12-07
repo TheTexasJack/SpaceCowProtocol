@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Room Asset List
 
-**Document version:** v0.7
+**Document version:** v0.8
 **Status:** Working list for Nathan's art pass.  Checked against the art on hand on 2026-12-06, including the room art Nathan added that evening.  The look pitches and the new ideas are offers, and none of them are approved.
 **Companion docs:** [monster-asset-list.md](monster-asset-list.md), [lore-spine.md](lore-spine.md), [design-pillars.md](design-pillars.md), [WO-001](work-orders/WO-001-web-test.md)
 
@@ -246,6 +246,104 @@ Dr. Zenthraxa is never revealed.  That is set by Nathan: she is always in the sh
 
 ---
 
+## 4. Tall and low: what blocks a shot
+
+Set by Nathan on 2026-12-06, after a crate stack stopped his shot in the web test: "I think we should establish what items are tall, like the lockers, that block shots, and what are just small crates that shouldn't."
+
+* A tall piece stops a shot, both ways.  A low piece stops none.
+* His two examples are set: the lockers are tall, and small crates are low.
+* Every other row below is a proposal from Claudia for Nathan to adjust.  All nine room art sheets were opened again on 2026-12-06, and each piece was judged from its picture.
+* The test behind the proposal: a piece is tall when it stands about head high or higher and is solid enough to hide a person.  The test is an offer as well.
+* "Close call" marks a row that could go either way.
+* Height says nothing about steps.  A low piece can still block a step.
+* In the web test, seeing and shooting use one line, so a tall piece also hides what stands behind it.  That is the build's choice.
+* The web test follows this list from v0.1.10.  Its copy of the list is `prototype/web-test/src/data/props.ts`.  The "In the web test" column marks the pieces that build uses.
+
+### Tall: stops a shot
+
+| Piece | Sheet | What the art shows | In the web test |
+| --- | --- | --- | --- |
+| Lockers | 5 | Nathan's example of a tall piece.  A row of three full-height lockers. | Yes |
+| Column | 9 | A steel column from floor to ceiling. | Yes |
+| Tube station | 3 | Close call.  An upright tube sized for one person, so it stands over head height.  The tube is glass, with a steel frame and a capsule filling it. | Yes |
+| Tape library | 5 | A wall unit of drives and shelves, as high as a bookcase. | Cut, not placed |
+| Wardrobe | 4 | A full-height cabinet with two doors. |  |
+| Bunk | 4 | Two beds, one over the other, in a solid shell. |  |
+| Sample fridge | 4 | Close call.  Drawn with a full door and two shelves.  It could be read as a small counter fridge. |  |
+| Specimen tank | 4 | A tank on a machine base with a fan housing on top. |  |
+| Cone fireplace | 2 | A wide enamel cone with a flue that runs up to the ceiling. |  |
+| Fuel cells | 7 | Three upright cells in a steel rack. |  |
+| Cryo row | 8 | Three upright pods, each with a standing figure inside. |  |
+| Coolant tanks | 8 | Two big tanks joined by a pipe over the top. |  |
+| Crystal outcrop | 3 | Close call.  The longest spires look head high. |  |
+| Asteroid, large | 1 | Close call.  A cluster of boulders, pitched as the bigger blocker for breached rooms. |  |
+
+### Tall if it stands on the floor
+
+Six flat-fronted pieces could hang on a wall or stand on the floor, and which one is Nathan's to say (see "Wall pieces").  On a wall, the wall already stops the shot.  Standing on the floor, each is a panel about as high as a person, so it would be tall.
+
+| Piece | Sheet |
+| --- | --- |
+| Ray rack | 2 |
+| Monitors | 7 |
+| Theory board | 1 |
+| Viewscreen | 7 |
+| Fuse panel | 7 |
+| Dome window | 1 |
+
+### Low: a shot passes over it
+
+| Piece | Sheet | What the art shows | In the web test |
+| --- | --- | --- | --- |
+| Crate stack | 6 | Three cases, two on the floor and one on top, about waist high.  Claudia reads these as his "small crates."  This is the piece that stopped his shot in the web test. | Yes |
+| Cargo case | 5 | One case, knee high. | Yes |
+| Canisters | 6 | Close call.  Three cylinders with a beacon on top, drawn about chest high. | Yes |
+| Console | 5 | A desk-high console. | Yes |
+| Generator | 6 | A boxy machine about waist high. | Yes |
+| Fallen gear | 3 | A heap of kit on the floor. | Cut, not placed |
+| Footlocker | 4 | One case, knee high. |  |
+| Bedside table | 4 | A small round table. |  |
+| Lab terminal | 4 | A desk-high terminal with its screen on top. |  |
+| Instrument cart | 4 | An open cart with two shelves. |  |
+| Lounge table | 5 | A glass table with four stools. |  |
+| Command chair | 5 | Close call.  The shell of the egg chair stands about shoulder high. |  |
+| Lab bench | 5 | A counter with glassware on it. |  |
+| Cryo pod | 5 | One open pod, lying down. |  |
+| Examination table | 5 | A padded table.  The lamp arm above it is thin. |  |
+| Crew lamp | 6 | A small lamp. |  |
+| Loading cart | 6 | A flat cart with a push handle. |  |
+| Cargo net | 6 | A netted bundle of bales, about waist high. |  |
+| Pipe run | 6 | A bend of duct at floor level. |  |
+| Conversation pit | 2 | Sunken seating, below floor level. |  |
+| Bar | 2 | Close call.  The counter is waist high.  The bottle shelf behind it stands higher. |  |
+| Hi-fi console | 2 | A low sideboard. |  |
+| Fern | 2 | A potted plant, leafy and about chest high. |  |
+| Measuring stall | 1 | Open rails and a gauge post.  A shot passes between the rails. |  |
+| Rubble pile | 3 | A heap about knee high. |  |
+| Asteroid | 3 | Close call.  One boulder that fills a cell, about chest high. |  |
+| Console ring | 7 | A ring of desk-high consoles. |  |
+| Star map | 7 | A round table with a lit top. |  |
+| Big lamp | 7 | A lamp on a thin jointed arm. |  |
+| Instrument tray | 7 | A flat tray. |  |
+| Hay bale | 8 | One bale, knee high. |  |
+| Water trough | 8 | A low tub. |  |
+| Fence rail | 8 | Two posts and two rails, open between them. |  |
+| Sun lamp | 8 | A lamp head on a short stand. |  |
+
+### Pieces with no height to rule on
+
+| Kind | Pieces | Why |
+| --- | --- | --- |
+| Flat on the floor | Sheet 1: shag floor, grate floor, lit floor.  Sheet 2: hull breach, shag rug.  Sheet 3: teleporter pad, pit, spawner.  Sheet 6: floor arrows.  Sheet 7: catwalk grate.  Sheet 8: frosted floor, grass floor. | Nothing stands up from the floor. |
+| On a wall | Sheet 1: diplomas, recording window.  Sheet 3: secret door.  Sheet 4: wall chart.  Sheet 6: wall poster.  Sheet 8: observation window.  Sheet 9: tube light, window wall, vent wall, damaged wall. | The wall stops the shot already. |
+| Doors | Sheet 9: boss door, exit hatch. | A closed door stops a shot.  An open one does not. |
+| Overhead | Sheet 2: mirror ball. | It hangs from the ceiling, above a shot. |
+| Critters | Sheet 9: the running rat and the sitting rat. | They are not furniture. |
+
+The count: 14 tall, 6 tall if they stand on the floor, 34 low, and 27 with no height to rule on.  That is all 81 pieces on the nine sheets.
+
+---
+
 ## Outside this list
 
 The art inventory's other gaps are not room dressing: dice faces, card faces, the HUD, and fonts.
@@ -255,10 +353,12 @@ The art inventory's other gaps are not room dressing: dice faces, card faces, th
 * The look of the room kit itself, and whether first-drop room art is reused, restyled, or redrawn
 * Which room types the floor builder uses
 * Furniture sizes, to be checked against the HeroQuest sets
+* Which pieces are tall.  "Tall and low" holds a proposal for every piece, with the close calls marked.
 * The tile hazards in the pillars' suggestions: dark, sparking, venting gas, coolant flood, and a spilled-milk slick.  The token sheet already holds floor art for an oil slick, lava, ice, acid, a gas cloud, smoke, fire, and lightning.
 
 ## Change log
 
+* **v0.8, 2026-12-06.**  Nathan's call on cover: tall pieces, like the lockers, block shots, and small crates do not.  Added "Tall and low" with a proposed height for every piece on the nine room art sheets.  The lockers and the small crates are his.  The rest is a proposal for him to adjust.
 * **v0.7, 2026-12-06.**  Nathan's call after the web test: anything on a wall needs top-down art.  Added "Wall pieces" with the four pieces pulled from the web test, seven more drawn at the same angle, and six that are his to rule on.  His moving sun idea for lighting is recorded.
 * **v0.6, 2026-12-06.**  Nathan's call on the door lamps: two lamps in two positions, blue lit for open and red lit for closed.  His three lamp tiles are in the repo.  The questions about what the lamps mean and their colors are closed.
 * **v0.5, 2026-12-06.**  Nathan's call on doors: no open door gets drawn, and a dual light over the door shows its state.  The open door comes off the missing list.  Added "Door states."

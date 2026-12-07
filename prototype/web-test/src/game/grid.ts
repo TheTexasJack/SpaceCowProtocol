@@ -1,3 +1,4 @@
+import { isTall } from '../data/props';
 import type { LevelDef, PropDef } from '../data/types';
 
 export type Tile = 'void' | 'floor' | 'wall' | 'door';
@@ -12,6 +13,8 @@ export interface Prop {
   id: number;
   def: PropDef;
   cells: number[];
+  /** A tall piece stops a line of sight and a shot.  From the height table in props.ts. */
+  tall: boolean;
   /** True once its loot has been taken. */
   opened: boolean;
 }
@@ -92,7 +95,7 @@ export class Grid {
     }
 
     level.props.forEach((def) => {
-      const prop: Prop = { id: this.props.length, def, cells: [], opened: false };
+      const prop: Prop = { id: this.props.length, def, cells: [], tall: isTall(def.art), opened: false };
       for (let dy = 0; dy < def.h; dy += 1) {
         for (let dx = 0; dx < def.w; dx += 1) {
           const cell = this.index(def.x + dx, def.y - dy);
@@ -170,7 +173,7 @@ export class Grid {
     const tile = this.tileAt(x, y);
     if (tile === 'floor') {
       const prop = this.propOn(x, y);
-      return Boolean(prop && prop.def.blocksSight);
+      return Boolean(prop && prop.tall);
     }
     if (tile === 'door') {
       return !(this.doorOn(x, y) as Door).open;

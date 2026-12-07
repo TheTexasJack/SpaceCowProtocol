@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { WEB_TEST } from '../data/levels';
+import { PROP_HEIGHT } from '../data/props';
 import { STEPS_4 } from './grid';
 import { DEFAULT_FOG, World, type Actor, type FogMode, type GameEvent } from './world';
 
@@ -231,11 +232,23 @@ describe('the web test level', () => {
     expect(world.turn).toBe(0);
   });
 
-  test('behind the crate stack, the pistol has no line, and the rules say what is in the way', () => {
+  test('tall pieces stop a line and low pieces do not', () => {
+    // Nathan: "establish what items are tall, like the lockers, that block shots, and what are
+    // just small crates that shouldn't."
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    const tall = world.grid.props.filter((prop) => world.grid.opaque(prop.def.x, prop.def.y)).map((prop) => prop.def.art);
+    const low = world.grid.props.filter((prop) => !world.grid.opaque(prop.def.x, prop.def.y)).map((prop) => prop.def.art);
+    expect(tall.sort()).toEqual(['column', 'lockers', 'tube-station']);
+    expect(low.sort()).toEqual(['canisters', 'cargo-case', 'console', 'crate-stack', 'generator']);
+    // Every piece in the level has a row in the height table, and the table has no other answer.
+    WEB_TEST.props.forEach((prop) => expect(['tall', 'low']).toContain(PROP_HEIGHT[prop.art]));
+  });
+
+  test('the crate stack is small crates: the pistol shoots past it, and so do the Troopers', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
     world.grid.doors[0].open = true;
-    // The room is already cleared, as it was when Nathan found this.
+    // The room is already cleared, as it was when Nathan found the shot the crates blocked.
     world.actors.filter((a) => a.monster?.id === 'grey-drone').forEach((a) => (a.alive = false));
     const hero = world.hero;
     hero.x = 8;
@@ -248,23 +261,47 @@ describe('the web test level', () => {
     near.discovered = far.discovered = true;
     const pistol = hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
 
-    expect(world.validTargets(hero, pistol.uid)).toEqual([]);
-    expect(world.blockedTargets(hero, pistol.uid).sort()).toEqual([near.id, far.id].sort());
-    expect(world.whyNot(hero, pistol.uid, near.id)).toEqual({ text: 'No clear line.  The crate stack is in the way.', at: { x: 9, y: 1 } });
-    // The same crates stop the Troopers' shots at the hero.
-    expect(world.inReach(near.x, near.y, hero.x, hero.y, 5)).toBe(false);
-    expect(world.inReach(far.x, far.y, hero.x, hero.y, 5)).toBe(false);
-
-    // One step down, out from behind the crates, and both lines are clear both ways.
-    hero.y = 2;
+    // Right behind the crates, where he stood.  The line is clear both ways.
     expect(world.validTargets(hero, pistol.uid).sort()).toEqual([near.id, far.id].sort());
     expect(world.blockedTargets(hero, pistol.uid)).toEqual([]);
     expect(world.whyNot(hero, pistol.uid, near.id)).toBeNull();
     expect(world.inReach(near.x, near.y, hero.x, hero.y, 5)).toBe(true);
+    expect(world.inReach(far.x, far.y, hero.x, hero.y, 5)).toBe(true);
 
     // Too far is its own answer.
     hero.x = 3;
+    hero.y = 2;
     expect(world.whyNot(hero, pistol.uid, near.id)?.text).toBe('Out of reach.  The Ray Pistol reaches 6 cells and that is 9.');
+  });
+
+  test('behind the lockers, the pistol has no line, and the rules say what is in the way', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const drones = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    drones.slice(1).forEach((a) => (a.alive = false));
+    const drone = drones[0];
+    const hero = world.hero;
+    // The lockers cover columns 6 and 7 of rows 8 and 9.  The hero is on one side, the Drone on the other.
+    hero.x = 5;
+    hero.y = 9;
+    drone.x = 8;
+    drone.y = 9;
+    drone.discovered = true;
+    const pistol = hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
+
+    expect(world.validTargets(hero, pistol.uid)).toEqual([]);
+    expect(world.blockedTargets(hero, pistol.uid)).toEqual([drone.id]);
+    expect(world.whyNot(hero, pistol.uid, drone.id)).toEqual({ text: 'No clear line.  The lockers are in the way.', at: { x: 6, y: 9 } });
+    // The same lockers stop a shot coming the other way.
+    expect(world.inReach(drone.x, drone.y, hero.x, hero.y, 5)).toBe(false);
+
+    // One row down, clear of the lockers, and the line is open both ways.
+    hero.y = 10;
+    drone.y = 10;
+    expect(world.validTargets(hero, pistol.uid)).toEqual([drone.id]);
+    expect(world.blockedTargets(hero, pistol.uid)).toEqual([]);
+    expect(world.whyNot(hero, pistol.uid, drone.id)).toBeNull();
+    expect(world.inReach(drone.x, drone.y, hero.x, hero.y, 5)).toBe(true);
   });
 
   test('a diagonal step is one move, and the enemies step on the diagonal too', () => {

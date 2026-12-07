@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.13
+**Document version:** v0.14
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.14 | 2026-12-06 | Nathan's call on cover, added to "Sight and fog": tall pieces, like the lockers, block shots, and small crates do not. |
 | v0.13 | 2026-12-06 | Nathan's calls after playing v0.1.7, in "Board and cards": stats show as numbers and Body is no longer spread across boxes, the shield holds Defend dice, the cards use the blank card with the shield cut out and laid on, and a right click opens a card, gear cards included. |
 | v0.12 | 2026-12-06 | Nathan's calls on the hero's card, added to "Board and cards": the hero card is also a place to store other info, Mind points stay, the card in the hand stays lean, and clicking it opens a dossier whose frame Nathan is drawing.  Three new open items follow from it. |
 | v0.11 | 2026-12-06 | Nathan's calls on the enemy row and on difficulty.  "Board and cards": the row shows who is in the room, and an enemy that is not visible gets an unknown card, a card turned over, that changes to the correct card when revealed.  New "Difficulty": one pass once more of the enemies are in. |
@@ -62,6 +63,12 @@ Set by Nathan on 2026-12-06: "We'll want a LOS that had a FOG reveal, but then a
   * In line of sight: fully lit.
   * Explored and out of line of sight: shown under a shade.
 * His example is a shot from a classic roguelike: black where the map is unexplored, dim where it has been explored, and lit around the player.
+
+Set by Nathan on 2026-12-06, on cover: "I think we should establish what items are tall, like the lockers, that block shots, and what are just small crates that shouldn't."
+
+* Tall furniture blocks shots.  Low furniture does not.
+* The lockers are tall.  Small crates are low.
+* A proposed height for every other piece is in [room-asset-list.md](room-asset-list.md) under "Tall and low."  It is a proposal for Nathan to adjust.
 
 ### Difficulty
 

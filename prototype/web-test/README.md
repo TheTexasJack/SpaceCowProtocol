@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.9 (first playable, with eight rounds of changes)
+**Version:** v0.1.10 (first playable, with nine rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -26,7 +26,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Opening a card.**  Set by Nathan: a right click opens a card.  The hero's card opens the dossier, the hero's full sheet, on Nathan's wide panel.  A gear card or an enemy's card opens large on his tall frame, with its numbers, what it does, and its flavor text.  The open space under that text is for more lore later.  Any click, a right click or Esc puts it away.
 * **Using a card.**  Press a card and drag.  The card stays by the hand and an arrow runs from it to the pointer.  The tip of the arrow is the placement point: put it on a target and let go.  Valid targets get a ring while the card is held, and the arrow takes the ring's color when it is on one.  The backup works too: click a card, then click the target.  Esc or a right click puts the card back.  Letting go on nothing costs no turn.
 * **Bump to fight.**  Walking into an enemy is a melee attack with the card marked BUMP.
-* **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Tall furniture blocks the line both ways: the crate stack, the lockers and the column stop the hero's shots and the Greys' shots alike.  While a ranged card is held, an enemy in reach with no clear line wears a grey "no" sign in place of a ring.  Point at it and the board draws a red line to whatever is in the way, and the hint names it.  Letting go there costs no turn.
+* **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Set by Nathan: tall furniture, like the lockers, blocks the line, and small crates do not.  The lockers and the column stop the hero's shots and the Greys' shots alike.  The crate stack in the corridor stops neither.  While a ranged card is held, an enemy in reach with no clear line wears a grey "no" sign in place of a ring.  Point at it and the board draws a red line to whatever is in the way, and the hint names it.  Letting go there costs no turn.
 * **The rat.**  While the rat is out and within the pistol's reach, it gets a ring like any other target.  The shot rolls the pistol's dice and costs the turn.  A hit sends the rat bolting.  Nothing is gained either way.
 * **Healing.**  Drop the Health Canister on the hero's head or on the hero's card.  It is used up.
 * **Loot.**  Walk into the cargo case in the corridor to open it.  The card inside flies into the hand.
@@ -81,7 +81,8 @@ None of these are approved.  Each one is a default picked so the build could be 
 | Which card back | `card-back-2.png`, the alien, for every unknown enemy.  Nathan named it.  One back for every kind of enemy is the build's choice. | `tools/slice-art.mjs`, `card-back-enemy` |
 | How a face-down card arrives | Dealt in from above the row, never from the board, so the enemy's place stays unknown | `src/view/enemyRow.ts`, `dealUnknown` |
 | Clicking a face-down card | Shows the back large with "Unknown" under it | `src/view/GameScene.ts`, `showUnknown` |
-| Cover | Tall furniture stops shots both ways.  Which pieces count as tall is set per piece with `blocksSight`. | `src/data/levels.ts`, `props` |
+| Which pieces are tall | Nathan set the rule and two examples: the lockers are tall and small crates are low.  The rest is the build's proposal: the column, the tube station and the tape library are tall, and the crate stack, cargo case, canisters, console, generator and fallen gear are low.  The full list for every piece of room art is in [room-asset-list.md](../../docs/room-asset-list.md) under "Tall and low." | `src/data/props.ts`, `PROP_HEIGHT` |
+| Cover and sight | A tall piece stops a shot both ways.  Seeing and shooting use one line, so it also hides what stands behind it. | `src/game/grid.ts`, `opaque` |
 | Showing a blocked shot | A grey "no" sign on the enemy, a red line to the blocker, and the reason in the hint and the log | `src/view/board.ts`, `showTargets` and `showStop` |
 | The hand strip | 284 px tall on the 1080 px canvas, so a card at rest fits whole.  The board gives up 58 px for it. | `src/view/theme.ts`, `HAND_H` |
 | A diagonal step past a wall corner | Allowed, the same as the bump.  Nathan's call names the bump.  Letting the step through as well is Claudia's reading. | `src/game/world.ts`, `step` |
@@ -187,6 +188,14 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **The shield stays.**  Nathan: "The shield is good for defend dice.  I like that.  so maybe we use the blank card but cut out that shield and use it."  Every full card is now on the blank card front, and the shield is cut out of the other template and laid on.
 * **Right click opens a card.**  Nathan: "lets set right click to open the cards, this will allow us to then open up gear cards too.  We can then add some flavor text to them later for more lore."  Gear cards open now, on his tall frame, and so do enemy cards.
 * **The dossier.**  Nathan: "The expanded dossier is very good."  It is unchanged.
+
+## Changes in v0.1.10
+
+* **Tall and low.**  Nathan: "I think we should establish what items are tall, like the lockers, that block shots, and what are just small crates that shouldn't."  Each kind of piece now has a height, in one table.  A tall piece stops a shot and a low piece does not.
+* **The crate stack is low.**  It is three cases, about waist high, and the build reads it as his "small crates."  A shot from right behind it now reaches the Troopers, and their shots reach the hero there.  The corridor has no cover any more.
+* **The tube station is tall.**  It stands in a corner, so no shot in this level changes.
+* **The list.**  A proposed height for every piece of room art is in [room-asset-list.md](../../docs/room-asset-list.md) under "Tall and low," for Nathan to adjust.
+* **A small fix.**  The hint used to say "The lockers is in the way."  It says "are" now.
 
 Noted for later and not built:
 

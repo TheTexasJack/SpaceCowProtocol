@@ -301,7 +301,12 @@ export class World {
       return { text: `Out of reach.  The ${card.gear.name} reaches ${reach} cells and that is ${distance}.`, at: null };
     }
     const stop = this.grid.blocker(user.x, user.y, target.x, target.y);
-    return stop ? { text: `No clear line.  The ${stop.name} is in the way.`, at: { x: stop.x, y: stop.y } } : null;
+    if (!stop) {
+      return null;
+    }
+    // "The lockers are in the way."  "The column is in the way."
+    const verb = stop.name.endsWith('s') ? 'are' : 'is';
+    return { text: `No clear line.  The ${stop.name} ${verb} in the way.`, at: { x: stop.x, y: stop.y } };
   }
 
   /** Enemies inside a ranged card's reach whose line is blocked.  The board marks them. */

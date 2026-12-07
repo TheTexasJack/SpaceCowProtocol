@@ -81,7 +81,10 @@ export interface MonsterDef {
   flavor: string;
 }
 
-/** A piece of furniture or dressing that sits on floor cells. */
+/**
+ * A piece of furniture or dressing that sits on floor cells.  Whether it stops a line of sight
+ * and a shot comes from its height, which is set for each kind of piece in props.ts.
+ */
 export interface PropDef {
   art: string;
   /** Left cell and bottom cell of its footprint. */
@@ -93,7 +96,6 @@ export interface PropDef {
   /** Width on screen, in cells.  Defaults to the footprint width. */
   drawW?: number;
   blocksMove: boolean;
-  blocksSight: boolean;
   /** Gear ids handed over when a hero bumps it.  It opens once. */
   loot?: string[];
   /** Name used in the message log. */

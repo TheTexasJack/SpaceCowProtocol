@@ -26,11 +26,12 @@ The web test has a test bot that plays 400 games in about a second (`npm test --
 | v0.1.3 | Diagonal steps, one move each, enemies too | The Greys close in along the diagonal and arrive sooner | The bot wins 80 games in 100 with diagonals and 85 without, both with whole-room fog |
 | v0.1.4 | The fog lifts by line of sight | A Grey wakes when the hero sees it.  The corridor Troopers come into view one after the other, so the hero often shoots first. | The bot wins 92 in 100, against 80 with whole-room fog.  It loses 34 games in 400 in the corridor, against 82. |
 | v0.1.5 | Face-down cards for unseen enemies in the room | The player knows how many enemies are in the room before seeing them.  No rule of the fight changed. | The bot is unchanged.  It does not read the row. |
+| v0.1.10 | Small crates stop no shot.  Nathan's call: tall pieces, like the lockers, block shots, and small crates do not. | The crate stack in the corridor is low now, so the corridor has no cover.  The hero can shoot the Troopers from behind the crates, and the Troopers can shoot the hero there. | The bot is unchanged: 92 in 100 by line of sight and 80 in 100 with whole-room fog.  It never fought from behind the crates, so it says nothing about how the hall feels without them. |
 
 ## Levers noted along the way
 
 These are ideas for the pass.  None is built.
 
 * Wake a whole room when its door opens, and keep its enemies hidden until they are seen.  This would give the corridor fight back the pressure it had with whole-room fog.
-* Whether tall furniture blocks shots.  If only walls and doors block, the Troopers shoot past the crates too.
+* Cover in the corridor.  Since v0.1.10 nothing there stops a shot.  One tall piece in the corridor would give the hall its cover back.
 * Grey Trooper numbers: 3 body, 3 attack dice, reach 5, 2 defend dice.  They were picked for the web test.
