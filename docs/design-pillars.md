@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.3
+**Document version:** v0.4
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.4 | 2026-12-06 | Nathan's calls on combat and the inventory limit, added to "Board and cards": drag gear to the target for ranged and for melee, bumping heads is a direct melee exchange, and inventory has no limit beyond what the screen art keeps readable. |
 | v0.3 | 2026-12-06 | Added "Board and cards," set by Nathan: a basic field of head icons, the hero as the player's hand with a stack of cards trailing off it, no deck, drag a card to use it, and discovered enemies along the top.  New open items and offers follow from it. |
 | v0.2 | 2026-12-05 | There are many cows, and the text now says so.  Open items updated for the lore spine: hero names are set, and Dr. Zenthraxa is the story boss and is never faced. |
 | v0.1 | 2026-12-05 | First write-up of every decision locked in the kickoff session. |
@@ -79,6 +80,9 @@ Set by Nathan on 2026-12-06.
 * There is no deck.
 * "Heroquest had spells, treasure cards and later, we can add other things as we see fit."
 * To use a card, drag it to where you want to use it.  A potion goes on your own hero to heal, or on something else to heal that.
+* This makes combat easy.  For anything ranged, drag the gear to the target.  The same goes for melee.
+* "Bump heads and it's a direct melee exchange."
+* Inventory has no limit.  A player should not end up with too much.  If one does, the cap is what the screen art demands to stay readable.
 * Party size is one at the start.
 * To oppose the hand, all discovered enemies could sit at the top, like an enemy deck.  Click an enemy's card to learn about that enemy.
 * Slay the Spire is a good guide for how this handles.  It is a reference for feel only, and everything in the game stays original.
@@ -131,7 +135,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Stats for heroes and monsters
 * Monster names.  Hero names are set in [roster.md](roster.md), and the story is set in [lore-spine.md](lore-spine.md).
 * Scope of the web test
-* How many cards a hero can hold
+* Which melee gear a bump uses when the hero holds more than one
 * Whether using a card costs a step
 * Whether there is a second way to play a card besides dragging, and how valid targets are shown
 * Whether the enemy row holds one card per kind of enemy or one card per enemy
@@ -151,6 +155,7 @@ Offers that build on "Board and cards."  Each one is optional.
 * **One enemy card per kind,** with a count on it.  A field of Grey Drones becomes one card.
 * **Gear stays, one-shots leave.**  A weapon or a suit stays in the stack when used.  A potion leaves the stack when used.
 * **A card costs a step.**  Using a card moves the world forward like any other step.
+* **A readied weapon.**  The melee card nearest the hero in the stack is the one a bump uses.  Reordering the stack changes it.
 
 Two approved rules already fit the stack:
 
