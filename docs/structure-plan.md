@@ -19,7 +19,7 @@
 
 * The web test is at v0.1.12: one room and a corridor, one hero, two kinds of Grey, the hand of cards, fog by line of sight, and cover.
 * The pillars hold the 2026-12-07 design: card kinds, charges, ranks, Mind and Body as levels, doors, patrols, being engaged, traps, the base, the cow tally, and quests.
-* WO-001 exists to decide the engine.  That call has not been written down.
+* The engine is decided: the web, on Phaser 4 and TypeScript.
 
 ## The idea behind the order
 
@@ -32,7 +32,7 @@ Rules first, then places, then things to put in them.  Each stage can be played 
 Decide whether the game stays on the web build.  Everything after this is built on the answer.
 
 * Nathan, 2026-12-07: the web test "felt good," he has no desire for Steam, and itch.io is a maybe.
-* The recommendation given to him is to stay on Phaser 4 and TypeScript.  He has not confirmed it.
+* Decided by Nathan, 2026-12-07: "We stick with web.  Phaser 4 and Typescript."  This stage is done.
 * One check is left from his side: that the build with real sound does not bog down a simple machine.
 
 ## At the end of every stage
@@ -87,7 +87,6 @@ The trap mini game, the livelier schedules (inspections, the mess hall, wanderin
 
 | Decision | Holds up |
 | --- | --- |
-| The engine call | Everything |
 | Which hero sits in which pair, and who has powers | Stage 4, and the character select |
 | What each rank gives | The Command desk in Stage 3 |
 | The Mind or Body level each thing needs | Stage 4 |

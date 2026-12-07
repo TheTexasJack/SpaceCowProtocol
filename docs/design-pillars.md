@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.31
+**Document version:** v0.32
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.32 | 2026-12-07 | Nathan's call on the engine: the game stays on the web, on Phaser 4 and TypeScript.  The end goal is friends and family. |
 | v0.31 | 2026-12-07 | Nathan's words on the engine, added to "Engine": the web test felt good, no desire for Steam and itch.io maybe, a low-end test machine, ElevenLabs for voices, sounds, and music, and optimization and clean up passes.  The engine for the real build is recommended and not yet confirmed. |
 | v0.30 | 2026-12-07 | Nathan's answers, added to "The book, translated": the cow tally is the zone marker and rescuing all the cows is the goal, what engaged means and what breaks it, rooms reset and floors repopulate, vendor stock and buying back, and what treasure cards are.  Quest rewards and the repopulation time go to the balance pass.  Six open items are answered. |
 | v0.29 | 2026-12-07 | Nathan's idea for quests, added to "The book, translated": objectives to do while rescuing a cow, which also help tell the story. |
@@ -425,7 +426,8 @@ Set by Nathan on 2026-12-07:
 * On Godot: "Since I don't have experience here, I'll have to lean on your expertise.  If it might be better in the end, sure, now is the time."
 * Upkeep: "We need to think about optimization passes and code clean up."
 * Other AI can be used for code validation, and not only as helpers.
-* The engine for the real build is not confirmed.  The recommendation given to him is to stay on Phaser 4 and TypeScript.
+* The call: "We stick with web.  Phaser 4 and Typescript.  If we find something that works better as we go, I'll tell you."
+* The end goal: "Friends and family.  If we have a decent polished product in the end, we'll consider Itch.io or our own private site."
 
 ### Relationship to Alpha2-Roger
 
