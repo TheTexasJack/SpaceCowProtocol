@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.15
+**Document version:** v0.16
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.16 | 2026-12-07 | Nathan's first pass at translating the book into the roguelite, added as "The book, translated": card kinds, what the book's actions become, containers and loot, credits, powers, doors, movement, teleporters and the hub, monsters, hazards and active effects, traps, and stealth.  One open item is answered (credits do not drop on death), and new open items follow. |
 | v0.15 | 2026-12-06 | Nathan's call on showing cover, added to "Sight and fog": holding X puts a glowing outline on every item that blocks shots. |
 | v0.14 | 2026-12-06 | Nathan's call on cover, added to "Sight and fog": tall pieces, like the lockers, block shots, and small crates do not. |
 | v0.13 | 2026-12-06 | Nathan's calls after playing v0.1.7, in "Board and cards": stats show as numbers and Body is no longer spread across boxes, the shield holds Defend dice, the cards use the blank card with the shield cut out and laid on, and a right click opens a card, gear cards included. |
@@ -32,7 +33,7 @@
 
 ### Premise
 
-A silly space alien and cow game.  Cows go missing, and rescuing them is the point of the game.  There are many cows.  It started from HeroQuest-style mechanics and has become a roguelike: HeroQuest's combat dice math, search actions, rooms revealed through fog of war, card feel, and the shop between adventures carry over.
+A silly space alien and cow game.  Cows go missing, and rescuing them is the point of the game.  There are many cows.  It started from HeroQuest-style mechanics and has become a roguelike: HeroQuest's combat dice math, search actions, rooms revealed through fog of war, card feel, and the shop between adventures carry over.  How the search actions carry over was set on 2026-12-07: see "The book, translated."
 
 ### Core loop
 
@@ -88,7 +89,8 @@ No game master.  The PC runs every enemy through enemy AI.
 
 * On death, the hero's gear stays on the floor where they died.  Something spawns with the corpse to guard it.
 * The hero is cloned and goes again.  The cloner lives at the Shop, so every death routes back through the store to re-gear.
-* Tube stations unlock before boss doors and at milestone floors.  Each dive starts from the deepest unlocked station.
+* Tube stations unlock before boss doors and at milestone floors.  Each dive starts from the deepest unlocked station.  Since 2026-12-07 a teleporter opens a panel to pick where to go: see "The book, translated."
+* Credits do not drop when the hero dies.  The base gear stays with the hero too.  Set on 2026-12-07: see "The book, translated."
 * The tube does not carry livestock.  Once the hero has a cow, they walk it out.
 * Basic starter gear is free and has no resale value, so a hero is never stuck without equipment.
 * Saving at any time is supported.  A death still respawns the hero without their gear.
@@ -151,6 +153,91 @@ Set by Nathan on 2026-12-06.
 * Nathan drew panel frames that match the card, for menus and expanded cards.  The dossier and the opened cards sit on them.
 * Slay the Spire is a good guide for how this handles.  It is a reference for feel only, and everything in the game stays original.
 
+### The book, translated
+
+Set by Nathan on 2026-12-07.  He called it a ramble that gives direction, and he is going through the book to translate the rest.  Ideas he called a draft are marked as drafts.  Nothing in this section has been added to or filled in.
+
+"The main focus is roguelite and we'll step away from the weird roll to move stuff."
+
+What the book has, to carry across:
+
+* A quest map, quest notes, an entrance, and an exit.
+* Cards: treasure, gear, monster, abilities, and evil abilities.
+* Abilities are powers and spells.  "Only certain heroes have access to these.  Those that don't get bonuses in other ways to offset."
+* Evil abilities are random events that happen.
+* "Everything has a card."
+
+What the book's actions become:
+
+* Attack is already done.  "There is no ranged melee, just ranged."
+* Casting a spell becomes ranged attacks and powers.
+* Searching for treasure becomes unlocking things.  "There is no 'just search' ability."
+* Searching for secret doors becomes secrets: "the ole' secret wall button or illusionary walls."
+* Searching for traps: anyone can search, and only the right gear will work.  Some heroes get an advantage: "scouts get to bypass the mini game we come up with."
+* Disarming a trap needs a tool kit and an unlock mechanic.  "I prefer skill over dice rolls, we'll think of an appropriate method."
+* "We get to remove a lot of these and replace them with roguelite abilities."
+
+Containers and loot:
+
+* Lockers, chests, and the like become containers.
+* Containers can be trapped, and that happens more and more as the hero goes down.
+* The Scout can disarm, and there might be a disarm trap spell.
+* Rarely, a monster has gear.  The monster gets to use that item.
+* The player can see that a monster has it.  "Maybe the card is under their card in a stack that the player can click to say 'oooh, he has a nice laser!'"
+* Loot can hold teleport location unlocks.
+
+Credits:
+
+* The hero gets credits for each monster killed.  "They don't pick it up, they just get it."
+* Credits do not drop when the hero dies.
+* The rest of the hero's gear drops on death, except the base gear.
+
+Powers:
+
+* Ability and power users pick their powers when the player selects the character.
+* There are none yet.  "We'll test and set that up later."
+
+Doors:
+
+* In the book every door starts closed and stays open once it is opened.  Here there is a way to close a door.
+* "Once spotted, enemies who have a mind of 2 or more can open them.  Which suggests some enemies have a mind of 1."
+* Monsters grouped in certain areas, like bathrooms and game rooms, might prefer their doors closed.  "If you open a door and do not disturb them for whatever reason, someone will come over to close the door."
+
+Movement:
+
+* Dice do not control movement.  "That's our action trigger."
+* Each hero gets a movement skill.  It is one of the ways to give buffs.
+* Draft idea: the Scout might move two squares per turn for a short time.
+
+Teleporters and the hub:
+
+* Stepping on a teleporter opens a panel to pick where to go.  It shows every floor and location the player has unlocked.
+* The main adventure hub needs a name.  "Like store, armory, command, we'll spit ball this."
+* Some rare locations may have special teleports later.
+
+Monsters:
+
+* Some monsters patrol.  The map spawn decides which, and a patrol follows basic logic, not a random design.
+* Monsters do not search, do not use secret doors, and do not share a square.
+
+Hazards and active effects:
+
+* Hazards are events that occasionally happen.  The book's Chaos-style spells live here as random events.
+* Active effects are cards that stack near the hero.
+* Some carry timers and expire, like a temporary effect or a debuff.  Some are environmental, like poison clouds or a meteor storm.  "We'll work through these."
+
+Traps:
+
+* Damage: the trap hurts the hero.
+* Alert: nearby enemies head that way.  If there are none, some spawn in the fog.
+* Teleport: the trap sends the hero to a random spot on the map.  At higher levels it sends the hero across floors.
+
+Stealth:
+
+* Stealth can be a thing, as an ability, as gear, or as both.
+* "You use it and it's temp, no sneaking stealth through the map."
+* Who gets it, and from what, gets balanced later.
+
 ### Sound
 
 Sound sells the world.  Nathan's list:
@@ -190,7 +277,6 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 ## Open
 
 * What happens on a second death before the first gear pile is recovered
-* Whether currency drops with the gear
 * Cow cadence tuning
 * Final floor depth and the big boss.  The big boss is someone other than Dr. Zenthraxa, who is the story boss and is never faced.
 * "Alien orcs": the Greys reworked, or a separate brute race
@@ -202,8 +288,18 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Which melee gear a bump uses when the hero holds more than one
 * How valid targets are shown while a card is dragged
 * What an enemy's card does when its count reaches zero: fly off, vanish, or shrink
-* What Mind does, and each hero's Mind number
-* The name of the currency
+* What Mind does for a hero, and each hero's Mind number.  For enemies, a Mind of 2 or more opens doors, so each monster needs a Mind number too.
+* The name of the currency.  Nathan wrote "credits" in his own words on 2026-12-07.
+* The name of the main adventure hub
+* What "level up" in the core loop means
+* What the hub sells, and what is only ever found
+* What a rescued cow earns the hero
+* Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
+* The trap and unlock mini game, and the tool kit
+* Each hero's movement skill
+* Who gets stealth, and from what
+* How the active effects cards work
+* How a monster that carries gear shows in the enemy row, where one card stands for every monster of a kind
 * The shape of the dossier frame: on its side like a folder, or upright like a card
 
 ---
