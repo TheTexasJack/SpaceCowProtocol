@@ -119,6 +119,18 @@ Checked on 2026-12-06:
 * The run is six poses with in-between frames.  The largest step is from frame 08 to frame 09, where the stretched body gathers.
 * In frame 08 the hind leg blends into the base of the tail for that one frame.  At board size it does not show.
 
+## Title screen: logo frames and poster (31 files, added 2026-12-07)
+
+The logo frames are in `art/source/SpaceCow-Logo-Frames/`: everything from Nathan's `SpaceCow-Logo-Frames.zip`, unpacked and unchanged.  The poster is in `art/source/`.
+
+| File | What it is |
+| --- | --- |
+| `SpaceCow-Logo-Frames/Scan/Scan-01.png` to `Scan-15.png` | "The SpaceCow Protocol" logo with a band of light crossing it from left to right.  Each frame is 2048 by 682 px with a transparent background. |
+| `SpaceCow-Logo-Frames/Twinkle/Twinkle-01.png` to `Twinkle-15.png` | The same logo with small sparkles coming and going across it.  Same size. |
+| `Retro Space Heroes Against the Void.png` | The title poster, 1672 by 941 px, no transparency.  Four heroes on the right in front of a red sun, four enemies behind them, and Dr. Zenthraxa in silhouette.  The left third is open sky, which Nathan left for the menu. |
+
+Checked on 2026-12-07: all thirty frames are the same size, the logo's outline is the same pixel for pixel in every frame, and frames 01 and 15 of both sets are the same resting logo, so each set loops cleanly and the two can follow one another.
+
 ## Goo Cube (1 file, added 2026-12-06)
 
 In `art/source/`, unchanged, under Nathan's file name.  The name has spaces in it.
