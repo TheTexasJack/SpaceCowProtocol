@@ -25,7 +25,16 @@ export interface HandHost {
   /** The actor under a point on the screen, or null. */
   targetAt(x: number, y: number): number | null;
   use(cardUid: number, targetId: number): void;
-  showTargets(ids: number[], color: number): void;
+  /** Enemies the card reaches but cannot hit, because something stands in the line. */
+  blockedTargets(cardUid: number): number[];
+  /**
+   * Why the card cannot be used on this actor, in a few words, or null.  The board points at
+   * whatever is in the way for as long as the answer stands.  Pass null to take that away.
+   */
+  explain(cardUid: number, targetId: number | null): string | null;
+  /** A card was let go on something it cannot be used on.  Says why, where the player is looking. */
+  refuse(targetId: number, why: string): void;
+  showTargets(ids: number[], color: number, blocked?: number[]): void;
   hoverTarget(id: number | null): void;
   clearTargets(): void;
   heroInfo(): void;
@@ -64,6 +73,9 @@ export class HandView {
   /** The targets the held card can be used on. */
   private valid: number[] = [];
   private validColor: number = COLOR.mustard;
+  /** The hint for the held card, and the reason shown in its place while the arrow is on a target it cannot take. */
+  private baseHint: string | null = null;
+  private why: string | null = null;
   private readonly onMove: (pointer: Phaser.Input.Pointer) => void;
   private readonly onUp: (pointer: Phaser.Input.Pointer) => void;
   private readonly onDown: (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => void;
@@ -240,8 +252,16 @@ export class HandView {
   /** Points the arrow at the pointer and lights up the target under it. */
   private aim(pointer: Phaser.Input.Pointer): void {
     const target = this.targetUnder(pointer);
+    const ok = target !== null && this.valid.includes(target);
     this.host.hoverTarget(target);
-    this.arrow.aim(pointer, target !== null && this.valid.includes(target));
+    this.arrow.aim(pointer, ok);
+    // Over an enemy the card cannot reach or cannot hit, the hint says why and the board shows it.
+    const held = this.dragging ?? this.selected;
+    const why = held && target !== null && !ok ? this.host.explain(held.uid, target) : held ? this.host.explain(held.uid, null) : null;
+    if (why !== this.why) {
+      this.why = why;
+      this.host.hint(why ?? this.baseHint);
+    }
   }
 
   private targetUnder(pointer: Phaser.Input.Pointer): number | null {
@@ -267,14 +287,19 @@ export class HandView {
       this.arrow.hide();
       entry.outline.setVisible(false);
       this.entries[0].outline.setVisible(false);
+      const target = this.targetUnder(pointer);
+      const why = target !== null ? this.host.explain(entry.uid, target) : null;
       this.host.clearTargets();
       this.host.hint(null);
-      const target = this.targetUnder(pointer);
+      this.why = null;
       if (target !== null && this.host.validTargets(entry.uid).includes(target)) {
         this.host.use(entry.uid, target);
       } else {
         this.sound.cardBack();
         this.layout(true);
+        if (target !== null && why) {
+          this.host.refuse(target, why);
+        }
       }
       return;
     }
@@ -295,23 +320,27 @@ export class HandView {
   private showTargets(entry: Entry): void {
     const heal = entry.card?.gear.effect.type === 'heal';
     const targets = this.host.validTargets(entry.uid);
+    const blocked = this.host.blockedTargets(entry.uid);
     const color = heal ? COLOR.green : COLOR.mustard;
     this.valid = targets;
     this.validColor = color;
-    this.host.showTargets(targets, color);
+    this.host.showTargets(targets, color, blocked);
     // The arrow starts at the top edge of the card's held place.
     const index = this.entries.indexOf(entry);
     this.arrow.show({ x: this.slotX(index), y: ARMED_Y - (CARD_H * ARMED) / 2 + 6 }, color);
-    this.aim(this.scene.input.activePointer);
     // The hero's card glows too when the held card can land on the hero.
     this.entries[0].outline.setVisible(targets.includes(this.hero.id));
-    this.host.hint(
-      targets.length === 0
-        ? 'Nothing in reach for that card.'
-        : this.dragging
+    this.baseHint =
+      targets.length > 0
+        ? this.dragging
           ? 'Point the arrow at a ringed target and let go.'
-          : 'Click a ringed target.  Esc cancels.',
-    );
+          : 'Click a ringed target.  Esc cancels.'
+        : blocked.length > 0
+          ? 'No clear line from here.  Point at a crossed-out enemy to see what is in the way.'
+          : 'Nothing in reach for that card.';
+    this.why = null;
+    this.host.hint(this.baseHint);
+    this.aim(this.scene.input.activePointer);
   }
 
   private select(entry: Entry | null): void {
@@ -337,8 +366,12 @@ export class HandView {
       this.select(null);
       this.host.use(entry.uid, target);
     } else {
+      const why = this.host.explain(entry.uid, target);
       this.sound.cardBack();
       this.cancel();
+      if (why) {
+        this.host.refuse(target, why);
+      }
     }
   }
 
@@ -456,7 +489,7 @@ export class HandView {
       const now = this.host.validTargets(held.uid);
       if (now.length !== this.valid.length || now.some((id, index) => id !== this.valid[index])) {
         this.valid = now;
-        this.host.showTargets(now, this.validColor);
+        this.host.showTargets(now, this.validColor, this.host.blockedTargets(held.uid));
         this.aim(this.scene.input.activePointer);
       }
     }

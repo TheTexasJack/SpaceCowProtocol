@@ -154,7 +154,10 @@ export class GameScene extends Phaser.Scene {
         validTargets: (uid) => this.targetsFor(uid),
         targetAt: (x, y) => this.board.actorAt(x, y) ?? (this.board.ratAt(x, y) ? RAT_TARGET : null),
         use: (uid, target) => void this.useCard(uid, target),
-        showTargets: (ids, color) => this.board.showTargets(ids, color),
+        blockedTargets: (uid) => this.world.blockedTargets(this.world.hero, uid),
+        explain: (uid, target) => this.explain(uid, target),
+        refuse: (target, why) => this.refuse(target, why),
+        showTargets: (ids, color, blocked) => this.board.showTargets(ids, color, blocked),
         hoverTarget: (id) => this.board.hoverTarget(id),
         clearTargets: () => this.board.clearTargets(),
         heroInfo: () => this.showInfo(heroSpec(this.world.hero.hero!, this.world.hero.body)),
@@ -300,8 +303,11 @@ export class GameScene extends Phaser.Scene {
         this.fog = this.fog === 'room' ? 'sight' : 'room';
         this.hand.cancel();
         this.side.log(
-          this.fog === 'room' ? 'Fog now lifts a whole room at a time.' : 'Fog now lifts by line of sight.  Furniture hides what is behind it.',
+          this.fog === 'room'
+            ? 'Fog now lifts a whole room at a time.'
+            : 'Fog now lifts by line of sight.  Bright cells are in view from where the hero stands.  Shaded cells are out of view, and out of the line of fire.',
           'system',
+          'fog',
         );
         this.softFog = true;
         void this.play(this.world.setFog(this.fog)).then(() => {
@@ -340,6 +346,23 @@ export class GameScene extends Phaser.Scene {
       targets.push(RAT_TARGET);
     }
     return targets;
+  }
+
+  /** Why a held card cannot be used on an actor.  The board points at whatever blocks the shot. */
+  private explain(uid: number, targetId: number | null): string | null {
+    const why = targetId === null || targetId === RAT_TARGET ? null : this.world.whyNot(this.world.hero, uid, targetId);
+    this.board.showStop(why?.at ?? null);
+    return why?.text ?? null;
+  }
+
+  /** A card was let go on an enemy it cannot be used on.  No turn is spent, and the reason stays in the log. */
+  private refuse(targetId: number, why: string): void {
+    const target = this.world.actors[targetId];
+    if (target) {
+      this.board.float(target.x, target.y - 0.3, why.startsWith('No clear line') ? 'NO LINE' : 'NO', FLOAT.miss);
+    }
+    this.sfx.bump();
+    this.side.log(why, 'system', 'refused');
   }
 
   private async useCard(uid: number, targetId: number): Promise<void> {
@@ -399,6 +422,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.hearFrom();
     board.follow();
+    board.syncShade();
     this.hand.layout(true);
     this.refreshStatus();
     if (result) {
@@ -450,11 +474,14 @@ export class GameScene extends Phaser.Scene {
           );
           this.hearFrom();
           board.follow();
+          // What is in view changes with every step the hero takes.
+          board.syncShade();
           break;
         }
 
         case 'door':
           board.openDoor(event.door);
+          board.syncShade();
           // The door is open now, so the corridor's sounds stop being muffled.
           this.earshot = world.grid.reachableFrom(hero.x, hero.y);
           sfx.doorHiss(board.doorSpot(event.door));
@@ -463,10 +490,12 @@ export class GameScene extends Phaser.Scene {
 
         case 'reveal':
           board.reveal(event.cells, false, this.softFog);
+          board.syncShade();
           break;
 
         case 'shroud':
           board.shroud(event.cells);
+          board.syncShade();
           break;
 
         case 'discover': {

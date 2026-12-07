@@ -148,6 +148,42 @@ describe('the web test level', () => {
     expect(world.turn).toBe(0);
   });
 
+  test('behind the crate stack, the pistol has no line, and the rules say what is in the way', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    world.grid.doors[0].open = true;
+    // The room is already cleared, as it was when Nathan found this.
+    world.actors.filter((a) => a.monster?.id === 'grey-drone').forEach((a) => (a.alive = false));
+    const hero = world.hero;
+    hero.x = 8;
+    hero.y = 1;
+    const [near, far] = world.actors.filter((a) => a.monster?.id === 'grey-trooper');
+    near.x = 12;
+    near.y = 1;
+    far.x = 11;
+    far.y = 2;
+    near.discovered = far.discovered = true;
+    const pistol = hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
+
+    expect(world.validTargets(hero, pistol.uid)).toEqual([]);
+    expect(world.blockedTargets(hero, pistol.uid).sort()).toEqual([near.id, far.id].sort());
+    expect(world.whyNot(hero, pistol.uid, near.id)).toEqual({ text: 'No clear line.  The crate stack is in the way.', at: { x: 9, y: 1 } });
+    // The same crates stop the Troopers' shots at the hero.
+    expect(world.inReach(near.x, near.y, hero.x, hero.y, 5)).toBe(false);
+    expect(world.inReach(far.x, far.y, hero.x, hero.y, 5)).toBe(false);
+
+    // One step down, out from behind the crates, and both lines are clear both ways.
+    hero.y = 2;
+    expect(world.validTargets(hero, pistol.uid).sort()).toEqual([near.id, far.id].sort());
+    expect(world.blockedTargets(hero, pistol.uid)).toEqual([]);
+    expect(world.whyNot(hero, pistol.uid, near.id)).toBeNull();
+    expect(world.inReach(near.x, near.y, hero.x, hero.y, 5)).toBe(true);
+
+    // Too far is its own answer.
+    hero.x = 3;
+    expect(world.whyNot(hero, pistol.uid, near.id)?.text).toBe('Out of reach.  The Ray Pistol reaches 6 cells and that is 9.');
+  });
+
   test('a wall stops a step and costs no turn', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();

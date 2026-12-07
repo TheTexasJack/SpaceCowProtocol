@@ -180,6 +180,11 @@ export class Grid {
 
   /** Walks a straight line of cells from one cell to another.  True when nothing between them is opaque. */
   private clearLine(x0: number, y0: number, x1: number, y1: number): boolean {
+    return this.firstStop(x0, y0, x1, y1) === null;
+  }
+
+  /** The first opaque cell on the straight line from one cell to another, or null when the line is clear. */
+  private firstStop(x0: number, y0: number, x1: number, y1: number): { x: number; y: number } | null {
     let x = x0;
     let y = y0;
     const dx = Math.abs(x1 - x0);
@@ -189,10 +194,10 @@ export class Grid {
     let err = dx - dy;
     for (;;) {
       if (x === x1 && y === y1) {
-        return true;
+        return null;
       }
       if (!(x === x0 && y === y0) && this.opaque(x, y)) {
-        return false;
+        return { x, y };
       }
       const e2 = err * 2;
       if (e2 > -dy) {
@@ -209,6 +214,24 @@ export class Grid {
   /** Line of sight between two cells.  It is the same in both directions. */
   sees(x0: number, y0: number, x1: number, y1: number): boolean {
     return this.clearLine(x0, y0, x1, y1) || this.clearLine(x1, y1, x0, y0);
+  }
+
+  /**
+   * What stands in the way when one cell cannot see another: the cell that stops the line, and a
+   * plain name for it.  Null when the line is clear.
+   */
+  blocker(x0: number, y0: number, x1: number, y1: number): { x: number; y: number; name: string } | null {
+    if (this.sees(x0, y0, x1, y1)) {
+      return null;
+    }
+    const stop = this.firstStop(x0, y0, x1, y1);
+    if (!stop) {
+      return null;
+    }
+    const tile = this.tileAt(stop.x, stop.y);
+    const prop = this.propOn(stop.x, stop.y);
+    const name = tile === 'door' ? 'closed door' : tile === 'floor' && prop ? (prop.def.name ?? 'furniture') : 'wall';
+    return { ...stop, name };
   }
 
   /**

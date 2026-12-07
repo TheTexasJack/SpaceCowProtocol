@@ -172,7 +172,8 @@ export class Sound {
    * it holds each time.  The board flickers the light on the same beats.
    */
   crackle(spot: Spot, strikes: { at: number; buzz: number }[]): void {
-    const out = this.bus(spot, 0.9);
+    // Half the level of the first crackle.  Nathan's call after hearing it.
+    const out = this.bus(spot, 0.45);
     if (!out) return;
     for (const strike of strikes) {
       // The snap as the arc jumps: a hard click with no pitch to it.

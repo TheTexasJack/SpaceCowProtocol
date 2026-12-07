@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.1 (first playable, with the first play-test fixes)
+**Version:** v0.1.2 (first playable, with two rounds of play-test fixes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -21,13 +21,13 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **The hand.**  The hero's card sits at the bottom left with the gear stack trailing off it: Power Fist, Ray Pistol, Health Canister.  Every card shows whole at rest and grows when the pointer is over it.  No deck and no draw.
 * **Using a card.**  Press a card and drag.  The card stays by the hand and an arrow runs from it to the pointer.  The tip of the arrow is the placement point: put it on a target and let go.  Valid targets get a ring while the card is held, and the arrow takes the ring's color when it is on one.  The backup works too: click a card, then click the target.  Esc or a right click puts the card back.  Letting go on nothing costs no turn.
 * **Bump to fight.**  Walking into an enemy is a melee attack with the card marked BUMP.
-* **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Furniture with height blocks the line.
+* **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Tall furniture blocks the line both ways: the crate stack, the lockers and the column stop the hero's shots and the Greys' shots alike.  While a ranged card is held, an enemy in reach with no clear line wears a grey "no" sign in place of a ring.  Point at it and the board draws a red line to whatever is in the way, and the hint names it.  Letting go there costs no turn.
 * **The rat.**  While the rat is out and within the pistol's reach, it gets a ring like any other target.  The shot rolls the pistol's dice and costs the turn.  A hit sends the rat bolting.  Nothing is gained either way.
 * **Healing.**  Drop the Health Canister on the hero's head or on the hero's card.  It is used up.
 * **Loot.**  Walk into the cargo case in the corridor to open it.  The card inside flies into the hand.
 * **The enemy row.**  The first sighting of a kind grows a card out of that enemy's head into the row along the top.  Each further sighting flies a small card in and bumps the count.  A kill ticks the count down, and the card leaves at zero.  Click a card in the row to read it.
 * **The door.**  The bulkhead never changes its picture.  Two lamps beside it tell the state: red lit for closed, blue lit for open, and the lamp that is off shows white.  The door opens on the step that moves into it.
-* **Fog.**  The corridor stays dark until the door opens.  F switches the fog rule while the game carries on: the fog fades to where the other rule would have left it, and no enemy card is dealt again.
+* **Fog.**  The corridor stays dark until the door opens.  F switches the fog rule while the game carries on, and no enemy card is dealt again.  With line-of-sight fog, the bright cells are what the hero can see right now from where the hero stands.  Cells seen earlier and out of view now sit under a half shade.  Seeing and shooting use the same line, so a shaded enemy is one the hero cannot shoot.
 * **Enemies.**  Three Grey Drones (melee) in the room.  Two Grey Troopers (ray rifles) in the corridor.  They stand still until they see the hero.
 * **Dice.**  Each attack die hits on 4 or higher.  A hero defend die blocks on 5 or higher, a Grey's on a 6.  The side panel shows the last roll as dice, and the log keeps every line.
 * **Sound.**  All of it is synthesized in code: the crackle of a failing tube light, the rat's skitter, the door hiss, steps, hits, misses, blocks, deaths, the ray, card sounds.  There is no background bed.  The hero is the listener, so a sound pans and fades by where it sits from the hero.  Corridor sounds are muffled while the door is closed.
@@ -62,7 +62,9 @@ None of these are approved.  Each one is a default picked so the build could be 
 | The doorway | The walls beside the door run down to the bulkhead.  The bulkhead's wings lie along the room's north wall, and the left wing carries the lamps. | `src/view/board.ts`, the wall pass in the constructor |
 | Shooting the rat | Any ranged card can take the shot.  It costs the turn, keeps the card, and gains nothing. | `src/game/world.ts`, `potShot` |
 | The rat's pause | The rat stops for one and a half to two seconds partway along its run, so there is time to aim | `src/view/board.ts`, `runRat` |
-| The fog switch | Enemies already found stay found, and the cells they stand on stay clear | `src/game/world.ts`, `setFog` |
+| The fog switch | Enemies already found stay found.  In line-of-sight fog, one that is out of view shows dimmed under the shade. | `src/game/world.ts`, `setFog`, and `src/view/board.ts`, `syncShade` |
+| Cover | Tall furniture stops shots both ways.  Which pieces count as tall is set per piece with `blocksSight`. | `src/data/levels.ts`, `props` |
+| Showing a blocked shot | A grey "no" sign on the enemy, a red line to the blocker, and the reason in the hint and the log | `src/view/board.ts`, `showTargets` and `showStop` |
 | The hand strip | 284 px tall on the 1080 px canvas, so a card at rest fits whole.  The board gives up 58 px for it. | `src/view/theme.ts`, `HAND_H` |
 | Which melee gear a bump uses | The melee card nearest the hero in the stack, tagged BUMP | `src/game/world.ts`, `readiedMelee` |
 | An enemy card at zero | It tips and flies off the top | `src/view/enemyRow.ts`, `kill` |
@@ -77,7 +79,7 @@ None of these are approved.  Each one is a default picked so the build could be 
 | Loot | One cargo case holding one Health Canister | `src/data/levels.ts` |
 | Card frames and type | Frames are drawn in code.  The display face is Righteous (open license). | `src/view/cards.ts`, `src/view/theme.ts` |
 | Gear pictures | The Power Fist is cut from Ermess's own sheet.  The pistol and canister are cut from the gear sheets. | `tools/slice-art.mjs` |
-| Sounds | Synthesized.  The work order leaves real effects as an open choice.  The light crackle is a first pass. | `src/view/audio.ts` |
+| Sounds | Synthesized.  The work order leaves real effects as an open choice.  The light crackle is a first pass, at half its first level. | `src/view/audio.ts` |
 
 ## Where the build goes past the work order
 
@@ -101,6 +103,14 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **The rat.**  A play-tester wanted to shoot it.  The Ray Pistol can now take the shot.
 * **Fog switch.**  F used to restart the game, which dealt the enemy cards again and blanked the board.  It now changes the rule in place, and the fog fades in or out over the cells that change.
 * **A sound bug.**  Some delayed sounds could let one sample through at full volume, which is a loud click at random.  Every sound now starts closed.
+
+## Changes from the second round (v0.1.2)
+
+* **Crackle.**  Half the level, on Nathan's ear.
+* **A shot that would not fire.**  Ermess stood right behind the crate stack, which blocks the line, and nothing on screen said so.  Now a blocked enemy is crossed out while a ranged card is held, the board points at what is in the way, and the reason shows in the hint and the log.
+* **Line-of-sight fog.**  F now shows what is in view from where the hero stands.  It used to keep every cell the hero had ever seen fully bright, so it showed nothing about the line of fire.
+* **The rat.**  A shot at it needs a clear line, the same as any other shot.
+* **Log.**  Pressing F again and again leaves one fog line in place of a stack of them.
 
 Noted for later and not built:
 

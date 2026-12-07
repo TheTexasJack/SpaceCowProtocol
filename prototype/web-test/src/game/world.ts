@@ -241,6 +241,38 @@ export class World {
     return distance <= effect.reach && (distance === 0 || this.grid.sees(user.x, user.y, target.x, target.y));
   }
 
+  /**
+   * Why an attack card cannot be used on an enemy the crew has found.  Null when it can, or when
+   * the question does not apply.  `at` is the cell that stops the shot, when something does.
+   */
+  whyNot(user: Actor, cardUid: number, targetId: number): { text: string; at: { x: number; y: number } | null } | null {
+    const card = user.hand.find((c) => c.uid === cardUid);
+    const target = this.actors[targetId];
+    if (!card || !target || card.gear.effect.type !== 'attack') {
+      return null;
+    }
+    if (this.over || !target.alive || !target.discovered || target.side === user.side || this.canUse(user, card, target)) {
+      return null;
+    }
+    const { reach } = card.gear.effect;
+    if (reach <= 1) {
+      return { text: `The ${card.gear.name} needs the enemy in the next cell.`, at: null };
+    }
+    const distance = Math.max(Math.abs(user.x - target.x), Math.abs(user.y - target.y));
+    if (distance > reach) {
+      return { text: `Out of reach.  The ${card.gear.name} reaches ${reach} cells and that is ${distance}.`, at: null };
+    }
+    const stop = this.grid.blocker(user.x, user.y, target.x, target.y);
+    return stop ? { text: `No clear line.  The ${stop.name} is in the way.`, at: { x: stop.x, y: stop.y } } : null;
+  }
+
+  /** Enemies inside a ranged card's reach whose line is blocked.  The board marks them. */
+  blockedTargets(user: Actor, cardUid: number): number[] {
+    return this.actors
+      .filter((target) => this.whyNot(user, cardUid, target.id)?.at)
+      .map((target) => target.id);
+  }
+
   /** Every actor this card can be used on right now. */
   validTargets(user: Actor, cardUid: number): number[] {
     const card = user.hand.find((c) => c.uid === cardUid);

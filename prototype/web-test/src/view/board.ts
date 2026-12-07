@@ -71,19 +71,27 @@ export const RAT_TARGET = -100;
 const FRAME_REACH = 7;
 /** How long the fog takes to fade in or out when the fog switch is pressed. */
 const FOG_SWITCH_MS = 520;
+/** How dark the shade is over a cell that is out of view in line-of-sight fog. */
+const SHADE_ALPHA = 0.56;
 
 export class BoardView {
   readonly root: Phaser.GameObjects.Container;
   private readonly layers: Record<
-    'floor' | 'walls' | 'decals' | 'lights' | 'props' | 'rat' | 'tokens' | 'fog' | 'marks' | 'fx',
+    'floor' | 'walls' | 'decals' | 'lights' | 'props' | 'rat' | 'tokens' | 'shade' | 'fog' | 'marks' | 'fx',
     Phaser.GameObjects.Container
   >;
   private readonly tokens = new Map<number, Token>();
   private readonly fog: (Phaser.GameObjects.Image | null)[];
+  /** Line-of-sight fog only: a half shade on cells the hero has seen and cannot see right now. */
+  private readonly shade: (Phaser.GameObjects.Rectangle | null)[];
   private readonly doorViews: DoorView[] = [];
   private readonly propViews: Phaser.GameObjects.Image[] = [];
   private readonly lightViews: LightView[] = [];
   private readonly marks = new Map<number, Phaser.GameObjects.Arc>();
+  /** "No line" signs on enemies a held card reaches but cannot hit, and the pointer to what blocks one. */
+  private readonly noLine: Phaser.GameObjects.Graphics[] = [];
+  private stopMark: Phaser.GameObjects.Graphics | null = null;
+  private stopKey = '';
   private readonly rat: Phaser.GameObjects.Sprite;
   private readonly mapW: number;
   private readonly mapH: number;
@@ -119,6 +127,7 @@ export class BoardView {
       props: layer(),
       rat: layer(),
       tokens: layer(),
+      shade: layer(),
       fog: layer(),
       marks: layer(),
       fx: layer(),
@@ -154,6 +163,8 @@ export class BoardView {
         this.fog[grid.index(x, y)] = tile;
       }
     }
+
+    this.shade = new Array<Phaser.GameObjects.Rectangle | null>(grid.width * grid.height).fill(null);
 
     world.actors.forEach((actor) => {
       if (actor.discovered) {
@@ -570,6 +581,7 @@ export class BoardView {
       }
     });
     this.reveal(seen, true);
+    this.syncShade(true);
     for (const door of this.world.grid.doors) {
       if (door.open) {
         this.openDoor(door.id);
@@ -689,6 +701,40 @@ export class BoardView {
     }
   }
 
+  /**
+   * Line-of-sight fog only.  Lays a half shade over every cell the hero has seen before and
+   * cannot see right now, so the bright cells are exactly what is in view from where the hero
+   * stands.  A shot needs the same clear line, so a shaded enemy is one the hero cannot shoot.
+   * With whole-room fog there is no shade at all.
+   */
+  syncShade(instant = false): void {
+    const { world } = this;
+    const { grid } = world;
+    const on = world.fog === 'sight';
+    for (let cell = 0; cell < this.shade.length; cell += 1) {
+      const want = on && world.seen[cell] === 1 && world.visible[cell] === 0;
+      const tile = this.shade[cell];
+      if (want && !tile) {
+        const made = this.scene.add
+          .rectangle((grid.xOf(cell) + 0.5) * CELL, (grid.yOf(cell) + 0.5) * CELL, CELL, CELL, COLOR.hull, 1)
+          .setAlpha(instant ? SHADE_ALPHA : 0);
+        this.layers.shade.add(made);
+        this.shade[cell] = made;
+        if (!instant) {
+          this.scene.tweens.add({ targets: made, alpha: SHADE_ALPHA, duration: 260, ease: 'Sine.easeInOut' });
+        }
+      } else if (!want && tile) {
+        this.shade[cell] = null;
+        this.scene.tweens.killTweensOf(tile);
+        if (instant) {
+          tile.destroy();
+        } else {
+          this.scene.tweens.add({ targets: tile, alpha: 0, duration: 260, ease: 'Sine.easeInOut', onComplete: () => tile.destroy() });
+        }
+      }
+    }
+  }
+
   /** Flips the two lamps: the red one goes white and the blue one lights. */
   openDoor(doorId: number): void {
     const view = this.doorViews.find((v) => v.door.id === doorId);
@@ -728,8 +774,26 @@ export class BoardView {
   // --- Target marks -------------------------------------------------------------------------
 
   /** Rings the tokens a held card can be used on.  PROVISIONAL way to show valid targets. */
-  showTargets(ids: number[], color: number): void {
+  showTargets(ids: number[], color: number, blocked: number[] = []): void {
     this.clearTargets();
+    // An enemy in reach with no clear line gets a grey "no" sign in place of a ring.
+    for (const id of blocked) {
+      const token = this.tokens.get(id);
+      if (!token) {
+        continue;
+      }
+      const r = CELL * 0.5;
+      const k = r * Math.SQRT1_2;
+      const sign = this.scene.add.graphics({ x: token.root.x, y: token.root.y });
+      sign.lineStyle(7, COLOR.hull, 0.85);
+      sign.strokeCircle(0, 0, r);
+      sign.lineBetween(-k, k, k, -k);
+      sign.lineStyle(4, COLOR.steel, 1);
+      sign.strokeCircle(0, 0, r);
+      sign.lineBetween(-k, k, k, -k);
+      this.layers.marks.add(sign);
+      this.noLine.push(sign);
+    }
     if (ids.includes(RAT_TARGET)) {
       // The rat's ring rides along with it.
       this.ratRing = this.scene.add.circle(this.rat.x, this.rat.y - 12, CELL * 0.34).setStrokeStyle(4, color, 0.95);
@@ -763,6 +827,41 @@ export class BoardView {
     this.marks.clear();
     this.ratRing?.destroy();
     this.ratRing = null;
+    this.noLine.forEach((sign) => sign.destroy());
+    this.noLine.length = 0;
+    this.showStop(null);
+  }
+
+  /**
+   * Points out what stops a shot: a red line from the hero to the cell in the way, and a red
+   * frame around that cell.  Null takes it away.
+   */
+  showStop(at: { x: number; y: number } | null): void {
+    const key = at ? `${at.x},${at.y}` : '';
+    if (key === this.stopKey) {
+      return;
+    }
+    this.stopKey = key;
+    if (this.stopMark) {
+      this.scene.tweens.killTweensOf(this.stopMark);
+      this.stopMark.destroy();
+      this.stopMark = null;
+    }
+    if (!at) {
+      return;
+    }
+    const from = this.cellCenter(this.world.hero.x, this.world.hero.y);
+    const to = this.cellCenter(at.x, at.y);
+    const mark = this.scene.add.graphics();
+    mark.lineStyle(4, COLOR.ruby, 0.9);
+    mark.lineBetween(from.x, from.y, to.x, to.y);
+    mark.lineStyle(5, COLOR.ruby, 1);
+    mark.strokeRoundedRect(to.x - CELL / 2 + 4, to.y - CELL / 2 + 4, CELL - 8, CELL - 8, 8);
+    mark.lineBetween(to.x - 13, to.y - 13, to.x + 13, to.y + 13);
+    mark.lineBetween(to.x - 13, to.y + 13, to.x + 13, to.y - 13);
+    this.layers.marks.add(mark);
+    this.stopMark = mark;
+    this.scene.tweens.add({ targets: mark, alpha: 0.55, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   // --- Things that move by themselves ---------------------------------------------------------
@@ -838,7 +937,15 @@ export class BoardView {
       return false;
     }
     const hero = this.world.hero;
-    return Math.max(Math.abs(this.rat.x / CELL - 0.5 - hero.x), Math.abs(this.rat.y / CELL - 0.5 - hero.y)) <= reach + 0.5;
+    const { grid } = this.world;
+    const cx = Math.floor(this.rat.x / CELL);
+    const cy = Math.floor((this.rat.y - 6) / CELL);
+    // The same rule as any other shot: in reach, and a clear line to the cell the rat is in.
+    return (
+      Math.max(Math.abs(this.rat.x / CELL - 0.5 - hero.x), Math.abs(this.rat.y / CELL - 0.5 - hero.y)) <= reach + 0.5 &&
+      grid.inside(cx, cy) &&
+      grid.sees(hero.x, hero.y, cx, cy)
+    );
   }
 
   /** Is this point on the screen on the rat? */

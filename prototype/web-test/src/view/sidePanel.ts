@@ -144,8 +144,17 @@ export class SidePanel {
     row(roll.defendRolls, 289, roll.blockOn, COLOR.cyan);
   }
 
-  /** Adds a line at the bottom of the log.  Older lines slide up and fade. */
-  log(text: string, tone: Tone): void {
+  /**
+   * Adds a line at the bottom of the log.  Older lines slide up and fade.  A line with a `key`
+   * takes the place of the line before it when that one has the same key, so a switch pressed
+   * ten times leaves one line.
+   */
+  log(text: string, tone: Tone, key?: string): void {
+    const last = this.lines[this.lines.length - 1];
+    if (key && last && last.getData('key') === key) {
+      this.lines.pop();
+      last.destroy();
+    }
     const line = this.scene.add
       .text(X + PAD, 0, text, {
         fontFamily: FONT_BODY,
@@ -155,6 +164,9 @@ export class SidePanel {
         lineSpacing: 2,
       })
       .setDepth(DEPTH.panels + 1);
+    if (key) {
+      line.setData('key', key);
+    }
     this.lines.push(line);
     let y = LOG_BOTTOM;
     for (let i = this.lines.length - 1; i >= 0; i -= 1) {
