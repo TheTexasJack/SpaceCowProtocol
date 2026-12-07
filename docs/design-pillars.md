@@ -383,7 +383,8 @@ Far vision:
 
 * Nathan, as a sudden thought: "We need some type of far vision, some way to look into a room."
 * "We can either do terminals and cameras, mind powers, or both."
-* Which of these, and what a look shows, are not set.
+* A look lifts the fog for good, and the area goes under the shade once the look ends.  "Lifts perm but shades it after it ends."
+* Which of the ways in are used is not set.
 
 Hazards and active effects:
 
@@ -476,7 +477,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * The trap and unlock mini game, and the tool kit
 * Each hero's movement skill
 * Who gets stealth, and from what
-* Far vision: terminals and cameras, mind powers, or both, and what a look into a room shows
+* Far vision: terminals and cameras, mind powers, or both
 * How the active effects cards work
 * The art for each new kind of card.  What is on hand and what is needed for the abilities and hazards is in [card-art-list.md](card-art-list.md).  Traps and active effects wait until they are named.
 * The Mind or Body level each power and piece of gear needs
