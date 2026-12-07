@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.38
+**Document version:** v0.39
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.39 | 2026-12-07 | Nathan's call on death, added to "Death and cloning": a skeleton spawns in the hero's place, the gear is a pile that is picked up by stepping over it, each death leaves its own pile, and quick items can be picked up the same way.  The second death open item is answered. |
 | v0.38 | 2026-12-07 | Nathan's call on Mind for monsters, added to "Doors": drones have no mind, troopers and most non-psions are 2, and beasts are 1 unless they are psion based. |
 | v0.37 | 2026-12-07 | Nathan's call on opening containers, added to "Containers and loot": containers open with R only, and R with a direction picks between neighbors. |
 | v0.36 | 2026-12-07 | Nathan's call on doors, added to "Doors": an interact key, R, for chests and doors, R next to a door opens and closes it, running into a door opens it, and doors can be locked and trapped like chests. |
@@ -112,6 +113,12 @@ No game master.  The PC runs every enemy through enemy AI.
 * On death, the hero's gear stays on the floor where they died.  Something spawns with the corpse to guard it.
 * The hero is cloned and goes again.  The cloner lives at the Shop, so every death routes back through the store to re-gear.
 * Tube stations unlock before boss doors and at milestone floors.  Each dive starts from the deepest unlocked station.  Since 2026-12-07 a teleporter opens a panel to pick where to go: see "The book, translated."
+* Set by Nathan on 2026-12-07: "A skeleton spawns in your place, unless we have some disintegration effect which we haven't added as a thing yet.  Basically, if a body, skeleton."
+* "What happens to stuff.  It leaves a gear pile.  Stepping over it picks it up."
+* A second death: "Dies nearby, another gear pile."
+* A death while carrying a recovered pile: "Step on a gear pile and die, a gear pile is picked up, and now a new gear pile is made with all your new gear and your old gear."
+* The same pick-up serves loose loot.  "This means we could throw some items which are auto pickups throughout the dungeon too.  Quick items that don't need opening a chest."
+* Not said by him: whether the skeleton is the thing that guards the pile, and whether it fights.
 * Credits do not drop when the hero dies.  The base gear stays with the hero too.  Set on 2026-12-07: see "The book, translated."
 * The tube does not carry livestock.  Once the hero has a cow, they walk it out.
 * Basic starter gear is free and has no resale value, so a hero is never stuck without equipment.
@@ -480,7 +487,6 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 
 ## Open
 
-* What happens on a second death before the first gear pile is recovered
 * Cow cadence tuning
 * Final floor depth and the big boss.  The big boss is someone other than Dr. Zenthraxa, who is the story boss and is never faced.
 * "Alien orcs": the Greys reworked, or a separate brute race
