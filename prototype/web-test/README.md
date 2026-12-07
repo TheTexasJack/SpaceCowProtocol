@@ -612,6 +612,12 @@ Nathan, on v0.1.34: "pings are WAY too loud at the moment."
 - The death cue plays 4.4 dB lower (0.6, from 1).  That is Claudia's pick: it keeps the cue where it sat against the music before the music came down to two thirds.  The music still ducks under it.
 - The numbers are `STING` in `src/view/audio.ts`.
 
+## Changes in v0.1.36: pings lower again
+
+Nathan, on v0.1.35: "lets drop them just a bit more,  They are really high pitched, so they come through all right."
+
+- The "?" ping and the "!" double ping play another 5 dB lower (levels 0.12 and 0.11, from 0.21 and 0.2).  That is 17 dB under v0.1.34.  The death cue is unchanged.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.

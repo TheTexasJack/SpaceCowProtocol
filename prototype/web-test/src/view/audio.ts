@@ -15,12 +15,13 @@ export type Sting = 'question' | 'alert' | 'death';
 
 /**
  * How loud each cue plays.  Nathan, on v0.1.34: "pings are WAY too loud at the moment."  The two
- * pings came down 12 dB (0.85 and 0.8 before).  The death cue came down 4.4 dB (1 before), which
+ * pings came down 12 dB (0.85 and 0.8 before), then 5 more: "lets drop them just a bit more,
+ * They are really high pitched, so they come through all right."  The death cue came down 4.4 dB (1 before), which
  * keeps it where it sat against the music before the music dropped to two thirds.
  */
 const STING: Record<Sting, { file: string; level: number }> = {
-  question: { file: 'sting-question', level: 0.21 },
-  alert: { file: 'sting-alert', level: 0.2 },
+  question: { file: 'sting-question', level: 0.12 },
+  alert: { file: 'sting-alert', level: 0.11 },
   death: { file: 'sting-death', level: 0.6 },
 };
 
