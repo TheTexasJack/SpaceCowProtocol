@@ -225,7 +225,7 @@ The base:
   * "Adjust found gear"
   * "Put stuff in your locker, take stuff out of locker"
   * "Go to armory for gear"
-  * "Go to metalist for psion powers."  Read as "mentalist," and not yet confirmed.
+  * "Go to mentalist for psion powers."  He typed "metalist" and confirmed "mentalist" the same day.
   * "Go to the scout master for thief stuff"
 * Ranks come from the Command desk.  "Agreed on Command desk for ranks."
 * All of it needs art.  "This means all this needs art too, we'll work out the display later."
