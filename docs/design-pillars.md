@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.24
+**Document version:** v0.25
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.25 | 2026-12-07 | Nathan's call on Mind points, added to "The book, translated" as "Mind and Body as levels": powers are not paid for with Mind, and some things need a high enough Mind or Body, reached through ranks or gear that raises stats. |
 | v0.24 | 2026-12-07 | Nathan's calls on what limits an ability and on hero pairs, added to "The book, translated": gear is permanent and everything else runs on a charge, by recharge or by use, gear that disarms is for a scout or an engineer, and there are two heroes for each set of action.  His loose ideas on other ways into mind powers are marked as brainstorm. |
 | v0.23 | 2026-12-07 | Nathan went through all the cards.  His translated abilities and hazards are added to "The book, translated" as "Abilities, translated" and "Hazards, translated," with a default of 2 until the balance pass.  The art each card needs is in the new card-art-list.md. |
 | v0.22 | 2026-12-07 | Nathan agreed to the offers on patrol schedules, now in "Patrols and being engaged": room types own their routines, the map builds its schedule from the rooms it rolls, events interrupt the routine, and the clock outside a fight moves when the hero acts or after a few idle seconds. |
@@ -285,7 +286,13 @@ Charges, set the same day:
 * Off the hip, as examples: "room scanners, map revealers, one time use disarms."
 * "We already have the defined difference.  Gear is perm, everything else charge."
 * "A gear that disarms would be powerful, perfect for a scout or engineer.  Others don't get that."
-* A Mind cost is a good call, and it gets talked through next.  "Good call on Mind cost.  We'll talk about that in a moment."
+
+Mind and Body as levels, set the same day:
+
+* Powers are not paid for with Mind points.  "Currently, players can just use any power as often as they can.  I think we keep that logic."
+* "But some things need the right level.  Increased mind or increased body."
+* "That means getting something really high level needs ranks or gear that increases your stats."
+* Claudia's reading: a rank can raise a stat, since ranks are one of the two ways he names to reach a higher level.
 
 Hero pairs, set the same day:
 
@@ -385,7 +392,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Which melee gear a bump uses when the hero holds more than one
 * How valid targets are shown while a card is dragged
 * What an enemy's card does when its count reaches zero: fly off, vanish, or shrink
-* What Mind does for a hero, and each hero's Mind number.  For enemies, a Mind of 2 or more opens doors, so each monster needs a Mind number too.
+* Each hero's Mind number.  For a hero, Mind is a level that some things need.  For enemies, a Mind of 2 or more opens doors, so each monster needs a Mind number too.
 * The name of the currency.  Nathan wrote "credits" in his own words on 2026-12-07.
 * The name of the main adventure hub
 * What a rank gives, what it costs, and whether ranks stay with the hero through a death
@@ -398,7 +405,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * How the active effects cards work
 * What counts as engaged, and what ends it
 * The art for each new kind of card.  What is on hand and what is needed for the abilities and hazards is in [card-art-list.md](card-art-list.md).  Treasure, traps, and active effects wait until they are named.
-* The Mind cost of an ability
+* The Mind or Body level each power and piece of gear needs
 * Which hero sits in which pair: psion, melee, ranged, and support
 * The defense against Command: gear or a psion power
 * The rude lines the teleporter panel shows a hero who holds a cow
