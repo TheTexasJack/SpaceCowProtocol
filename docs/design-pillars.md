@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.33
+**Document version:** v0.34
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.34 | 2026-12-07 | Nathan's call on the clock outside a fight, added to "Patrols and being engaged": a universal tick, about once a second, drives everything outside combat, recharges and effects count the player's steps, and patrols stop once they see the player.  It replaces the earlier clock that moved when the hero acted.  His lean on stealth, vision distance over directional, is recorded as a lean. |
 | v0.33 | 2026-12-07 | Nathan's idea for far vision, added to "The book, translated": some way to look into a room, by terminals and cameras, by mind powers, or by both. |
 | v0.32 | 2026-12-07 | Nathan's call on the engine: the game stays on the web, on Phaser 4 and TypeScript.  The end goal is friends and family. |
 | v0.31 | 2026-12-07 | Nathan's words on the engine, added to "Engine": the web test felt good, no desire for Steam and itch.io maybe, a low-end test machine, ElevenLabs for voices, sounds, and music, and optimization and clean up passes.  The engine for the real build is recommended and not yet confirmed. |
@@ -310,7 +311,12 @@ Patrols and being engaged:
   * Room types own their routines: the mess hall at mealtime, the barracks at lights-out, and the commander's office sends the inspections.
   * The procedural map builds its schedule from the rooms it rolls.
   * Events interrupt the routine: alert traps, hazards, and the cow pickup.
-  * Outside a fight, the clock moves forward when the hero acts, or after a few idle seconds, so a careful player is not punished.
+  * Replaced the same day by the universal tick below: outside a fight, the clock moves forward when the hero acts, or after a few idle seconds.
+* The universal tick, set later the same day.  "We should set a universal tick.  Like once a second.  That'll control every movement and speed of anything outside of combat."
+* Recharges and effects count the player's steps.  "Since this is outside the player, I think recharges and effects are still based on the player's movement.  Step and you get hit with the effect, step again and it goes off a second time."
+* "This means walking through a cloud goes off each step in the cloud, not a constant tick."
+* "Patrols stop once they see the player."
+* "Only Engaged drives this.  Using a camera or watching people move around when not engaged is fine.  LOS does not mean immediately engaged."
 
 Abilities, translated:
 
@@ -403,6 +409,7 @@ Stealth:
 * Stealth can be a thing, as an ability, as gear, or as both.
 * "You use it and it's temp, no sneaking stealth through the map."
 * Who gets it, and from what, gets balanced later.
+* His lean, put as a question: "We can either set vision distance or directional.  Directional adds all kinds of new mechanics so I say vision distance."  Not locked.
 
 ### Sound
 
