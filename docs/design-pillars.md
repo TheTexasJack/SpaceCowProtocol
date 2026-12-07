@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.27
+**Document version:** v0.28
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.28 | 2026-12-07 | Nathan's calls on the base, added to "The base": a Command desk for ranks, all of it needs art, the locker is set in size with no larger storage to buy, the inventory is not physically carried, and gear can be sold at the respective vendors. |
 | v0.27 | 2026-12-07 | Nathan's call on the hub, added to "The book, translated" as "The base": the hero teleports back to it, it can be a screen, and it holds lore, cards, found gear, a locker, the armory, a seller of psion powers, and the scout master.  Rank costs go to the balance pass. |
 | v0.26 | 2026-12-07 | Nathan's call, added to "Ranks": a rank survives death. |
 | v0.25 | 2026-12-07 | Nathan's call on Mind points, added to "The book, translated" as "Mind and Body as levels": powers are not paid for with Mind, and some things need a high enough Mind or Body, reached through ranks or gear that raises stats. |
@@ -226,6 +227,12 @@ The base:
   * "Go to armory for gear"
   * "Go to metalist for psion powers."  Read as "mentalist," and not yet confirmed.
   * "Go to the scout master for thief stuff"
+* Ranks come from the Command desk.  "Agreed on Command desk for ranks."
+* All of it needs art.  "This means all this needs art too, we'll work out the display later."
+* The locker is set in size.  "We don't want the MMO experience of buying a larger storage."
+* "Your inventory is your inventory.  You technically don't 'carry' it as it's stored in either an electronic buffer or your head, whatever lore excuse you want to give it."
+* The inventory limit stays as set: "we already set max to what the cards show and we can stick with that."
+* Gear can be sold.  "They should be able to sell gear at the respective vendors."
 * The store or command is not decided as a whole, and it has no name yet.  "We haven't even decided on the store/command."
 * Rank costs go to the balance pass.  "We can put rank costs in balancing."
 
@@ -415,7 +422,8 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * The name of the main adventure hub
 * What each rank gives.  What a rank costs is set in the balance pass.
 * What each seller at the base stocks, and what is only ever found
-* What the locker is for, given that gear drops on death
+* How big the locker is
+* How the base and its sellers are shown, and their art
 * What a rescued cow earns the hero
 * Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
 * The trap and unlock mini game, and the tool kit

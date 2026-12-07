@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Card Art List
 
-**Document version:** v0.1
+**Document version:** v0.2
 **Status:** A list for Nathan to adjust.  The card names are his.  The matches to art are Claudia's.
 **Companion docs:** [design-pillars.md](design-pillars.md), [monster-asset-list.md](monster-asset-list.md), [room-asset-list.md](room-asset-list.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.2 | 2026-12-07 | Added "The base": Nathan said its screens and sellers need art too, with the display worked out later. |
 | v0.1 | 2026-12-07 | First list, built from Nathan's translated abilities and hazards. |
 
 ---
@@ -89,6 +90,12 @@ The earlier-style token sheet has a gas cloud, a fire ring, a lightning ring, an
 ## Ranks
 
 Chevrons, drawn in code by Claudia.  No art is needed from Nathan.
+
+## The base
+
+Nathan, 2026-12-07: "This means all this needs art too, we'll work out the display later."
+
+The places he has named at the base: the armory, the seller of psion powers, the scout master, the Command desk for ranks, the locker, and a place to read lore and look at cards.  What each one needs waits on how the base is displayed.  Nothing was opened for this section, so no gap is claimed.
 
 ## Not listed yet
 
