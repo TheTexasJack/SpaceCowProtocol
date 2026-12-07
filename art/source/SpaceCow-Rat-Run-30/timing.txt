@@ -1,0 +1,1 @@
+Facing right. 30 frames at 25 ms each (750 ms per loop). Sheet: 6 columns x 5 rows, 384 x 198 px per frame, left to right then down. Keep the canvas origin fixed and translate the sprite along the wall in game.

@@ -74,6 +74,51 @@ The "Asset list name" column is Claudia's match to [monster-asset-list.md](../do
 | `g_various.png` | Twelve items: an energy dagger, three swords, a shock baton, three ray pistols, three rifles, and a health canister. |
 | `g_various_2.png` | Fifty-one small icons in five rows: weapons, armor and helmets and shields, canisters, gadgets, and grenades and devices. |
 
+## Room art (10 files, added 2026-12-06)
+
+In `art/source/room-art/`.  Nine sheets of room pieces and Nathan's visual index, unchanged, under his file names.  They sit in their own folder so that a later set of `Untitled` files cannot overwrite them.
+
+* Every sheet is 1254 by 1254 px with nine pieces in a three by three grid, on a transparent background.
+* The pieces are drawn in cream, burnt orange, and brushed steel with cyan lights.
+* The piece names below are the labels from `Visual-Index.jpg`.  Pieces are listed left to right, top row first.
+* `Untitled7.png` carries a pale haze across its background.  The other eight are clean.  The haze shows on a dark floor and trims off when the pieces are cut out.
+
+| File | Top row | Middle row | Bottom row |
+| --- | --- | --- | --- |
+| `Untitled1.png` | dome window, theory board, diplomas | measuring stall, shag floor framed, grate floor framed | lit floor framed, recording window, asteroid large |
+| `Untitled2.png` | ray rack, cone fireplace, hull breach | conversation pit, bar, mirror ball | hi fi, fern, shag rug |
+| `Untitled3.png` | teleporter, tube station, fallen gear | pit, rubble, secret door | spawner, asteroid, crystal |
+| `Untitled4.png` | specimen tank, lab terminal, instrument cart | sample fridge, wall chart, bunk | footlocker, wardrobe, bedside table |
+| `Untitled5.png` | lounge table, command chair, lab bench | console, cargo case, cryo pod | exam table, tape library, lockers |
+| `Untitled6.png` | wall poster, crew lamp, crate stack | canisters, loading cart, cargo net | floor arrows, generator, pipe run |
+| `Untitled7.png` | fuse panel, fuel cells, catwalk grate | viewscreen, console ring, star map | big lamp, monitors, instrument tray |
+| `Untitled8.png` | observation window, cryo row, coolant tanks | frosted floor framed, grass floor framed, hay bale | water trough, fence rail, sun lamp |
+| `Untitled9.png` | tube light, tiny rat (running), a sitting rat that the index does not list | window wall, vent wall, damaged wall | column, boss door, exit hatch |
+
+`Visual-Index.jpg` is Nathan's index of the room art: 100 labeled thumbnails grouped by room type, in the same order as [room-asset-list.md](../docs/room-asset-list.md).  Eighty of them are on the nine sheets.  Twenty appear in the index only, and no file for them is in the repository:
+
+* The modular test room: floor, wall north, wall south, wall west, wall east, wall northwest, wall northeast, wall southwest, wall southeast, bulkhead, corridor 1 wide, corridor 2 wide, fog edge, and tube light pool.
+* Mitered inner corner.
+* Five floor tiles without frames: shag floor, grate floor, lit floor, frosted floor, and grass floor.
+
+## Rat run loop (33 files, added 2026-12-06)
+
+In `art/source/SpaceCow-Rat-Run-30/`.  Everything from Nathan's `SpaceCow-Rat-Run-30.zip`, unpacked and unchanged.
+
+| File | What it is |
+| --- | --- |
+| `rat-run-01.png` to `rat-run-30.png` | The thirty frames of the run.  Each is 384 by 198 px with a transparent background.  The rat faces right and is seen from the side. |
+| `rat-run-sheet.png` | The same thirty frames on one sheet, 2304 by 990 px, six columns by five rows, read left to right and then down. |
+| `SpaceCow-Rat-Run-Preview.webp` | An animated preview of the loop. |
+| `timing.txt` | Nathan's timing note: 25 ms per frame, 750 ms per loop.  Keep the canvas origin fixed and move the sprite along the wall in game. |
+
+Checked on 2026-12-06:
+
+* All thirty frames are the same size, and the sheet matches them exactly.
+* The step from frame 30 back to frame 01 is smaller than the average step inside the loop, so the loop has no hitch at the seam.
+* The run is six poses with in-between frames.  The largest step is from frame 08 to frame 09, where the stretched body gathers.
+* In frame 08 the hind leg blends into the base of the tail for that one frame.  At board size it does not show.
+
 ## Policy
 
 AI-generated art is fine.  The art policy is whatever Nathan approves.
