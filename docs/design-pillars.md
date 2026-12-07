@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.39
+**Document version:** v0.40
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.40 | 2026-12-07 | Nathan's call: the skeleton that spawns in a dead hero's place is hostile.  The rules spine is written up as WO-002. |
 | v0.39 | 2026-12-07 | Nathan's call on death, added to "Death and cloning": a skeleton spawns in the hero's place, the gear is a pile that is picked up by stepping over it, each death leaves its own pile, and quick items can be picked up the same way.  The second death open item is answered. |
 | v0.38 | 2026-12-07 | Nathan's call on Mind for monsters, added to "Doors": drones have no mind, troopers and most non-psions are 2, and beasts are 1 unless they are psion based. |
 | v0.37 | 2026-12-07 | Nathan's call on opening containers, added to "Containers and loot": containers open with R only, and R with a direction picks between neighbors. |
@@ -119,7 +120,7 @@ No game master.  The PC runs every enemy through enemy AI.
 * A death while carrying a recovered pile: "Step on a gear pile and die, a gear pile is picked up, and now a new gear pile is made with all your new gear and your old gear."
 * The same pick-up serves loose loot.  "This means we could throw some items which are auto pickups throughout the dungeon too.  Quick items that don't need opening a chest."
 * With a full inventory, what does not fit stays on the floor.  "Yup.  Stays on the floor.  If a full inventory, you can press R to switch stuff out."
-* Not said by him: whether the skeleton is the thing that guards the pile, and whether it fights.
+* "The skeleton is hostile.  It's an enemy."
 * Credits do not drop when the hero dies.  The base gear stays with the hero too.  Set on 2026-12-07: see "The book, translated."
 * The tube does not carry livestock.  Once the hero has a cow, they walk it out.
 * Basic starter gear is free and has no resale value, so a hero is never stuck without equipment.

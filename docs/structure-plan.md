@@ -45,6 +45,8 @@ Asked for by Nathan on 2026-12-07: "We need to think about optimization passes a
 
 ## Stage 1: the rules spine
 
+Written up as a work order: [WO-002](work-orders/WO-002-rules-spine.md).  Every gap that held it up was answered by Nathan on 2026-12-07.
+
 Built in the room that already exists, with the art that already exists.
 
 | Order | Work | Why here |
