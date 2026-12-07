@@ -2,35 +2,50 @@ import * as Phaser from 'phaser';
 import type { HeroDef } from '../data/types';
 import type { Actor } from '../game/world';
 import { heroAttack } from './cards';
-import { COLOR, CSS, FONT_BODY, FONT_DISPLAY } from './theme';
+import { CSS, FONT_BODY, FONT_DISPLAY } from './theme';
 
 /*
  * The dossier: the hero's full sheet.  Clicking the hero's card opens it.
  *
  * Set by Nathan on 2026-12-06: the hero's card should also be "a place we can store other
- * info," the card in the hand stays lean, and he is drawing the dossier frame himself.
+ * info," and the card in the hand stays lean.
  *
- * Until his frame arrives this is a PLACEHOLDER drawn in code.  The panels and their order
- * will change to fit his art.  Cows rescued and credits have no rules in the web test yet.
+ * The frame is Nathan's wide panel with a title bar.  What is written on it, and where, is a
+ * PLACEHOLDER layout: it will change to fit a dossier frame with its own panels when he draws
+ * one.  Cows rescued, credits and status have no rules in the web test yet.
  */
 
-export const DOSSIER_W = 1040;
-export const DOSSIER_H = 600;
+/** The dossier on screen.  It keeps the shape of Nathan's panel. */
+export const DOSSIER_W = 1100;
+export const DOSSIER_H = 548;
 
-const PAPER = 0xf7efd9;
-const PAPER_EDGE = 0xb9a274;
+/*
+ * Where things sit on the panel, measured on 2026-12-06 with the panel drawn 1100 by 548.
+ * The title bar's middle is 69 down.  The open face is clear from 56 to 1044 across and from
+ * 122 to 490 down.
+ */
+const TITLE_Y = 69;
+const TOP = 122;
+/** The middle of the picture's column. */
+const COL_A = 190;
+const COL_B = 348;
+const COL_C = 710;
+const RIGHT = 1038;
+
 const BODY_PIP = 0x1c8f99;
 const MIND_PIP = 0x6a3fb8;
 const PIP_EDGE = 0x2a1a10;
 const INK_SOFT = '#6f5236';
+const INK_HERO = '#a3410f';
 
 /** Builds the dossier for one hero.  Its origin is its center. */
 export function makeDossier(scene: Phaser.Scene, hero: Actor): Phaser.GameObjects.Container {
   const def = hero.hero as HeroDef;
   const root = scene.add.container(0, 0);
+  root.add(scene.add.image(0, 0, 'panel-wide-title').setDisplaySize(DOSSIER_W, DOSSIER_H));
   const g = scene.add.graphics();
   root.add(g);
-  // Every place below is given from the dossier's top left corner.
+  // Every place below is given from the panel's top left corner.
   const left = -DOSSIER_W / 2;
   const top = -DOSSIER_H / 2;
 
@@ -39,13 +54,12 @@ export function makeDossier(scene: Phaser.Scene, hero: Actor): Phaser.GameObject
     root.add(made);
     return made;
   };
-  const panel = (x: number, y: number, w: number, h: number, title: string): void => {
-    g.fillStyle(PAPER, 1);
-    g.fillRoundedRect(left + x, top + y, w, h, 8);
-    g.lineStyle(2, PAPER_EDGE, 1);
-    g.strokeRoundedRect(left + x, top + y, w, h, 8);
-    write(x + 14, y + 10, title, { fontFamily: FONT_BODY, fontSize: '13px', fontStyle: 'bold', color: CSS.orangeDark });
-  };
+  const word = (x: number, y: number, text: string): Phaser.GameObjects.Text =>
+    write(x, y, text, { fontFamily: FONT_BODY, fontSize: '13px', fontStyle: 'bold', color: INK_HERO });
+  const value = (x: number, y: number, text: string): Phaser.GameObjects.Text =>
+    write(x, y, text, { fontFamily: FONT_DISPLAY, fontSize: '22px', color: CSS.brown });
+  const small = (x: number, y: number, text: string): Phaser.GameObjects.Text =>
+    write(x, y, text, { fontFamily: FONT_BODY, fontSize: '15px', color: INK_SOFT });
   const pips = (x: number, y: number, now: number, max: number, color: number): void => {
     for (let i = 0; i < max; i += 1) {
       const cx = left + x + i * 27;
@@ -61,90 +75,72 @@ export function makeDossier(scene: Phaser.Scene, hero: Actor): Phaser.GameObject
       }
     }
   };
+  const rule = (x: number): void => {
+    g.lineStyle(1.5, 0x3d2414, 0.28);
+    g.lineBetween(left + x, top + TOP + 6, left + x, top + 484);
+  };
 
-  // The folder: a steel edge, a paper face, and a band across the top.
-  g.fillStyle(COLOR.steelDark, 1);
-  g.fillRoundedRect(left, top, DOSSIER_W, DOSSIER_H, 22);
-  g.lineStyle(3, COLOR.steel, 1);
-  g.strokeRoundedRect(left, top, DOSSIER_W, DOSSIER_H, 22);
-  g.fillStyle(COLOR.cream, 1);
-  g.fillRoundedRect(left + 12, top + 12, DOSSIER_W - 24, DOSSIER_H - 24, 14);
-  g.fillStyle(COLOR.orangeDark, 1);
-  g.fillRoundedRect(left + 12, top + 12, DOSSIER_W - 24, 58, { tl: 14, tr: 14, bl: 0, br: 0 });
-  write(36, 41, 'DOSSIER', { fontFamily: FONT_DISPLAY, fontSize: '30px', color: CSS.cream }).setOrigin(0, 0.5);
-  write(DOSSIER_W - 36, 41, def.name, { fontFamily: FONT_DISPLAY, fontSize: '26px', color: CSS.cream }).setOrigin(1, 0.5);
+  // The title bar.
+  write(140, TITLE_Y, 'DOSSIER', { fontFamily: FONT_DISPLAY, fontSize: '28px', color: CSS.brown }).setOrigin(0, 0.5);
+  write(960, TITLE_Y, def.name, { fontFamily: FONT_DISPLAY, fontSize: '26px', color: INK_HERO }).setOrigin(1, 0.5);
 
   // The picture.
-  panel(28, 86, 290, 396, def.role.toUpperCase());
-  const art = scene.add.image(left + 173, top + 286, def.art);
-  art.setScale(Math.min(262 / art.width, 340 / art.height));
+  const art = scene.add.image(left + COL_A, top + 300, def.art);
+  art.setScale(Math.min(244 / art.width, 300 / art.height));
   root.add(art);
+  word(COL_A, 462, def.role.toUpperCase()).setOrigin(0.5, 0);
+  rule(332);
 
   // The numbers.
   const attack = heroAttack(hero);
-  panel(334, 86, 350, 396, 'VITALS');
-  const row = (y: number, word: string): void => {
-    write(352, y, word, { fontFamily: FONT_BODY, fontSize: '13px', fontStyle: 'bold', color: INK_SOFT });
-  };
-  const value = (y: number, text: string): Phaser.GameObjects.Text =>
-    write(352, y, text, { fontFamily: FONT_DISPLAY, fontSize: '22px', color: CSS.brown });
-  const small = (y: number, text: string): Phaser.GameObjects.Text =>
-    write(352, y, text, { fontFamily: FONT_BODY, fontSize: '15px', color: INK_SOFT });
+  word(COL_B, TOP, 'BODY');
+  pips(COL_B + 12, TOP + 32, hero.body, def.body, BODY_PIP);
+  write(676, TOP + 32, `${hero.body} / ${def.body}`, { fontFamily: FONT_DISPLAY, fontSize: '22px', color: CSS.brown }).setOrigin(1, 0.5);
 
-  row(122, 'BODY');
-  pips(364, 158, hero.body, def.body, BODY_PIP);
-  write(666, 158, `${hero.body} / ${def.body}`, { fontFamily: FONT_DISPLAY, fontSize: '22px', color: CSS.brown }).setOrigin(1, 0.5);
+  word(COL_B, TOP + 56, 'MIND');
+  pips(COL_B + 12, TOP + 88, def.mind, def.mind, MIND_PIP);
+  write(676, TOP + 88, String(def.mind), { fontFamily: FONT_DISPLAY, fontSize: '22px', color: CSS.brown }).setOrigin(1, 0.5);
 
-  row(190, 'MIND');
-  pips(364, 226, def.mind, def.mind, MIND_PIP);
-  write(666, 226, String(def.mind), { fontFamily: FONT_DISPLAY, fontSize: '22px', color: CSS.brown }).setOrigin(1, 0.5);
+  word(COL_B, TOP + 114, 'DEFEND');
+  const defend = value(COL_B, TOP + 130, `${def.defendDice} dice`);
+  small(defend.x - left + defend.width + 12, TOP + 136, `A die blocks on ${def.blockOn} or higher.`);
 
-  row(258, 'DEFEND');
-  value(276, `${def.defendDice} dice`);
-  small(304, `A die blocks on ${def.blockOn} or higher.`);
+  word(COL_B, TOP + 168, 'ATTACK');
+  value(COL_B, TOP + 184, `${attack.dice} dice, ${attack.note}`);
+  small(COL_B, TOP + 212, `Bare hands roll ${def.unarmedDice}.`);
 
-  row(338, 'ATTACK');
-  value(356, `${attack.dice} dice, ${attack.note}`);
-  small(384, `Bare hands roll ${def.unarmedDice}.`);
+  word(COL_B, TOP + 248, 'NOTES');
+  write(COL_B, TOP + 266, `${def.flavor}  Bump an enemy to swing.  Drag gear onto a target to use it.`, {
+    fontFamily: FONT_BODY,
+    fontSize: '14px',
+    color: CSS.brown,
+    wordWrap: { width: 326 },
+    lineSpacing: 2,
+  });
+  rule(693);
 
-  row(420, 'STATUS');
-  value(438, 'None');
-
-  // What the hero carries, and what the hero has earned.
-  panel(700, 86, 312, 250, 'GEAR');
-  const shown = hero.hand.slice(0, 4);
+  // What the hero carries.
+  word(COL_C, TOP, 'GEAR');
+  const shown = hero.hand.slice(0, 5);
   shown.forEach((card, i) => {
-    const y = 116 + i * 50;
-    write(716, y, card.gear.name, { fontFamily: FONT_DISPLAY, fontSize: '18px', color: CSS.brown });
-    write(716, y + 23, card.gear.text, { fontFamily: FONT_BODY, fontSize: '14px', color: INK_SOFT });
+    const y = TOP + 22 + i * 46;
+    write(COL_C, y, card.gear.name, { fontFamily: FONT_DISPLAY, fontSize: '18px', color: CSS.brown });
+    write(COL_C, y + 22, card.gear.text, { fontFamily: FONT_BODY, fontSize: '14px', color: INK_SOFT });
   });
   if (hero.hand.length === 0) {
-    write(716, 120, 'Nothing.', { fontFamily: FONT_BODY, fontSize: '15px', color: INK_SOFT });
+    small(COL_C, TOP + 24, 'Nothing.');
   } else if (hero.hand.length > shown.length) {
-    write(996, 96, `and ${hero.hand.length - shown.length} more`, { fontFamily: FONT_BODY, fontSize: '13px', color: INK_SOFT }).setOrigin(1, 0);
+    write(RIGHT, TOP, `and ${hero.hand.length - shown.length} more`, { fontFamily: FONT_BODY, fontSize: '13px', color: INK_SOFT }).setOrigin(1, 0);
   }
 
-  panel(700, 348, 150, 134, 'COWS RESCUED');
-  write(775, 428, '0', { fontFamily: FONT_DISPLAY, fontSize: '44px', color: CSS.brown }).setOrigin(0.5);
-  panel(862, 348, 150, 134, 'CREDITS');
-  write(937, 428, '0', { fontFamily: FONT_DISPLAY, fontSize: '44px', color: CSS.brown }).setOrigin(0.5);
-
-  // Notes.
-  panel(28, 494, 984, 62, 'NOTES');
-  write(100, 504, `${def.flavor}  Bump an enemy to swing.  Drag gear onto a target to use it.`, {
-    fontFamily: FONT_BODY,
-    fontSize: '15px',
-    color: CSS.brown,
-    wordWrap: { width: 896 },
-    lineSpacing: 3,
-  });
-
-  write(DOSSIER_W / 2, 572, 'Placeholder frame, drawn in code.  The real dossier frame is on its way.', {
-    fontFamily: FONT_BODY,
-    fontSize: '12px',
-    fontStyle: 'italic',
-    color: INK_SOFT,
-  }).setOrigin(0.5);
+  // What the hero has earned, and what ails the hero.
+  const tally = (x: number, title: string, text: string, size: string): void => {
+    word(x, TOP + 284, title);
+    write(x, TOP + 302, text, { fontFamily: FONT_DISPLAY, fontSize: size, color: CSS.brown });
+  };
+  tally(COL_C, 'COWS RESCUED', '0', '40px');
+  tally(COL_C + 134, 'CREDITS', '0', '40px');
+  tally(COL_C + 226, 'STATUS', 'None', '26px');
 
   root.setSize(DOSSIER_W, DOSSIER_H);
   return root;

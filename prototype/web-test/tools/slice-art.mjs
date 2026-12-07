@@ -141,6 +141,10 @@ const PIECES = {
     ],
     exact: [118, 120],
   },
+
+  // --- Panels --------------------------------------------------------------------------------
+  // Nathan's wide panel with a title bar, cut to its edge at full size.  The dossier sits on it.
+  'panel-wide-title': { src: 'Armored Sci-Fi Parchment Interface with Title Bar.png', box: [9, 2, 1757, 875] },
 };
 
 /** Finds the box that holds every pixel more opaque than the floor value. */

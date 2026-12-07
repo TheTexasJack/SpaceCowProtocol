@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.7 (first playable, with six rounds of changes)
+**Version:** v0.1.8 (first playable, with seven rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -23,7 +23,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **The hand.**  The hero's card sits at the bottom left with the gear stack trailing off it: Power Fist, Ray Pistol, Health Canister.  Every card shows whole at rest and grows when the pointer is over it.  No deck and no draw.
 * **The cards.**  Every full card is one of Nathan's two blank card fronts.  A hero's or an enemy's card has the name on the title plate, the picture, Defend dice in the shield, Body as one pip to a box, and Attack on a ruled line.  A lost Body point turns from a pip into an empty ring.  A gear card has an open face with its picture, its numbers and its rules text.
 * **Mind.**  Set by Nathan: Mind points stay.  The hero's card shows them as a short row of boxes on the first ruled line.  No rule uses them yet.
-* **The dossier.**  Agreed by Nathan: the card in the hand stays lean, and clicking the hero's card opens the dossier, the hero's full sheet.  Nathan is drawing its frame.  Until that arrives the dossier is a placeholder drawn in code.
+* **The dossier.**  Agreed by Nathan: the card in the hand stays lean, and clicking the hero's card opens the dossier, the hero's full sheet.  It sits on Nathan's wide panel with a title bar.  What is written on the panel, and where, is a first layout.
 * **Using a card.**  Press a card and drag.  The card stays by the hand and an arrow runs from it to the pointer.  The tip of the arrow is the placement point: put it on a target and let go.  Valid targets get a ring while the card is held, and the arrow takes the ring's color when it is on one.  The backup works too: click a card, then click the target.  Esc or a right click puts the card back.  Letting go on nothing costs no turn.
 * **Bump to fight.**  Walking into an enemy is a melee attack with the card marked BUMP.
 * **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Tall furniture blocks the line both ways: the crate stack, the lockers and the column stop the hero's shots and the Greys' shots alike.  While a ranged card is held, an enemy in reach with no clear line wears a grey "no" sign in place of a ring.  Point at it and the board draws a red line to whatever is in the way, and the hint names it.  Letting go there costs no turn.
@@ -101,7 +101,8 @@ None of these are approved.  Each one is a default picked so the build could be 
 | Attack on a card | A ruled line: the dice, then what the attack is made with.  On the hero's card it is what a bump rolls now, and it follows the readied weapon.  On an enemy's card it adds the reach in cells. | `src/view/cards.ts`, `writeAttack` and `heroAttack` |
 | An enemy's card | The same front as a hero's, with no Mind.  Its second ruled line carries its flavor line. | `src/view/cards.ts`, `monsterSpec` |
 | A gear card | The name on the plate, the picture, one line of numbers, the rules text, and a flavor line when there is room | `src/view/cards.ts`, `CardView` |
-| The dossier | A placeholder drawn in code.  It lies on its side like a folder, with panels for the picture, vitals, gear, cows rescued, credits, status and notes.  "Credits" is a stand-in name.  Cows rescued and credits stay at 0 and status stays at "None," since the test has no rules for them. | `src/view/dossier.ts` |
+| The dossier's frame | Nathan's wide panel with a title bar, `Armored Sci-Fi Parchment Interface with Title Bar.png`.  He sent it for menus and expanded cards.  Using it for the dossier is the build's choice. | `tools/slice-art.mjs`, `panel-wide-title` |
+| The dossier's layout | Three columns written straight onto the parchment: the picture and role, then Body, Mind, Defend, Attack and notes, then gear, cows rescued, credits and status.  "Credits" is a stand-in name.  Cows rescued and credits stay at 0 and status stays at "None," since the test has no rules for them. | `src/view/dossier.ts` |
 | How the dossier opens | Like a card turned over: edge on first, then its full width | `src/view/GameScene.ts`, `openModal` |
 | The small enemy cards | Still drawn in code | `src/view/cards.ts`, `drawMiniFace` |
 | Type | The display face is Righteous (open license). | `src/view/theme.ts` |
@@ -171,6 +172,11 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **The dossier.**  Nathan: "The main hero card should also be a place we can store other info."  Clicking the hero's card now opens a dossier with the picture, vitals, gear, cows rescued, credits, status and notes.  He is drawing its frame: "I'll work on the dossier frame."  The one in this build is a placeholder.
 * **A raised card stays on screen.**  The first card in the hand used to lose a few pixels off the left edge when it grew under the pointer.
 * **The first archive.**  The rest of Nathan's first art archive is in `art/source/first-archive/`.  This build cuts nothing from it.
+
+## Changes in v0.1.8
+
+* **Nathan's panels.**  Nathan added three frames that match the card fronts: two wide panels and a tall one.  They are in `art/source/` and listed under "Panels and frames" in [art/README.md](../../art/README.md).
+* **The dossier's frame.**  The dossier sits on the wide panel with a title bar.  The frame drawn in code is gone.
 
 Noted for later and not built:
 
