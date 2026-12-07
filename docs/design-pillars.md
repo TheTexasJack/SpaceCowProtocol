@@ -148,7 +148,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 
 ### Suggested: playing cards
 
-Offers that build on "Board and cards."  Each one is optional.  The base is set by Nathan: keyboard movement and mouse drag.  The first three are extras on top of that base.
+Offers that build on "Board and cards."  Each one is optional.  The base is set by Nathan: keyboard movement and mouse drag.  "Click, then click" and the number keys are extras on top of that base.
 
 * **Click, then click.**  Click a card, then click the target.  It gives a second way to play a card for anyone who finds dragging awkward.
 * **Valid targets glow** while a card is held.
