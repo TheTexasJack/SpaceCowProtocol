@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.4
+**Document version:** v0.5
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.5 | 2026-12-06 | Nathan answered three open items in "Board and cards": keyboard movement and mouse drag for cards are the base for now, using a card is a turn and the enemies move too, and the enemy row shows one card per kind with a count. |
 | v0.4 | 2026-12-06 | Nathan's calls on combat and the inventory limit, added to "Board and cards": drag gear to the target for ranged and for melee, bumping heads is a direct melee exchange, and inventory has no limit beyond what the screen art keeps readable. |
 | v0.3 | 2026-12-06 | Added "Board and cards," set by Nathan: a basic field of head icons, the hero as the player's hand with a stack of cards trailing off it, no deck, drag a card to use it, and discovered enemies along the top.  New open items and offers follow from it. |
 | v0.2 | 2026-12-05 | There are many cows, and the text now says so.  Open items updated for the lore spine: hero names are set, and Dr. Zenthraxa is the story boss and is never faced. |
@@ -83,8 +84,11 @@ Set by Nathan on 2026-12-06.
 * This makes combat easy.  For anything ranged, drag the gear to the target.  The same goes for melee.
 * "Bump heads and it's a direct melee exchange."
 * Inventory has no limit.  A player should not end up with too much.  If one does, the cap is what the screen art demands to stay readable.
+* Movement is by keyboard.  Cards are a mouse drag.  "For now, that'll be the base."
+* Using a card is a turn, and it forces the enemies to move too.
 * Party size is one at the start.
 * To oppose the hand, all discovered enemies could sit at the top, like an enemy deck.  Click an enemy's card to learn about that enemy.
+* Each kind of enemy gets one card, with a little number next to it for the count.  Five skeletons show the card and a 5.
 * Slay the Spire is a good guide for how this handles.  It is a reference for feel only, and everything in the game stays original.
 
 ### Sound
@@ -136,9 +140,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Monster names.  Hero names are set in [roster.md](roster.md), and the story is set in [lore-spine.md](lore-spine.md).
 * Scope of the web test
 * Which melee gear a bump uses when the hero holds more than one
-* Whether using a card costs a step
-* Whether there is a second way to play a card besides dragging, and how valid targets are shown
-* Whether the enemy row holds one card per kind of enemy or one card per enemy
+* How valid targets are shown while a card is dragged
 
 ---
 
@@ -146,15 +148,13 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 
 ### Suggested: playing cards
 
-Offers that build on "Board and cards."  Each one is optional.
+Offers that build on "Board and cards."  Each one is optional.  The base is set by Nathan: keyboard movement and mouse drag.  The first three are extras on top of that base.
 
 * **Click, then click.**  Click a card, then click the target.  It gives a second way to play a card for anyone who finds dragging awkward.
 * **Valid targets glow** while a card is held.
 * **Number keys pick a card.**  Movement is step by step on the keyboard, so a key per card lets one hand stay there between steps.
 * **Enemy cards are targets too.**  Drop a card on an enemy's card at the top when that enemy is in reach.  A card is a bigger target than a head icon.
-* **One enemy card per kind,** with a count on it.  A field of Grey Drones becomes one card.
 * **Gear stays, one-shots leave.**  A weapon or a suit stays in the stack when used.  A potion leaves the stack when used.
-* **A card costs a step.**  Using a card moves the world forward like any other step.
 * **A readied weapon.**  The melee card nearest the hero in the stack is the one a bump uses.  Reordering the stack changes it.
 
 Two approved rules already fit the stack:
