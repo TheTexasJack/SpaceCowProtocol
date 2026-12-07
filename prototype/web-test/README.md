@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.10 (first playable, with nine rounds of changes)
+**Version:** v0.1.11 (first playable, with ten rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -196,6 +196,11 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **The tube station is tall.**  It stands in a corner, so no shot in this level changes.
 * **The list.**  A proposed height for every piece of room art is in [room-asset-list.md](../../docs/room-asset-list.md) under "Tall and low," for Nathan to adjust.
 * **A small fix.**  The hint used to say "The lockers is in the way."  It says "are" now.
+
+## Changes in v0.1.11
+
+* **The Health Canister's picture.**  Nathan: "A small nub of the other asset is there and need to be removed."  The cut took in the edge of the piece beside the canister on the gear sheet.  The cut is tighter now and starts in the empty gap between the two.
+* **A check in the slicer.**  The build now stops when a cut holds a small separate bit of another picture, and names the piece.  Every other cut was checked and is clean.
 
 Noted for later and not built:
 

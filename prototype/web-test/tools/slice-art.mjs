@@ -117,7 +117,9 @@ const PIECES = {
   // The power fist is a close crop of Ermess's own fist from his action pose.
   'gear-power-fist': { src: 'hero_Gunnery_sgt_Ermess.png', box: [560, 80, 320, 330], trim: true, fit: [360, 360] },
   'gear-ray-pistol': { src: 'g_gun.png', box: [0, 0, 1060, 1024], trim: true, fit: [360, 360] },
-  'gear-health-canister': { src: 'g_various.png', box: [1290, 610, 246, 414], trim: true, fit: [360, 360] },
+  // The box starts in the empty gap between the canister and the piece to its left on the sheet.
+  // That piece ends near x 1304 and the canister starts near x 1342.
+  'gear-health-canister': { src: 'g_various.png', box: [1324, 610, 212, 414], trim: true, fit: [360, 360] },
 
   // --- Card backs ----------------------------------------------------------------------------
   // The back of an enemy card that has not been turned over yet: Nathan's `card-back-2.png`.
@@ -169,6 +171,45 @@ function alphaBox(data, width, height, floor = 24) {
   return { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 };
 }
 
+/**
+ * Looks for a stray bit of a neighboring picture inside a crop: a separate island of opaque
+ * pixels that is tiny beside the main one.  Returns a note about it, or null when the crop is
+ * clean.  Two islands of like size, such as the two floor arrows, are one picture and pass.
+ */
+function strayIsland(data, width, height, floor = 24) {
+  const seen = new Uint8Array(width * height);
+  const islands = [];
+  const stack = [];
+  for (let start = 0; start < width * height; start += 1) {
+    if (seen[start] || data[start * 4 + 3] <= floor) continue;
+    let size = 0;
+    seen[start] = 1;
+    stack.push(start);
+    while (stack.length > 0) {
+      const at = stack.pop();
+      size += 1;
+      const x = at % width;
+      const y = (at - x) / width;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const next = ny * width + nx;
+          if (!seen[next] && data[next * 4 + 3] > floor) {
+            seen[next] = 1;
+            stack.push(next);
+          }
+        }
+      }
+    }
+    islands.push({ size, x: start % width, y: Math.floor(start / width) });
+  }
+  islands.sort((a, b) => b.size - a.size);
+  const stray = islands.slice(1).find((island) => island.size >= 12 && island.size < islands[0].size * 0.05);
+  return stray ? `a stray island of ${stray.size} px near ${stray.x},${stray.y} of the crop` : null;
+}
+
 async function cut(name, piece) {
   const file = path.join(SOURCE, piece.src);
   let image = sharp(file).ensureAlpha();
@@ -178,6 +219,12 @@ async function cut(name, piece) {
   }
   if (piece.trim) {
     const { data, info } = await image.raw().toBuffer({ resolveWithObject: true });
+    // A trimmed piece is one picture.  A sliver of the next picture on the sheet means the
+    // crop box is too wide, so stop here and say so.  `loose: true` lets a piece keep its bits.
+    const stray = piece.loose ? null : strayIsland(data, info.width, info.height);
+    if (stray) {
+      throw new Error(`slice-art: "${name}" has ${stray}.  Tighten its box, or mark it loose.`);
+    }
     const box = alphaBox(data, info.width, info.height);
     image = sharp(data, { raw: info }).extract(box);
   }

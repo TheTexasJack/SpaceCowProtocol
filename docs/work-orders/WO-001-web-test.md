@@ -2,7 +2,7 @@
 
 **Work order version:** v0.3
 **Status:** DRAFT for Nathan's review
-**Build:** v0.1.10 is playable at https://thetexasjack.github.io/SpaceCowProtocol/.  The report is in [prototype/web-test/README.md](../../prototype/web-test/README.md).
+**Build:** v0.1.11 is playable at https://thetexasjack.github.io/SpaceCowProtocol/.  The report is in [prototype/web-test/README.md](../../prototype/web-test/README.md).
 **Decides:** the engine.  If the result feels good, the project stays on web.  If it is still jank, the project targets another engine.
 
 ---
