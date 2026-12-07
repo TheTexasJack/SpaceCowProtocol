@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.20
+**Document version:** v0.21
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.21 | 2026-12-07 | Nathan's call on patrols, added to "The book, translated" as "Patrols and being engaged": patrols move on their own until engaged with the hero, then the step-based default takes over, and a small "engaged" mark sits near the hero's card.  Schedules are in discussion and listed as open. |
 | v0.20 | 2026-12-07 | Nathan's call on card art, added to "The book, translated": every card needs some type of art, rank cards might just need chevrons drawn in code, hazards might be small scenes, and cards are not animated. |
 | v0.19 | 2026-12-07 | Nathan's call on the cow and the teleporter, added to "The book, translated": with a cow the hero teleports floor to floor only, never all the way back to base, and the panel says something rude about it. |
 | v0.18 | 2026-12-07 | Nathan's call on leveling up, added to "The book, translated" as "Ranks": the hero buys ranks back at base, a rank is a card added to the stack, and it peeks out from under the hero's card. |
@@ -52,7 +53,7 @@ Go in, collect loot, find a cow, get out.  Return to the Shop, buy gear, level u
 
 ### Turns
 
-* Step-based, in the style of Sword of Fargoal and Caves of Qud.  The player moves, then the enemies move.
+* Step-based, in the style of Sword of Fargoal and Caves of Qud.  The player moves, then the enemies move.  Since 2026-12-07 patrols move on their own while the hero is not engaged: see "The book, translated."
 * A wait key lets the player pass a turn on purpose.  Space is the likely key, pending testing.
 * Diagonal steps are in.  A diagonal step costs one move, the same as a straight step.  Set by Nathan, 2026-12-06: "we'll do 1 move, but note enemies can use it too.  that means bump attacking around corners is a decent melee tactic."
 * Enemies step and attack on the diagonal too.
@@ -236,6 +237,16 @@ Monsters:
 * Some monsters patrol.  The map spawn decides which, and a patrol follows basic logic, not a random design.
 * Monsters do not search, do not use secret doors, and do not share a square.
 
+Patrols and being engaged:
+
+* Patrols move on their own until they are engaged with the hero.  "I think, for patrols, they move on their own until engaged with the hero, then they shift to the strategic movement default."
+* What it opens up later: "moving troops around, allowing for some more stealth or timed actions."
+* The handoff between the two is crisp.  "Handoff is crisp, agreed."
+* "Once engaged, everything is timed.  A hero needs to not be engaged for this to occur."  Claudia's reading: "timed" here means the step-based turns in "Turns," and patrols only move on their own while the hero is not engaged.
+* The player is told.  "We should put a tiny <engaged> near the hero card to show active combat so they will know."
+* More lively mechanics can be built on this: "troops get inspections from commanders, monsters go to a messhall to eat, wandering monstrosities terrorizing everyone."
+* Schedules: "Schedules we can time to certain events and rooms."  Still in discussion.
+
 Hazards and active effects:
 
 * Hazards are events that occasionally happen.  The book's Chaos-style spells live here as random events.
@@ -315,6 +326,8 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Each hero's movement skill
 * Who gets stealth, and from what
 * How the active effects cards work
+* Patrol schedules: which events and rooms they are timed to
+* What counts as engaged, and what ends it
 * The art for each new kind of card: treasure, powers, hazards, traps, active effects, and ranks
 * The rude lines the teleporter panel shows a hero who holds a cow
 * The shape of the dossier frame: on its side like a folder, or upright like a card
