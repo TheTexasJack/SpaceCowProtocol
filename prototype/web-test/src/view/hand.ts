@@ -39,6 +39,8 @@ export interface HandHost {
   clearTargets(): void;
   /** Opens a card to read it: the dossier for the hero's card (uid -1), the large card for gear. */
   openCard(uid: number): void;
+  /** Why a card cannot be used at all right now, such as a recharge.  Null when it can. */
+  notReady(uid: number): string | null;
   hint(text: string | null): void;
 }
 
@@ -62,6 +64,8 @@ interface Entry {
   view: CardView;
   tag: Phaser.GameObjects.Container | null;
   outline: Phaser.GameObjects.Graphics;
+  /** The veil and the count over a card that is recharging. */
+  charge: Phaser.GameObjects.Container | null;
 }
 
 export class HandView {
@@ -89,7 +93,10 @@ export class HandView {
   ) {
     const heroView = new CardView(scene, heroSpec(hero));
     this.entries.push(this.makeEntry(-1, null, heroView));
-    hero.hand.forEach((card) => this.entries.push(this.makeEntry(card.uid, card, new CardView(scene, gearSpec(card.gear)))));
+    hero.hand.forEach((card) => {
+      this.entries.push(this.makeEntry(card.uid, card, new CardView(scene, gearSpec(card.gear))));
+      this.setCharge(card.uid, card.wait, card.usesLeft);
+    });
     this.arrow = new TargetArrow(scene);
 
     this.onMove = (pointer) => this.pointerMove(pointer);
@@ -122,7 +129,7 @@ export class HandView {
       view.add(tag);
     }
 
-    const entry: Entry = { uid, card, view, tag, outline };
+    const entry: Entry = { uid, card, view, tag, outline, charge: null };
     view.setScale(REST);
     view.setInteractive({ useHandCursor: true });
     view.on('pointerover', () => this.hover(entry));
@@ -352,7 +359,7 @@ export class HandView {
           : 'Click a ringed target.  Esc cancels.'
         : blocked.length > 0
           ? 'No clear line from here.  Point at a crossed-out enemy to see what is in the way.'
-          : 'Nothing in reach for that card.';
+          : (this.host.notReady(entry.uid) ?? 'Nothing in reach for that card.');
     this.why = null;
     this.host.hint(this.baseHint);
     this.aim(this.scene.input.activePointer);
@@ -438,6 +445,37 @@ export class HandView {
     });
   }
 
+  /**
+   * Shows where a card's charge stands.  A card that is recharging sits under a veil with the
+   * steps to go.  A card with more than one use left shows the count.  PROVISIONAL look.
+   */
+  setCharge(uid: number, wait: number, usesLeft: number | null): void {
+    const entry = this.find(uid);
+    if (!entry) {
+      return;
+    }
+    entry.charge?.destroy();
+    entry.charge = null;
+    const { scene } = this;
+    if (wait > 0) {
+      const veil = scene.add.graphics();
+      veil.fillStyle(0x05070c, 0.62);
+      veil.fillRoundedRect(-CARD_W / 2 + 6, -CARD_H / 2 + 6, CARD_W - 12, CARD_H - 12, 20);
+      const count = scene.add.text(0, -18, String(wait), { fontFamily: FONT_DISPLAY, fontSize: '120px', color: CSS.cyan, resolution: 2 }).setOrigin(0.5);
+      const word = scene.add
+        .text(0, 66, wait === 1 ? 'STEP TO GO' : 'STEPS TO GO', { fontFamily: FONT_DISPLAY, fontSize: '24px', color: CSS.cream, resolution: 2 })
+        .setOrigin(0.5);
+      entry.charge = scene.add.container(0, 0, [veil, count, word]);
+    } else if (usesLeft !== null && usesLeft > 1) {
+      const pill = scene.add.circle(0, 0, 26, COLOR.brown).setStrokeStyle(3, COLOR.mustard);
+      const count = scene.add.text(0, 0, `x${usesLeft}`, { fontFamily: FONT_DISPLAY, fontSize: '24px', color: CSS.mustard, resolution: 2 }).setOrigin(0.5);
+      entry.charge = scene.add.container(CARD_W / 2 - 34, -CARD_H / 2 + 34, [pill, count]);
+    }
+    if (entry.charge) {
+      entry.view.add(entry.charge);
+    }
+  }
+
   /** A one-use card leaves the stack: it swells and fades where it was used. */
   consume(uid: number): void {
     const entry = this.find(uid);
@@ -463,6 +501,7 @@ export class HandView {
   addCard(card: Card, from: { x: number; y: number }): void {
     const entry = this.makeEntry(card.uid, card, new CardView(this.scene, gearSpec(card.gear)));
     this.entries.push(entry);
+    this.setCharge(card.uid, card.wait, card.usesLeft);
     entry.view.setPosition(from.x, from.y).setScale(0.1).setDepth(DEPTH.drag);
     const index = this.entries.length - 1;
     this.scene.tweens.add({

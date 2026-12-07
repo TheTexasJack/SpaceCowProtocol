@@ -119,6 +119,8 @@ const PIECES = {
   'gear-ray-pistol': { src: 'g_gun.png', box: [0, 0, 1060, 1024], trim: true, fit: [360, 360] },
   // The box starts in the empty gap between the canister and the piece to its left on the sheet.
   // That piece ends near x 1304 and the canister starts near x 1342.
+  // PLACEHOLDER picture for the recharge test card (WO-002, step 1): the lightning orb.
+  'gear-electrical-discharge': { src: 'g_various_2.png', box: [14, 828, 146, 164], trim: true, fit: [360, 360] },
   'gear-health-canister': { src: 'g_various.png', box: [1324, 610, 212, 414], trim: true, fit: [360, 360] },
 
   // --- Card backs ----------------------------------------------------------------------------

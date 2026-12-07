@@ -435,6 +435,93 @@ describe('the web test level', () => {
     expect(hero.hand).toContain(pistol);
   });
 
+  // --- WO-002, step 1: card kinds and charges -------------------------------------------------
+
+  test('gear is permanent, and everything else runs on a charge', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const kinds = Object.fromEntries(world.hero.hand.map((card) => [card.gear.id, [card.gear.kind, card.gear.charge.type]]));
+    expect(kinds).toEqual({
+      'power-fist': ['gear', 'none'],
+      'ray-pistol': ['gear', 'none'],
+      'electrical-discharge': ['trigger', 'recharge'],
+      'health-canister': ['trigger', 'uses'],
+    });
+  });
+
+  test('a recharge card comes back after the same number of steps in a fight and out of one', () => {
+    const count = (fight: boolean): number => {
+      const world = new World(WEB_TEST, ['ermess'], 3);
+      world.start();
+      const hero = world.hero;
+      const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+      others.forEach((a) => (a.alive = false));
+      // A tough Drone three cells off, so the fight outlasts the recharge.
+      drone.body = drone.maxBody = 60;
+      drone.x = hero.x + 3;
+      drone.y = hero.y;
+      drone.discovered = true;
+      hero.body = hero.maxBody = 200;
+      const zap = hero.hand.find((card) => card.gear.id === 'electrical-discharge')!;
+      const used = world.useCard(hero, zap.uid, drone.id);
+      expect(used.filter((event) => event.type === 'card-used')).toEqual([{ type: 'card-used', actor: hero.id, card: zap.uid, kept: true }]);
+      expect(hero.hand).toContain(zap);
+      expect(zap.wait).toBe(6);
+      expect(world.engaged).toBe(true);
+      // It cannot be used again yet, and the rules say why.
+      expect(world.validTargets(hero, zap.uid)).toEqual([]);
+      expect(world.useCard(hero, zap.uid, drone.id)).toEqual([]);
+      expect(world.notReady(hero, zap)).toBe('The Electrical Discharge is recharging.  6 more steps.');
+      if (!fight) {
+        // The fight is over at once: the Drone is gone.
+        drone.alive = false;
+        world.wait(hero);
+        expect(world.engaged).toBe(false);
+        expect(zap.wait).toBe(5);
+      }
+      let steps = fight ? 0 : 1;
+      while (zap.wait > 0 && steps < 50) {
+        world.wait(hero);
+        steps += 1;
+        expect(world.engaged).toBe(fight);
+      }
+      return steps;
+    };
+    expect(count(true)).toBe(6);
+    expect(count(false)).toBe(6);
+  });
+
+  test('a card with two uses stays for the first and leaves on the second', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    const canister = hero.hand.find((card) => card.gear.id === 'health-canister')!;
+    canister.gear = { ...canister.gear, charge: { type: 'uses', uses: 2 } };
+    canister.usesLeft = 2;
+    hero.body = 1;
+    const first = world.useCard(hero, canister.uid, hero.id);
+    expect(first.filter((event) => event.type === 'card-used')).toEqual([{ type: 'card-used', actor: hero.id, card: canister.uid, kept: true }]);
+    expect(first.filter((event) => event.type === 'card-charge')).toEqual([{ type: 'card-charge', actor: hero.id, card: canister.uid, wait: 0, usesLeft: 1 }]);
+    expect(hero.hand).toContain(canister);
+    hero.body = 1;
+    world.useCard(hero, canister.uid, hero.id);
+    expect(hero.hand).not.toContain(canister);
+  });
+
+  test('a card that needs a Mind or Body level the hero lacks cannot be used', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    const canister = hero.hand.find((card) => card.gear.id === 'health-canister')!;
+    expect(world.canUse(hero, canister, hero)).toBe(true);
+    // Ermess has Mind 2.
+    canister.gear = { ...canister.gear, needs: { mind: 3 } };
+    expect(world.canUse(hero, canister, hero)).toBe(false);
+    expect(world.notReady(hero, canister)).toBe('The Health Canister needs Mind 3.');
+    canister.gear = { ...canister.gear, needs: { mind: 2, body: 8 } };
+    expect(world.canUse(hero, canister, hero)).toBe(true);
+  });
+
   // --- WO-002, step 4: noticed, engaged, and the tick -----------------------------------------
 
   /** A corridor with the door open, the room cleared, and the hero put where the test wants. */

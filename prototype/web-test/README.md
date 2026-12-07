@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.13 (first playable, with twelve rounds of changes)
+**Version:** v0.1.14 (first playable, with thirteen rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -251,6 +251,24 @@ Placeholders and picks in this step, none of them Nathan's:
 | Enemies out of view | Not drawn, unless engaged | `syncTokens` in `board.ts` |
 | The search | 2 ticks, the default | `SEARCH_TICKS` in `world.ts` |
 | The break-off key | `B`, a test switch until teleporters and Sleep exist | `GameScene.onKey` |
+
+## Changes in v0.1.14: card kinds and charges (WO-002, step 1)
+
+* **Gear is permanent.**  The Power Fist and the Ray Pistol are gear.  They can be used on any turn.
+* **Everything else runs on a charge**, by uses or by recharge.  The Health Canister has one use, as before.
+* **A recharge counts the player's steps**, the same in a fight and out of one.
+* **One recharge card to prove it:** Electrical Discharge, in Ermess's stack from the start.  Ranged, 4 cells, 4 attack dice, back after 6 steps.  While it recharges it sits under a veil with the steps to go.
+* **A card can need a Mind or a Body level.**  The data holds it (`needs` on a card), and the rules check it.  No card in the room sets one.
+* The small line on a card now says how it is paid for: `GEAR   RANGED`, `ONE USE`, `RANGED   RECHARGE 6`.
+
+Placeholders and picks in this step, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| The recharge test card | "Electrical Discharge", from his Direct Damage line.  4 dice, reach 4, 6 steps.  Its picture is the lightning orb from `g_various_2.png`. | `src/data/gear.ts`, `tools/slice-art.mjs` |
+| What counts as a step | Every turn the hero takes: a step, a wait, a bump, a card.  The use that starts a recharge does not count toward it. | `countStep` in `world.ts` |
+| The Body level | Read as the hero's full body points | `meetsNeeds` in `world.ts` |
+| The look of a recharging card | A dark veil with the steps to go.  A card with more than one use left shows a count. | `setCharge` in `src/view/hand.ts` |
 
 ## Not in this build
 

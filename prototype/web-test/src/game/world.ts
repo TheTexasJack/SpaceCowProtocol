@@ -83,6 +83,10 @@ export type Mark = '?' | '!' | null;
 export interface Card {
   uid: number;
   gear: GearDef;
+  /** Uses left, for a card that runs on uses.  Null for any other card. */
+  usesLeft: number | null;
+  /** Steps the player still has to take before a recharge card can be used again.  0 is ready. */
+  wait: number;
 }
 
 export interface Actor {
@@ -159,6 +163,8 @@ export type GameEvent =
   | { type: 'death'; actor: number; kind: string | null; count: number }
   | { type: 'heal'; source: number; target: number; card: number; amount: number; body: number }
   | { type: 'card-used'; actor: number; card: number; kept: boolean }
+  /** A card's charge changed: uses left, or steps to go on a recharge. */
+  | { type: 'card-charge'; actor: number; card: number; wait: number; usesLeft: number | null }
   | { type: 'card-gained'; actor: number; card: Card; prop: number }
   | { type: 'prop-opened'; prop: number }
   | { type: 'turn'; turn: number }
@@ -184,6 +190,10 @@ export class World {
   turn = 0;
   /** Ticks of the clock so far, outside a fight. */
   ticks = 0;
+  /** Steps the player has taken.  Recharges count these. */
+  steps = 0;
+  /** The recharge card used on this step.  Its count starts on the next one. */
+  private spentNow = -1;
   /** What the last batch of events told the screen about being engaged. */
   private engagedTold = false;
   over: 'won' | 'lost' | null = null;
@@ -348,9 +358,34 @@ export class World {
     return distance >= 1 && distance <= reach && this.grid.sees(fromX, fromY, toX, toY);
   }
 
+  /**
+   * True when the hero has the Mind and the Body a card asks for.  Nathan: "some things need the
+   * right level."  PROVISIONAL: Body is read as the hero's full body points.
+   */
+  meetsNeeds(user: Actor, card: Card): boolean {
+    const needs = card.gear.needs;
+    if (!needs || !user.hero) {
+      return true;
+    }
+    return (needs.mind ?? 0) <= user.hero.mind && (needs.body ?? 0) <= user.maxBody;
+  }
+
+  /** Why a card cannot be used at all right now, whatever the target.  Null when it can. */
+  notReady(user: Actor, card: Card): string | null {
+    if (card.wait > 0) {
+      return `The ${card.gear.name} is recharging.  ${plural(card.wait, 'more step')}.`;
+    }
+    if (!this.meetsNeeds(user, card)) {
+      const needs = card.gear.needs ?? {};
+      const what = [needs.mind ? `Mind ${needs.mind}` : '', needs.body ? `Body ${needs.body}` : ''].filter(Boolean).join(' and ');
+      return `The ${card.gear.name} needs ${what}.`;
+    }
+    return null;
+  }
+
   /** Can this hero use this card on this target right now? */
   canUse(user: Actor, card: Card, target: Actor): boolean {
-    if (this.over || !user.alive || !target.alive || !target.discovered) {
+    if (this.over || !user.alive || !target.alive || !target.discovered || this.notReady(user, card)) {
       return false;
     }
     const effect = card.gear.effect;
@@ -374,6 +409,10 @@ export class World {
     }
     if (this.over || !target.alive || !target.discovered || target.side === user.side || this.canUse(user, card, target)) {
       return null;
+    }
+    const wait = this.notReady(user, card);
+    if (wait) {
+      return { text: wait, at: null };
     }
     const { reach } = card.gear.effect;
     if (reach <= 1) {
@@ -582,14 +621,10 @@ export class World {
   potShot(hero: Actor, cardUid: number, what: string): GameEvent[] {
     this.events = [];
     const card = hero.hand.find((c) => c.uid === cardUid);
-    if (this.over || !hero.alive || !card || card.gear.effect.type !== 'attack' || card.gear.effect.reach <= 1) {
+    if (this.over || !hero.alive || !card || card.gear.effect.type !== 'attack' || card.gear.effect.reach <= 1 || this.notReady(hero, card)) {
       return [];
     }
-    const kept = card.gear.uses === 'keep';
-    if (!kept) {
-      hero.hand.splice(hero.hand.indexOf(card), 1);
-    }
-    this.events.push({ type: 'card-used', actor: hero.id, card: card.uid, kept });
+    this.spend(hero, card);
     const attackRolls = this.roll(card.gear.effect.dice);
     const hits = attackRolls.filter((n) => n >= HIT_ON).length;
     this.events.push({ type: 'pot-shot', actor: hero.id, card: card.uid, via: card.gear.name, what, attackRolls, hitOn: HIT_ON, hits });
@@ -610,11 +645,7 @@ export class World {
       return [];
     }
     const effect = card.gear.effect;
-    const kept = card.gear.uses === 'keep';
-    if (!kept) {
-      hero.hand.splice(hero.hand.indexOf(card), 1);
-    }
-    this.events.push({ type: 'card-used', actor: hero.id, card: card.uid, kept });
+    this.spend(hero, card);
 
     if (effect.type === 'attack') {
       this.strike(hero, target, card.gear.name, effect.dice, card, effect.reach > 1);
@@ -638,6 +669,7 @@ export class World {
    */
   private endTurn(moves = 1): GameEvent[] {
     for (let i = 0; i < moves && !this.over; i += 1) {
+      this.countStep();
       this.look();
       if (this.monstersLeft() === 0) {
         this.finish('won');
@@ -1114,12 +1146,57 @@ export class World {
     return out;
   }
 
+  /**
+   * Pays for one use of a card.  Gear costs nothing.  A card on uses loses one, and leaves the
+   * stack at none.  A card on a recharge starts its count.
+   */
+  private spend(hero: Actor, card: Card): void {
+    const { charge } = card.gear;
+    let kept = true;
+    if (charge.type === 'uses') {
+      card.usesLeft = (card.usesLeft ?? charge.uses) - 1;
+      kept = card.usesLeft > 0;
+      if (!kept) {
+        hero.hand.splice(hero.hand.indexOf(card), 1);
+      }
+    } else if (charge.type === 'recharge') {
+      card.wait = charge.steps;
+      this.spentNow = card.uid;
+    }
+    this.events.push({ type: 'card-used', actor: hero.id, card: card.uid, kept });
+    if (kept && charge.type !== 'none') {
+      this.events.push({ type: 'card-charge', actor: hero.id, card: card.uid, wait: card.wait, usesLeft: card.usesLeft });
+    }
+  }
+
+  /**
+   * One step by the player.  Nathan: "recharges and effects are still based on the player's
+   * movement."  A recharge counts these, in a fight and out of one.  PROVISIONAL: every turn the
+   * hero takes is a step, so a step, a wait, a bump and a card all count.  The use that started
+   * a recharge does not count toward it.
+   */
+  private countStep(): void {
+    this.steps += 1;
+    for (const hero of this.heroes) {
+      for (const card of hero.hand) {
+        if (card.wait > 0 && card.uid !== this.spentNow) {
+          card.wait -= 1;
+          this.events.push({ type: 'card-charge', actor: hero.id, card: card.uid, wait: card.wait, usesLeft: card.usesLeft });
+          if (card.wait === 0) {
+            this.log(`The ${card.gear.name} is ready again.`, 'good');
+          }
+        }
+      }
+    }
+    this.spentNow = -1;
+  }
+
   private makeCard(gearId: string): Card {
     const gear = GEAR[gearId];
     if (!gear) {
       throw new Error(`No gear called "${gearId}"`);
     }
-    const card = { uid: this.nextCardUid, gear };
+    const card: Card = { uid: this.nextCardUid, gear, usesLeft: gear.charge.type === 'uses' ? gear.charge.uses : null, wait: 0 };
     this.nextCardUid += 1;
     return card;
   }

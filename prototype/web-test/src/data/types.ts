@@ -26,14 +26,32 @@ export type GearEffect =
       reach: number;
     };
 
+/**
+ * How a card is paid for.  Nathan, 2026-12-07: "Gear is perm, everything else charge."  "We'll
+ * use both recharge and use.  The healing serum is already a use."
+ *   'none'      Gear.  It is permanent and can be used on any turn.
+ *   'uses'      It can be used this many times, then it leaves the stack.
+ *   'recharge'  After a use it comes back once the player has taken this many steps.
+ */
+export type Charge = { type: 'none' } | { type: 'uses'; uses: number } | { type: 'recharge'; steps: number };
+
 export interface GearDef {
   id: string;
   name: string;
+  /**
+   * 'gear' is permanent.  'trigger' is everything else: an ability, a power, a serum.  Nathan:
+   * "All should be trigger, or temp.  Unlike gear, which simply takes effect when you have it."
+   */
+  kind: 'gear' | 'trigger';
   /** Key of the picture in src/generated/. */
   art: string;
   effect: GearEffect;
-  /** 'keep' stays in the stack when used.  'once' leaves the stack when used. */
-  uses: 'keep' | 'once';
+  charge: Charge;
+  /**
+   * The Mind or Body level a hero needs to use it.  Nathan: "some things need the right level.
+   * Increased mind or increased body."  No card in the test room sets one yet.
+   */
+  needs?: { mind?: number; body?: number };
   /** Rules text shown on the card. */
   text: string;
   /** Flavor line shown on the big card. */

@@ -247,6 +247,10 @@ export class GameScene extends Phaser.Scene {
         hoverTarget: (id) => this.board.hoverTarget(id),
         clearTargets: () => this.board.clearTargets(),
         openCard: (uid) => this.openCard(uid),
+        notReady: (uid) => {
+          const card = this.world.hero.hand.find((held) => held.uid === uid);
+          return card ? this.world.notReady(this.world.hero, card) : null;
+        },
         hint: (text) => this.setHint(text),
       },
       this.sfx,
@@ -821,6 +825,10 @@ export class GameScene extends Phaser.Scene {
           if (!event.kept) {
             this.hand.consume(event.card);
           }
+          break;
+
+        case 'card-charge':
+          this.hand.setCharge(event.card, event.wait, event.usesLeft);
           break;
 
         case 'prop-opened': {
