@@ -1570,6 +1570,29 @@ describe('the web test level', () => {
     expect(toaster.mood).toBe('searching');
   });
 
+  test('after the all clear the game can be played on, and it is not called again', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    // Not before the all clear.
+    expect(world.keepPlaying()).toEqual([]);
+    world.actors.filter((a) => a.type === 'monster').forEach((a) => (a.alive = false));
+    expect(types(world.wait(hero))).toContain('over');
+    expect(world.over).toBe('won');
+    expect(world.wait(hero)).toEqual([]);
+    world.keepPlaying();
+    expect(world.over).toBeNull();
+    // Steps, the clock and R all work again, and there is no second all clear.
+    const moved = world.step(hero, 0, -1);
+    expect(types(moved)).toContain('move');
+    expect(types(moved)).not.toContain('over');
+    world.tick();
+    hero.x = 5;
+    hero.y = 10;
+    expect(types(world.interact(hero))).toContain('prop-opened');
+    expect(world.over).toBeNull();
+  });
+
   test('a bot can play 400 games to the end, under each fog rule', () => {
     const games = 400;
     const play = (fog: FogMode): number => {

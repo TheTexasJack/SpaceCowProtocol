@@ -51,6 +51,7 @@ export const RESERVED: Record<string, string> = {
   KeyR: 'the interact key',
   KeyB: 'the break-off test switch',
   KeyP: 'the frame rate readout',
+  Backslash: 'playing on after the all clear',
   KeyK: 'this screen',
   KeyX: 'the view of what blocks shots',
   Digit8: 'the diagonals switch',

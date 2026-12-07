@@ -468,7 +468,7 @@ export class GameScene extends Phaser.Scene {
     }
     const action = this.keys.actionFor(event.code);
     const step = action?.step ?? null;
-    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'KeyB', 'KeyP', 'Digit8', 'Escape', 'Backspace'].includes(event.code);
+    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'KeyB', 'KeyP', 'Digit8', 'Escape', 'Backspace', 'Backslash'].includes(event.code);
     if (!known) {
       return;
     }
@@ -518,6 +518,16 @@ export class GameScene extends Phaser.Scene {
     }
     if (event.code === 'KeyR') {
       this.pressInteract();
+      return;
+    }
+    if (event.code === 'Backslash') {
+      // Nathan: a \ key at the all clear to keep playing, for more testing.
+      if (!this.busy && this.world.over) {
+        const events = this.world.keepPlaying();
+        this.banner?.destroy();
+        this.banner = null;
+        void this.play(events);
+      }
       return;
     }
     if (event.code === 'KeyP') {
@@ -1251,10 +1261,11 @@ export class GameScene extends Phaser.Scene {
     const deaths = this.world.deaths;
     const cost = deaths === 0 ? 'no clones' : deaths === 1 ? '1 clone' : `${deaths} clones`;
     const sub = this.add
-      .text(cx, cy + 50, `Every enemy is down, in ${this.world.turn} turns and ${cost}.  Press Backspace to play again.`, {
+      .text(cx, cy + 58, `Every enemy is down, in ${this.world.turn} turns and ${cost}.\nBackspace plays again.   \\ keeps playing.`, {
         fontFamily: FONT_BODY,
         fontSize: '24px',
         color: '#cfc7b2',
+        align: 'center',
       })
       .setOrigin(0.5);
     this.banner = this.add.container(0, 0, [plate, title, sub]).setDepth(DEPTH.popup - 1);

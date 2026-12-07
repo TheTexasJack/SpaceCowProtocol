@@ -311,6 +311,8 @@ export class World {
   over: 'won' | null = null;
   /** How many times the hero has died and been cloned. */
   deaths = 0;
+  /** True once the player has chosen to play on past the all clear. */
+  freePlay = false;
   /** True from a death until the end of the turn it happened in. */
   private fellThisTurn = false;
   /** Diagonal steps are on, for the hero and for every enemy.  Four-way is a switch for testing. */
@@ -1192,8 +1194,24 @@ export class World {
     return this.flush();
   }
 
+  /**
+   * Nathan, 2026-12-07: "At the end of the all clear add a \\ key to keep playing.  That will
+   * allow for some additional testing."  The level stays cleared and the game goes on.  It does
+   * not call "all clear" a second time.
+   */
+  keepPlaying(): GameEvent[] {
+    this.events = [];
+    if (this.over !== 'won') {
+      return [];
+    }
+    this.over = null;
+    this.freePlay = true;
+    this.log('Playing on.  The level stays cleared.', 'system');
+    return this.flush();
+  }
+
   private finish(): void {
-    if (this.over) {
+    if (this.over || this.freePlay) {
       return;
     }
     this.over = 'won';

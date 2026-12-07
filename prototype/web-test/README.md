@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.24 (first playable, with twenty-three rounds of changes)
+**Version:** v0.1.25 (first playable, with twenty-four rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -62,6 +62,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | P | A test switch.  Shows the frame rate and the longest frame.  P again hides it. |
 | M | Sound on or off |
 | R | Use what is next to you: open or close a door, open a container, use a key on a lock.  With two things in reach, press a direction after it. |
+| \\ | At the ALL CLEAR banner: keep playing, for more testing. |
 | Backspace | Restart.  A placeholder key: R is the interact key since v0.1.16. |
 
 ## Provisional calls
@@ -448,6 +449,11 @@ Picks in this change, none of them Nathan's:
 | Its numbers | 2 body, Plunger Laser with 2 attack dice at reach 4, 1 defend die, sight 4, 5 credits | `src/data/monsters.ts` |
 | Where it stands | The middle of the hall, by the north wall.  It stands guard and does not patrol. | `src/data/levels.ts` |
 | Its family | "Machines" | `src/data/monsters.ts` |
+
+## Changes in v0.1.25: play on after the all clear
+
+* **\\ keeps playing.**  Nathan: "At the end of the all clear add a \\ key to keep playing.  That will allow for some additional testing."  At the ALL CLEAR banner, \\ puts the banner away and the game goes on where it stands: the clock, the cases, the traps, the doors.  The banner does not come back.  Backspace still starts a new game.
+* The keys screen will not give \\ to a step.
 
 ## Not in this build
 
