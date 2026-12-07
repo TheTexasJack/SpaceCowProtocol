@@ -25,6 +25,7 @@ export const EFFECTS: Record<string, EffectDef> = {
     name: 'Zeta Sleep',
     art: 'gear-zeta-waves',
     kind: 'sleep',
+    mental: true,
     amount: 0,
     text: 'Asleep.  It does nothing and sees nothing.  A hit wakes it.',
     flavor: 'Out like a tube light.',

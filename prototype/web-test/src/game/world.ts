@@ -532,6 +532,15 @@ export class World {
     return (needs.mind ?? 0) <= user.hero.mind && (needs.body ?? 0) <= user.maxBody;
   }
 
+  /**
+   * True when an effect works on the mind and the target has none.  Nathan: "Drones have no mind."
+   * Nothing that works on the mind does anything to Mind 0.
+   */
+  mindless(target: Actor, effectId: string): boolean {
+    const mind = target.monster?.mind ?? target.hero?.mind ?? 0;
+    return EFFECTS[effectId]?.mental === true && mind <= 0;
+  }
+
   /** Why a card cannot be used at all right now, whatever the target.  Null when it can. */
   notReady(user: Actor, card: Card): string | null {
     if (card.wait > 0) {
@@ -563,6 +572,9 @@ export class World {
       if (effect.on === 'self') {
         return target === user;
       }
+      if (this.mindless(target, effect.effect)) {
+        return false;
+      }
       return target.side !== user.side && this.inReach(user.x, user.y, target.x, target.y, Math.max(1, effect.reach));
     }
     // Healing lands on the user, or on anyone close enough, friend or not.
@@ -587,6 +599,9 @@ export class World {
     const wait = this.notReady(user, card);
     if (wait) {
       return { text: wait, at: null };
+    }
+    if (effect.type === 'effect' && this.mindless(target, effect.effect)) {
+      return { text: `The ${target.name} has no mind.  The ${card.gear.name} does nothing to it.`, at: null };
     }
     const { reach } = effect;
     if (reach <= 1) {
@@ -1429,6 +1444,11 @@ export class World {
       throw new Error(`No effect called "${effectId}"`);
     }
     if (!target.alive) {
+      return;
+    }
+    if (this.mindless(target, effectId)) {
+      // However it got here (a card, a trap, a cloud), there is no mind for it to work on.
+      this.log(`The ${def.name} does nothing to the ${target.name}.  It has no mind.`, 'system');
       return;
     }
     const held = target.effects.find((effect) => effect.def === def);

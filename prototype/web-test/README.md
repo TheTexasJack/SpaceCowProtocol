@@ -656,6 +656,13 @@ Nathan: "an in game volume button + and - up by the music on for the test will l
 
 Checked in a headless browser at 1920 by 1080 and 1768 by 893: the buttons move the step on the title and in play, the step carries from the title into play, and it is still there after a reload.
 
+## Changes in v0.1.39: no mind, no sleep
+
+Nathan, from the first tester build: "Zeta waves works on the toaster drone."  His rule: "Drones have no mind.  So 0."  Nothing that works on the mind does anything to Mind 0.
+
+- **Zeta Waves no longer works on anything with Mind 0**: the Grey Drone and the Toaster Drone in this build.  They do not light up as targets.  Drop the card on one anyway and a line from the "no" set floats up, the log says why ("The Toaster Drone has no mind.  The Zeta Waves does nothing to it."), and no turn or charge is spent.  Troopers (Mind 2) and Skeleton Spacers (Mind 1) still sleep.
+- **The rule is on the effect, not the card.**  An effect marked `mental: true` in `src/data/effects.ts` slides off Mind 0 however it arrives: a card, a trap, a cloud.  Zeta Sleep is the only one so far.  Electrical Discharge and Personal Shield were checked and are not mind effects.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.

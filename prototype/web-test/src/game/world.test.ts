@@ -599,8 +599,9 @@ describe('the web test level', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
     const hero = world.hero;
-    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
-    others.forEach((a) => (a.alive = false));
+    // A Trooper: it has a mind to put to sleep.  A drone has none.
+    const drone = world.actors.find((a) => a.monster?.id === 'grey-trooper')!;
+    world.actors.filter((a) => a.type === 'monster' && a !== drone).forEach((a) => (a.alive = false));
     drone.x = hero.x + 3;
     drone.y = hero.y;
     drone.discovered = true;
@@ -631,12 +632,53 @@ describe('the web test level', () => {
     expect(world.engaged).toBe(false);
   });
 
+  test('Zeta Waves does nothing to Mind 0: no target, no turn spent, and a reason to show', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    const waves = hero.hand.find((card) => card.gear.id === 'zeta-waves')!;
+    const blast = hero.hand.find((card) => card.gear.id === 'electrical-discharge')!;
+    const mindless = Object.values(MONSTERS).filter((def) => def.mind === 0).map((def) => def.id);
+    expect(mindless).toEqual(expect.arrayContaining(['grey-drone', 'toaster-drone']));
+    const drone = world.actors.find((a) => a.monster?.id === 'grey-drone')!;
+    const trooper = world.actors.find((a) => a.monster?.id === 'grey-trooper')!;
+    world.actors.filter((a) => a.type === 'monster' && a !== drone && a !== trooper).forEach((a) => (a.alive = false));
+    trooper.x = hero.x;
+    trooper.y = hero.y + 2;
+    trooper.discovered = true;
+    trooper.mood = 'asleep';
+    drone.x = hero.x + 2;
+    drone.y = hero.y;
+    drone.discovered = true;
+    drone.mood = 'engaged';
+    for (const id of mindless) {
+      // The same actor wearing each mindless kind in turn.
+      drone.monster = MONSTERS[id];
+      drone.name = MONSTERS[id].name;
+      expect(world.validTargets(hero, waves.uid)).toEqual([trooper.id]);
+      expect(world.whyNot(hero, waves.uid, drone.id)).toEqual({ text: `The ${MONSTERS[id].name} has no mind.  The Zeta Waves does nothing to it.`, at: null });
+      expect(world.useCard(hero, waves.uid, drone.id)).toEqual([]);
+      expect(waves.wait).toBe(0);
+      expect(drone.mood).toBe('engaged');
+      expect(drone.effects).toEqual([]);
+      // A card that does not work on the mind still lands.
+      expect(world.validTargets(hero, blast.uid)).toContain(drone.id);
+      // And sleep from anywhere else, a trap or a cloud, slides off as well.
+      world.applyEffect(drone, 'zeta-sleep', 2);
+      expect(drone.effects).toEqual([]);
+      expect(drone.mood).toBe('engaged');
+    }
+    // Something with a mind still sleeps.
+    expect(world.whyNot(hero, waves.uid, trooper.id)).toBeNull();
+  });
+
   test('a hit wakes a sleeper, and it is back in the fight', () => {
     const world = new World(WEB_TEST, ['ermess'], 2);
     world.start();
     const hero = world.hero;
-    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
-    others.forEach((a) => (a.alive = false));
+    // A Trooper: it has a mind to put to sleep.  A drone has none.
+    const drone = world.actors.find((a) => a.monster?.id === 'grey-trooper')!;
+    world.actors.filter((a) => a.type === 'monster' && a !== drone).forEach((a) => (a.alive = false));
     drone.body = drone.maxBody = 80;
     drone.x = hero.x + 1;
     drone.y = hero.y;
