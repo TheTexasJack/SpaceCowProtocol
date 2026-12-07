@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.36
+**Document version:** v0.37
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.37 | 2026-12-07 | Nathan's call on opening containers, added to "Containers and loot": containers open with R only, and R with a direction picks between neighbors. |
 | v0.36 | 2026-12-07 | Nathan's call on doors, added to "Doors": an interact key, R, for chests and doors, R next to a door opens and closes it, running into a door opens it, and doors can be locked and trapped like chests. |
 | v0.35 | 2026-12-07 | Nathan's call on being noticed, added to "Patrols and being engaged": stepping into view makes the enemies go "?", the hero gets one turn to back out of view, and after that it is "!" and engaged.  Each hero gets a sight range. |
 | v0.34 | 2026-12-07 | Nathan's call on the clock outside a fight, added to "Patrols and being engaged": a universal tick, about once a second, drives everything outside combat, recharges and effects count the player's steps, and patrols stop once they see the player.  It replaces the earlier clock that moved when the hero acted.  His lean on stealth, vision distance over directional, is recorded as a lean. |
@@ -203,6 +204,9 @@ Containers and loot:
 
 * Lockers, chests, and the like become containers.
 * Containers can be trapped, and that happens more and more as the hero goes down.
+* Containers open with R only.  Nathan raised that opening on a bump "would be exploited as a trapped chest," and asked how a hero standing between two trapped chests would pick one.  His answer to the offer made: "I'm fine with making them exclusive to R.  R and Direction works."
+* So running into a container does not open it.  R opens the one next to the hero.  With more than one next to the hero, R and a direction picks.
+* Offers that came with it, not confirmed by him: a bump shows "R to open," a click can pick too, and Esc cancels.
 * The Scout can disarm, and there might be a disarm trap spell.
 * Roxie and the Scout can both handle traps.  "They just do it differently.  We don't have to limit to just one hero since we have 8."  Off the top of his head: one might be natural skill, and one might spawn with special gear.
 * Rarely, a monster has gear.  The monster gets to use that item.
