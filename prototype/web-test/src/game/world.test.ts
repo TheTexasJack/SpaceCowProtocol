@@ -184,6 +184,59 @@ describe('the web test level', () => {
     expect(world.whyNot(hero, pistol.uid, near.id)?.text).toBe('Out of reach.  The Ray Pistol reaches 6 cells and that is 9.');
   });
 
+  test('a diagonal step is one move, and the enemies step on the diagonal too', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    expect(world.eightWay).toBe(true);
+    // One Drone, straight up the diagonal from the hero, so its shortest walk is diagonal steps.
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    others.forEach((a) => (a.alive = false));
+    world.hero.x = 2;
+    world.hero.y = 10;
+    drone.x = 7;
+    drone.y = 5;
+    const events = world.step(world.hero, 1, -1);
+    expect(world.turn).toBe(1);
+    expect([world.hero.x, world.hero.y]).toEqual([3, 9]);
+    const moved = events.filter((event) => event.type === 'move');
+    expect(moved).toHaveLength(2);
+    expect([drone.x, drone.y]).toEqual([6, 6]);
+  });
+
+  test('a bump on the diagonal around a corner lands, for the hero and for an enemy', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    world.grid.doors[0].open = true;
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    others.forEach((a) => (a.alive = false));
+    // The Drone stands in the doorway.  The hero is in the room, one cell down and to the left,
+    // with the corner of the wall between them.
+    drone.x = 5;
+    drone.y = 4;
+    world.hero.x = 4;
+    world.hero.y = 5;
+    expect(world.grid.tileAt(4, 4)).toBe('wall');
+    const before = world.hero.body;
+    const events = world.step(world.hero, 1, -1);
+    const attacks = events.filter((event) => event.type === 'attack');
+    // The hero swings around the corner, and the Drone, if it lives, swings back the same way.
+    expect(attacks[0]).toMatchObject({ attacker: world.hero.id, target: drone.id, ranged: false });
+    if (drone.alive) {
+      expect(attacks[1]).toMatchObject({ attacker: drone.id, target: world.hero.id });
+      expect(world.hero.body).toBeLessThanOrEqual(before);
+    }
+    expect([world.hero.x, world.hero.y]).toEqual([4, 5]);
+    expect(world.turn).toBe(1);
+  });
+
+  test('with diagonals switched off, a diagonal key does nothing and costs no turn', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.eightWay = false;
+    world.start();
+    expect(world.step(world.hero, 1, -1)).toEqual([]);
+    expect(world.turn).toBe(0);
+  });
+
   test('a wall stops a step and costs no turn', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();

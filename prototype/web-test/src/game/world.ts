@@ -19,6 +19,14 @@ import { Rng } from './rng';
 export const HIT_ON = 4;
 
 /**
+ * How many moves a diagonal step costs.  Set by Nathan, 2026-12-06: "we'll do 1 move, but note
+ * enemies can use it too.  that means bump attacking around corners is a decent melee tactic."
+ * So a diagonal step is one move for the hero and for every enemy, and nothing stops a step or
+ * a bump on the diagonal past a corner.  At 2, a hero's diagonal step would take two turns.
+ */
+export const DIAGONAL_COST = 1;
+
+/**
  * How fog of war lifts.
  *   'room'   A whole room shows when its door opens.  This is the default.
  *   'sight'  Only cells in the hero's line of sight show, so furniture hides what stands behind it.
@@ -106,8 +114,8 @@ export class World {
   visible: Uint8Array;
   turn = 0;
   over: 'won' | 'lost' | null = null;
-  /** Four-way steps by default.  Eight-way is a toggle for testing. */
-  eightWay = false;
+  /** Diagonal steps are on, for the hero and for every enemy.  Four-way is a switch for testing. */
+  eightWay = true;
 
   private nextCardUid = 1;
   private events: GameEvent[] = [];
@@ -392,7 +400,7 @@ export class World {
     this.events.push({ type: 'move', actor: hero.id, fromX: hero.x, fromY: hero.y, toX: x, toY: y });
     hero.x = x;
     hero.y = y;
-    return this.endTurn();
+    return this.endTurn(dx !== 0 && dy !== 0 ? DIAGONAL_COST : 1);
   }
 
   /** Pass the turn on purpose. */
@@ -463,15 +471,18 @@ export class World {
 
   // --- What happens after a hero acts -------------------------------------------------------
 
-  private endTurn(): GameEvent[] {
-    this.look();
-    if (this.monstersLeft() === 0) {
-      this.finish('won');
-      return this.flush();
+  /** The enemies answer.  `moves` is how many moves the hero's action cost: one, unless DIAGONAL_COST says more. */
+  private endTurn(moves = 1): GameEvent[] {
+    for (let i = 0; i < moves && !this.over; i += 1) {
+      this.look();
+      if (this.monstersLeft() === 0) {
+        this.finish('won');
+        break;
+      }
+      this.hordeTurn();
+      this.turn += 1;
+      this.events.push({ type: 'turn', turn: this.turn });
     }
-    this.hordeTurn();
-    this.turn += 1;
-    this.events.push({ type: 'turn', turn: this.turn });
     return this.flush();
   }
 

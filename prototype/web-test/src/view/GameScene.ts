@@ -8,6 +8,8 @@ import { BoardView, FLOAT, RAT_TARGET } from './board';
 import { CardView, type CardSpec, heroSpec, makeDrawnTextures, monsterSpec } from './cards';
 import { EnemyRow } from './enemyRow';
 import { HandView } from './hand';
+import { KeyMap } from './keys';
+import { KeysPanel } from './keysPanel';
 import { SidePanel } from './sidePanel';
 import { BOARD, COLOR, CSS, DEPTH, FONT_BODY, FONT_DISPLAY, HAND_H, SIDE_W, TOP_H, VIEW_H, VIEW_W } from './theme';
 
@@ -18,30 +20,6 @@ import { BOARD, COLOR, CSS, DEPTH, FONT_BODY, FONT_DISPLAY, HAND_H, SIDE_W, TOP_
  * a key or a card becomes one call to the rules, and the events that come back
  * are played out as motion and sound, in order.
  */
-
-/** Keys that step, as [dx, dy].  The diagonal keys only work in eight-way mode. */
-const STEP_KEYS: Record<string, [number, number]> = {
-  ArrowUp: [0, -1],
-  KeyW: [0, -1],
-  Numpad8: [0, -1],
-  ArrowDown: [0, 1],
-  KeyS: [0, 1],
-  Numpad2: [0, 1],
-  ArrowLeft: [-1, 0],
-  KeyA: [-1, 0],
-  Numpad4: [-1, 0],
-  ArrowRight: [1, 0],
-  KeyD: [1, 0],
-  Numpad6: [1, 0],
-  KeyQ: [-1, -1],
-  Numpad7: [-1, -1],
-  KeyE: [1, -1],
-  Numpad9: [1, -1],
-  KeyZ: [-1, 1],
-  Numpad1: [-1, 1],
-  KeyC: [1, 1],
-  Numpad3: [1, 1],
-};
 
 export class GameScene extends Phaser.Scene {
   private world!: World;
@@ -60,7 +38,10 @@ export class GameScene extends Phaser.Scene {
   private pending: GameEvent[] = [];
   /** Cells a sound can reach from the hero without passing a closed door. */
   private earshot: Uint8Array = new Uint8Array(0);
-  private eightWay = false;
+  /** Diagonal steps are on.  Set by Nathan, 2026-12-06.  The 8 key switches them off for testing. */
+  private eightWay = true;
+  private readonly keys = new KeyMap();
+  private keysPanel: KeysPanel | null = null;
   private fog: FogMode = 'room';
   /** True while the fog switch plays out, so its reveal is the slow fade. */
   private softFog = false;
@@ -81,7 +62,8 @@ export class GameScene extends Phaser.Scene {
     this.sfx.muffled = (spot) => this.isMuffled(spot);
 
     this.drawPanels();
-    this.side = new SidePanel(this);
+    this.side = new SidePanel(this, () => this.openKeys());
+    this.showControls();
     this.hint = this.add
       .text(BOARD.w - 20, VIEW_H - HAND_H + 12, '', { fontFamily: FONT_BODY, fontSize: '16px', color: CSS.dim, align: 'right' })
       .setOrigin(1, 0)
@@ -150,7 +132,7 @@ export class GameScene extends Phaser.Scene {
       this,
       this.world.hero,
       {
-        locked: () => this.busy || !this.started || this.modal !== null || this.world.over !== null,
+        locked: () => this.busy || !this.started || this.modal !== null || this.keysPanel !== null || this.world.over !== null,
         validTargets: (uid) => this.targetsFor(uid),
         targetAt: (x, y) => this.board.actorAt(x, y) ?? (this.board.ratAt(x, y) ? RAT_TARGET : null),
         use: (uid, target) => void this.useCard(uid, target),
@@ -185,7 +167,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private refreshStatus(): void {
-    const mode = this.world.eightWay ? 'eight-way' : 'four-way';
+    const mode = this.world.eightWay ? 'diagonals on' : 'diagonals off';
     const sound = this.sfx.muted ? '   sound off' : '';
     const fog = this.fog === 'room' ? 'fog by room' : 'fog by sight';
     this.side.setStatus(`turn ${this.world.turn}   ${mode}${sound}\n${fog}   seed ${this.seed}`);
@@ -209,7 +191,7 @@ export class GameScene extends Phaser.Scene {
       .text(
         VIEW_W / 2,
         640,
-        'Arrows or WASD to step.  Bump an enemy to hit it.  Space waits.\nDrag a card onto a target to use it.  Using a card is a turn.',
+        `${this.keys.stepKeys()} to step.  ${this.keys.diagonalKeys()} step on the diagonals.\nBump an enemy to hit it.  Drag a card onto a target to use it.  K changes the keys.`,
         { fontFamily: FONT_BODY, fontSize: '24px', color: '#b9c1cf', align: 'center', lineSpacing: 10 },
       )
       .setOrigin(0.5);
@@ -261,9 +243,21 @@ export class GameScene extends Phaser.Scene {
   // --- Input --------------------------------------------------------------------------------
 
   private onKey(event: KeyboardEvent): void {
-    const step = STEP_KEYS[event.code];
-    const known = step || ['Space', 'KeyR', 'KeyM', 'KeyF', 'Digit8', 'Escape'].includes(event.code);
-    if (!known || event.ctrlKey || event.metaKey || event.altKey) {
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    // The keys screen takes every key while it is up, so a new key can be picked.
+    if (this.keysPanel) {
+      event.preventDefault();
+      if (!event.repeat) {
+        this.keysPanel.key(event);
+      }
+      return;
+    }
+    const action = this.keys.actionFor(event.code);
+    const step = action?.step ?? null;
+    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'Digit8', 'Escape'].includes(event.code);
+    if (!known) {
       return;
     }
     // Keep the arrows and Space from scrolling the page the game sits in.
@@ -288,6 +282,10 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     if (this.modal) {
+      return;
+    }
+    if (event.code === 'KeyK') {
+      this.openKeys();
       return;
     }
     if (event.code === 'KeyR') {
@@ -322,11 +320,20 @@ export class GameScene extends Phaser.Scene {
       this.eightWay = !this.eightWay;
       this.world.eightWay = this.eightWay;
       this.hand.cancel();
-      this.side.log(`Steps are now ${this.eightWay ? 'eight-way.  Q E Z C step on the diagonals.' : 'four-way.'}`, 'system');
+      this.side.log(
+        this.eightWay
+          ? `Diagonal steps are on, for the hero and the enemies.  ${this.keys.diagonalKeys()} step on the diagonals.`
+          : 'Diagonal steps are off, for the hero and the enemies.',
+        'system',
+        'steps',
+      );
       this.refreshStatus();
       return;
     }
     if (this.busy || this.world.over) {
+      return;
+    }
+    if (!action) {
       return;
     }
     const hero = this.world.hero;
@@ -335,6 +342,41 @@ export class GameScene extends Phaser.Scene {
     if (events.length > 0) {
       void this.play(events);
     }
+  }
+
+  /** Opens the keys screen, where every step and the wait can be put on other keys. */
+  private openKeys(): void {
+    if (!this.started || this.busy || this.modal || this.keysPanel) {
+      return;
+    }
+    this.hand.cancel();
+    this.sfx.cardPick();
+    this.keysPanel = new KeysPanel(
+      this,
+      this.keys,
+      this.sfx,
+      () => this.showControls(),
+      () => {
+        this.sfx.cardBack();
+        this.keysPanel?.destroy();
+        this.keysPanel = null;
+      },
+    );
+  }
+
+  /** Writes the controls list from the keys in use, so it never names a key that was moved. */
+  private showControls(): void {
+    this.side.setControls([
+      `${this.keys.stepKeys()}   step, or bump to hit`,
+      `${this.keys.diagonalKeys()}   diagonal steps`,
+      `${this.keys.waitKeys()}   wait a turn`,
+      'Drag a card onto a target to use it',
+      'Or click a card, then click the target',
+      'Click an enemy card to read it',
+      'K   change keys          8   diagonals on or off',
+      'F   fog by room or by line of sight',
+      'M   sound on or off          R   restart',
+    ]);
   }
 
   /** Everything a card can be used on right now.  A ranged card can also take a shot at the rat. */

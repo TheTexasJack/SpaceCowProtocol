@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.2 (first playable, with two rounds of play-test fixes)
+**Version:** v0.1.3 (first playable, with three rounds of play-test changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -17,6 +17,8 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 ## What is playable
 
 * **Steps and turns.**  Gunnery Sgt. Ermess moves one cell per key press.  Every action the hero takes is a turn, and every enemy that has seen the hero then takes its own.  Walking into a wall costs nothing.
+* **Diagonals.**  Set by Nathan: a diagonal step costs one move, the same as a straight step, and the enemies use diagonals too.  A bump on the diagonal around a corner lands, for the hero and for the enemies, and it is a fair melee tactic.  Q, E, Z and C step on the diagonals.
+* **Keys.**  K, or "change keys" in the controls list, opens the keys screen.  The eight steps and the wait are laid out like a compass, and each holds up to three keys.  Click a key, then press the new one.  The choice is kept in the browser, and the controls list follows it.
 * **The board.**  Head icons only: the hero in a cyan ring, enemies in red rings, body points as pips under each head.  The board slides to keep the hero and nearby enemies in view.
 * **The hand.**  The hero's card sits at the bottom left with the gear stack trailing off it: Power Fist, Ray Pistol, Health Canister.  Every card shows whole at rest and grows when the pointer is over it.  No deck and no draw.
 * **Using a card.**  Press a card and drag.  The card stays by the hand and an arrow runs from it to the pointer.  The tip of the arrow is the placement point: put it on a target and let go.  Valid targets get a ring while the card is held, and the arrow takes the ring's color when it is on one.  The backup works too: click a card, then click the target.  Esc or a right click puts the card back.  Letting go on nothing costs no turn.
@@ -38,14 +40,16 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 
 | Key or action | What it does |
 | --- | --- |
-| Arrows or WASD | Step, or bump an enemy to hit it |
-| Space | Wait a turn |
+| Arrows, WASD, or numpad 8 4 2 6 | Step, or bump an enemy to hit it |
+| Q E Z C, or numpad 7 9 1 3 | Step on the diagonals, or bump on them |
+| Space, or numpad 5 | Wait a turn |
+| K | Open the keys screen and put steps on other keys |
 | Drag a card onto a target | Use the card |
 | Click a card, then click a target | The same, without dragging |
 | Esc or right click | Put a held card back, or close a big card |
 | Click an enemy card | Read it |
 | Click the hero card | Read it |
-| 8 | Switch between four-way and eight-way steps (Q E Z C step on the diagonals) |
+| 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
 | F | Switch the fog between "by room" and "by line of sight".  The game carries on. |
 | M | Sound on or off |
 | R | Restart |
@@ -66,6 +70,8 @@ None of these are approved.  Each one is a default picked so the build could be 
 | Cover | Tall furniture stops shots both ways.  Which pieces count as tall is set per piece with `blocksSight`. | `src/data/levels.ts`, `props` |
 | Showing a blocked shot | A grey "no" sign on the enemy, a red line to the blocker, and the reason in the hint and the log | `src/view/board.ts`, `showTargets` and `showStop` |
 | The hand strip | 284 px tall on the 1080 px canvas, so a card at rest fits whole.  The board gives up 58 px for it. | `src/view/theme.ts`, `HAND_H` |
+| A diagonal step past a wall corner | Allowed, the same as the bump.  Nathan's call names the bump.  Letting the step through as well is Claudia's reading. | `src/game/world.ts`, `step` |
+| The keys screen | A code-drawn panel.  F, M, R, K and 8 stay with the game and cannot be given to a step. | `src/view/keysPanel.ts`, `src/view/keys.ts` |
 | Which melee gear a bump uses | The melee card nearest the hero in the stack, tagged BUMP | `src/game/world.ts`, `readiedMelee` |
 | An enemy card at zero | It tips and flies off the top | `src/view/enemyRow.ts`, `kill` |
 | "Direct melee exchange" | The bump is one attack by the hero.  The enemy answers on its own turn, right after. | `src/game/world.ts`, `step` |
@@ -111,6 +117,12 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **Line-of-sight fog.**  F now shows what is in view from where the hero stands.  It used to keep every cell the hero had ever seen fully bright, so it showed nothing about the line of fire.
 * **The rat.**  A shot at it needs a clear line, the same as any other shot.
 * **Log.**  Pressing F again and again leaves one fog line in place of a stack of them.
+
+## Changes from the third round (v0.1.3)
+
+* **Diagonal steps.**  On from the start, on Q, E, Z and C.  Nathan's call: one move each, and the enemies use them too.  The cost sits in one constant, `DIAGONAL_COST` in `src/game/world.ts`.
+* **Keys screen.**  Every step and the wait can be moved to other keys, and the choice is saved in the browser.
+* **What it does to the fight.**  The Greys close in along the diagonal, so they arrive sooner.  The test bot, which walks in straight steps only, wins 80 games in 100 with diagonals on and 85 in 100 with them off.
 
 Noted for later and not built:
 

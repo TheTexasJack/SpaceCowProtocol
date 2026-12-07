@@ -10,7 +10,7 @@ import { BOARD, COLOR, CSS, DEPTH, FONT_BODY, FONT_DISPLAY, SIDE_W, VIEW_H } fro
 const X = BOARD.w;
 const PAD = 22;
 const LOG_TOP = 348;
-const LOG_BOTTOM = VIEW_H - 262;
+const LOG_BOTTOM = VIEW_H - 287;
 
 const TONE_COLOR: Record<Tone, string> = {
   info: '#cfc7b2',
@@ -41,10 +41,14 @@ export class SidePanel {
   private readonly rollResult: Phaser.GameObjects.Text;
   private readonly attackLabel: Phaser.GameObjects.Text;
   private readonly defendLabel: Phaser.GameObjects.Text;
+  private readonly controls: Phaser.GameObjects.Text;
   private dice: Phaser.GameObjects.Image[] = [];
   private lines: Phaser.GameObjects.Text[] = [];
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    onKeys: () => void,
+  ) {
     const depth = DEPTH.panels + 1;
     scene.add
       .text(X + PAD, 22, 'THE SPACECOW\nPROTOCOL', {
@@ -86,24 +90,22 @@ export class SidePanel {
 
     this.caption('LOG', LOG_TOP - 26);
 
-    this.caption('CONTROLS', VIEW_H - 246);
-    scene.add
-      .text(
-        X + PAD,
-        VIEW_H - 222,
-        [
-          'Arrows or WASD   step, or bump to hit',
-          'Space   wait a turn',
-          'Drag a card onto a target to use it',
-          'Or click a card, then click the target',
-          'Click an enemy card to read it',
-          '8   four-way or eight-way steps (Q E Z C)',
-          'F   fog by room or by line of sight',
-          'M   sound on or off          R   restart',
-        ].join('\n'),
-        { fontFamily: FONT_BODY, fontSize: '14.5px', color: '#a9b1c0', lineSpacing: 7 },
-      )
+    this.caption('CONTROLS', VIEW_H - 271);
+    // The same screen the K key opens, for a mouse.
+    const change = scene.add
+      .text(X + SIDE_W - PAD, VIEW_H - 271, 'change keys', { fontFamily: FONT_BODY, fontSize: '14.5px', color: CSS.cyan })
+      .setOrigin(1, 0)
+      .setDepth(depth)
+      .setInteractive({ useHandCursor: true });
+    change.on('pointerdown', () => onKeys());
+    this.controls = scene.add
+      .text(X + PAD, VIEW_H - 247, '', { fontFamily: FONT_BODY, fontSize: '14.5px', color: '#a9b1c0', lineSpacing: 7 })
       .setDepth(depth);
+  }
+
+  /** The controls list.  The scene writes it from the keys in use. */
+  setControls(lines: string[]): void {
+    this.controls.setText(lines.join('\n'));
   }
 
   private caption(text: string, y: number): void {

@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.8
+**Document version:** v0.9
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.9 | 2026-12-06 | Nathan's call on diagonal steps, added to "Turns": a diagonal step costs one move, enemies use diagonals too, and a bump attack around a corner is a melee tactic.  Steps sit on keys the player can change. |
 | v0.8 | 2026-12-06 | Nathan approved two card-motion offers, now in "Board and cards": a kill ticks the count down and the card leaves at zero, and a repeat sighting flies a small card into the card already in the row. |
 | v0.7 | 2026-12-06 | Nathan's call on card motion, added to "Board and cards": card movement and control sell the style, an enemy's card spawns from its head and joins the enemy hand, and the card leaves when the enemy dies. |
 | v0.6 | 2026-12-06 | Nathan is fine with a backup for dragging being worked out early.  Drag stays the main way to play a card. |
@@ -42,6 +43,10 @@ Go in, collect loot, find a cow, get out.  Return to the Shop, buy gear, level u
 
 * Step-based, in the style of Sword of Fargoal and Caves of Qud.  The player moves, then the enemies move.
 * A wait key lets the player pass a turn on purpose.  Space is the likely key, pending testing.
+* Diagonal steps are in.  A diagonal step costs one move, the same as a straight step.  Set by Nathan, 2026-12-06: "we'll do 1 move, but note enemies can use it too.  that means bump attacking around corners is a decent melee tactic."
+* Enemies step and attack on the diagonal too.
+* A bump attack on the diagonal around a corner is allowed, for the hero and for enemies.
+* The diagonal steps sit on Q, E, Z, and C, and the player gets a way to map them to other keys.
 
 ### Enemies
 
