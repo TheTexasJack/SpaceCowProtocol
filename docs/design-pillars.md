@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.5
+**Document version:** v0.6
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.6 | 2026-12-06 | Nathan is fine with a backup for dragging being worked out early.  Drag stays the main way to play a card. |
 | v0.5 | 2026-12-06 | Nathan answered three open items in "Board and cards": keyboard movement and mouse drag for cards are the base for now, using a card is a turn and the enemies move too, and the enemy row shows one card per kind with a count. |
 | v0.4 | 2026-12-06 | Nathan's calls on combat and the inventory limit, added to "Board and cards": drag gear to the target for ranged and for melee, bumping heads is a direct melee exchange, and inventory has no limit beyond what the screen art keeps readable. |
 | v0.3 | 2026-12-06 | Added "Board and cards," set by Nathan: a basic field of head icons, the hero as the player's hand with a stack of cards trailing off it, no deck, drag a card to use it, and discovered enemies along the top.  New open items and offers follow from it. |
@@ -85,6 +86,7 @@ Set by Nathan on 2026-12-06.
 * "Bump heads and it's a direct melee exchange."
 * Inventory has no limit.  A player should not end up with too much.  If one does, the cap is what the screen art demands to stay readable.
 * Movement is by keyboard.  Cards are a mouse drag.  "For now, that'll be the base."
+* A backup for dragging can be worked out early, and Nathan is fine with that.  Drag stays the main way: "I'll always be playing keyboard to move and mouse to target cards."
 * Using a card is a turn, and it forces the enemies to move too.
 * Party size is one at the start.
 * To oppose the hand, all discovered enemies could sit at the top, like an enemy deck.  Click an enemy's card to learn about that enemy.
@@ -148,7 +150,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 
 ### Suggested: playing cards
 
-Offers that build on "Board and cards."  Each one is optional.  The base is set by Nathan: keyboard movement and mouse drag.  "Click, then click" and the number keys are extras on top of that base.
+Offers that build on "Board and cards."  Each one is optional.  The base is set by Nathan: keyboard movement and mouse drag.  A backup for dragging is welcome, and "Click, then click" is the offered form of it.  The number keys are an extra on top of the base.
 
 * **Click, then click.**  Click a card, then click the target.  It gives a second way to play a card for anyone who finds dragging awkward.
 * **Valid targets glow** while a card is held.
