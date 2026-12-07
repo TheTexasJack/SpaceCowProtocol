@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.21
+**Document version:** v0.22
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.22 | 2026-12-07 | Nathan agreed to the offers on patrol schedules, now in "Patrols and being engaged": room types own their routines, the map builds its schedule from the rooms it rolls, events interrupt the routine, and the clock outside a fight moves when the hero acts or after a few idle seconds. |
 | v0.21 | 2026-12-07 | Nathan's call on patrols, added to "The book, translated" as "Patrols and being engaged": patrols move on their own until engaged with the hero, then the step-based default takes over, and a small "engaged" mark sits near the hero's card.  Schedules are in discussion and listed as open. |
 | v0.20 | 2026-12-07 | Nathan's call on card art, added to "The book, translated": every card needs some type of art, rank cards might just need chevrons drawn in code, hazards might be small scenes, and cards are not animated. |
 | v0.19 | 2026-12-07 | Nathan's call on the cow and the teleporter, added to "The book, translated": with a cow the hero teleports floor to floor only, never all the way back to base, and the panel says something rude about it. |
@@ -243,10 +244,15 @@ Patrols and being engaged:
 * What it opens up later: "moving troops around, allowing for some more stealth or timed actions."
 * The handoff between the two is crisp.  "Handoff is crisp, agreed."
 * Patrols move on their own in the fog and in the shaded areas, which is out of the hero's sight.  Asked whether that is where it happens, Nathan answered: "Fog shade."
-* "Once engaged, everything is timed.  A hero needs to not be engaged for this to occur."  Claudia's reading: "timed" here means the step-based turns in "Turns," and patrols only move on their own while the hero is not engaged.
+* "Once engaged, everything is timed.  A hero needs to not be engaged for this to occur."  "Timed" here means the step-based turns in "Turns."  Patrols only move on their own while the hero is not engaged.
 * The player is told.  "We should put a tiny <engaged> near the hero card to show active combat so they will know."
 * More lively mechanics can be built on this: "troops get inspections from commanders, monsters go to a messhall to eat, wandering monstrosities terrorizing everyone."
-* Schedules: "Schedules we can time to certain events and rooms."  Still in discussion.
+* Schedules: "Schedules we can time to certain events and rooms."
+* Agreed by Nathan, on the offers made to him in the project chat: "Agreed.  I like your takes here."
+  * Room types own their routines: the mess hall at mealtime, the barracks at lights-out, and the commander's office sends the inspections.
+  * The procedural map builds its schedule from the rooms it rolls.
+  * Events interrupt the routine: alert traps, hazards, and the cow pickup.
+  * Outside a fight, the clock moves forward when the hero acts, or after a few idle seconds, so a careful player is not punished.
 
 Hazards and active effects:
 
@@ -327,7 +333,6 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Each hero's movement skill
 * Who gets stealth, and from what
 * How the active effects cards work
-* Patrol schedules: which events and rooms they are timed to
 * What counts as engaged, and what ends it
 * The art for each new kind of card: treasure, powers, hazards, traps, active effects, and ranks
 * The rude lines the teleporter panel shows a hero who holds a cow
