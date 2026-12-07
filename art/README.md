@@ -4,7 +4,7 @@ Source art for The SpaceCow Protocol.  This page lists every file in `art/source
 
 ## First drop (4 files)
 
-Picked from Nathan's first archive (`The_SpaceCow_Protocol.zip`) for the web test.  The rest of that archive is not in the repository.
+Picked from Nathan's first archive (`The_SpaceCow_Protocol.zip`) for the web test.  The rest of that archive is not in the repository, apart from the eight card backs listed under "Card backs" below.
 
 | File | Original name | What it is |
 | --- | --- | --- |
@@ -143,19 +143,25 @@ Two lamps sit side by side on the wall strip next to a door and show whether it 
 
 Each is 1254 by 1254 px on a transparent background.  The frame sits in the same place on all three, so one can be swapped for another without a shift.
 
-## Stand-ins (1 file, added 2026-12-06)
+## Card backs (8 files, added 2026-12-06)
 
-`art/stand-in/` holds small copies that stand in for source art that is not in `art/source/` yet.  A stand-in goes when the real file arrives.
+Nathan's eight card backs, unchanged and under his file names.  They come from his first archive.
 
-| File | Stands in for | What it is |
-| --- | --- | --- |
-| `card-back-2-thumb.png` | `card-back-2.png` from Nathan's first archive | A card back with a green alien, tentacles and claws.  275 by 412 px, cut from a contact sheet of the first archive.  The web test shows it on face-down enemy cards. |
+* Each is 1024 by 1536 px with no transparency.  The picture is black outside the card's rounded corners, and dark grey on `card-back-6.png`.
+* All eight share one frame: red and steel edges, a gold star, a planet along the bottom, and stars behind.
 
-To swap in the real one, add `card-back-2.png` to `art/source/`.  The web test's slicer looks there first and uses the stand-in only when the file is missing.
+| File | What it shows |
+| --- | --- |
+| `card-back-1.png` | A spaceman in a white and red helmet, two ray pistols, and a sword |
+| `card-back-2.png` | A green alien with tentacles and claws, two curved blades, and a sword |
+| `card-back-3.png` | A ray gun crossed with a sword over a gear wheel, with a helmet, a radio, binoculars and a jetpack |
+| `card-back-4.png` | Ship furniture: a command chair and consoles, bunks, lockers, a medical bed, and a table with chairs |
+| `card-back-5.png` | Cargo: crates, barrels, pipes and striped barriers |
+| `card-back-6.png` | A brain with one eye over a glowing crystal, two faces in profile, and two glowing lamps |
+| `card-back-7.png` | A cow in a space helmet, a harness, a bell, two milk cans and hooves |
+| `card-back-8.png` | A round station floor plan, with a small station under it |
 
-The first archive holds eight card backs, `card-back-1.png` to `card-back-8.png`, and a blank card template.  They were seen as thumbnails on the contact sheets only.  In order, the backs show: a spaceman with two ray pistols, the green alien, weapons and gear, ship furniture, cargo, a brain and a crystal, a cow in a space helmet, and a station map.
-
-## What the web test uses (v0.1.5)
+## What the web test uses (v0.1.6)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
 
@@ -169,7 +175,7 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 | `g_gun.png`, `g_various.png` | The Ray Pistol and Health Canister card pictures |
 | `room-art/Untitled3.png`, `5`, `6` and `9` | The tube station, lockers, console, cargo case, crates, canisters, generator, floor arrows and column.  The fallen gear, tape library and exit hatch are cut too and are not placed in the level yet. |
 | `SpaceCow-Rat-Run-30/rat-run-sheet.png` | The rat's run loop |
-| `card-back-2.png`, or its stand-in | The back of a face-down enemy card |
+| `card-back-2.png` | The back of a face-down enemy card |
 
 The tube light, window, vent and damaged wall on `Untitled9.png` were in v0.1 and are out of v0.1.1.  Set by Nathan on 2026-12-06: anything on a wall needs top-down art.  The list of wall pieces is in [room-asset-list.md](../docs/room-asset-list.md) under "Wall pieces."
 

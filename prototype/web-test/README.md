@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.5 (first playable, with five rounds of play-test changes)
+**Version:** v0.1.6 (first playable, with five rounds of play-test changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -74,7 +74,7 @@ None of these are approved.  Each one is a default picked so the build could be 
 | When a Grey wakes | When the hero sees it.  With line of sight that is often one Grey at a time. | `src/game/world.ts`, `look` |
 | What counts as the room | Every cell the hero could walk to without opening a door.  The corridor joins the room once the bulkhead is open. | `src/game/world.ts`, `look` and `roomAround` |
 | Which enemies are unknown | One that is in the room and has never been seen.  One that was seen and has stepped out of view keeps its face-up card. | `src/game/world.ts`, `look` |
-| Which card back | `card-back-2`, the alien, for every unknown enemy.  A thumbnail stands in until the full file is in `art/source/`. | `tools/slice-art.mjs`, `card-back-enemy` |
+| Which card back | `card-back-2.png`, the alien, for every unknown enemy.  Nathan named it.  One back for every kind of enemy is the build's choice. | `tools/slice-art.mjs`, `card-back-enemy` |
 | How a face-down card arrives | Dealt in from above the row, never from the board, so the enemy's place stays unknown | `src/view/enemyRow.ts`, `dealUnknown` |
 | Clicking a face-down card | Shows the back large with "Unknown" under it | `src/view/GameScene.ts`, `showUnknown` |
 | Cover | Tall furniture stops shots both ways.  Which pieces count as tall is set per piece with `blocksSight`. | `src/data/levels.ts`, `props` |
@@ -143,9 +143,13 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 ## Changes from the fifth round (v0.1.5)
 
 * **Who is in the room.**  Nathan's call: "Lets set it so it's who is in the room.  And if they are not visible, there is a unknown card that changes to the correct card when revealed."  The row now holds a face-down card for every unseen enemy in the room, and each one turns over when its enemy is seen.
-* **Card backs.**  His words: "This would be a good use of those card backs.  We could have cards turned over for the unknown."  The face-down card shows `card-back-2` from his first archive.  The full-size file is not in the repository, so a thumbnail stands in.  See "Stand-ins" in [art/README.md](../../art/README.md).
+* **Card backs.**  His words: "This would be a good use of those card backs.  We could have cards turned over for the unknown."  The face-down card shows `card-back-2` from his first archive.  v0.1.5 used a thumbnail of it, because the full-size file was not in the repository yet.
 * **The row keeps its places.**  A card that is sent to a new place while it is still moving now turns toward the new place.  Two changes close together used to be able to leave a card in a stale spot.
 * **Difficulty.**  Nathan's call: changes that shift the balance are noted for one later pass and left alone until then.  The list is [docs/difficulty-pass.md](../../docs/difficulty-pass.md).
+
+## Changes in v0.1.6
+
+* **The real card back.**  Nathan added his eight full-size card backs.  They are in `art/source/` and listed under "Card backs" in [art/README.md](../../art/README.md).  The face-down card is now cut from the full-size `card-back-2.png`, and the thumbnail is gone.
 
 Noted for later and not built:
 
