@@ -45,6 +45,8 @@ export const WEB_TEST: LevelDef = {
   // A quick item on the floor at the back of the storeroom.  Stepping on it picks it up.
   items: [{ gear: 'tool-kit', x: 20, y: 2 }],
   alertSpawn: { kind: 'grey-drone', count: 2 },
+  // A first floor: the hero's skeleton is fresh, so very weak.
+  corpseTier: 'fresh',
   props: [
     // The tube station the dive starts from.
     { art: 'tube-station', x: 1, y: 11, w: 1, h: 2, drawW: 1.05, blocksMove: true, name: 'tube station' },

@@ -2,7 +2,8 @@ import { EFFECTS } from '../data/effects';
 import { GEAR } from '../data/gear';
 import { HEROES } from '../data/heroes';
 import { MONSTERS } from '../data/monsters';
-import type { EffectDef, GearDef, HeroDef, LevelDef, MonsterDef, Side, TrapKind } from '../data/types';
+import { withTier } from '../data/tiers';
+import type { EffectDef, GearDef, HeroDef, LevelDef, MonsterDef, Side, TierId, TrapKind } from '../data/types';
 import { type Door, Grid, type Prop, STEPS_4, STEPS_8 } from './grid';
 import { Rng } from './rng';
 
@@ -93,6 +94,12 @@ export const ALERT_RANGE = 8;
 const CORPSE_KIND = 'skeleton';
 
 /**
+ * The most skeletons of dead heroes that walk at once.  Nathan, 2026-12-07: "default 2 player
+ * skeletons but we'll add this to the balance pass later."
+ */
+export const MAX_PLAYER_SKELETONS = 2;
+
+/**
  * Cards lying on a floor cell.  Stepping on the cell picks them up.  A 'loose' pile is a quick
  * item.  A 'gear' pile is what a hero dropped on dying.
  */
@@ -166,6 +173,8 @@ export interface Actor {
    * fine."  No enemy sees a hidden hero.  Always false for a monster.
    */
   hidden: boolean;
+  /** True for the skeleton of a dead hero.  They count toward MAX_PLAYER_SKELETONS. */
+  corpse: boolean;
   /** Ticks in a row an engaged enemy has had no line of sight to the hero.  See LOSE_TICKS. */
   unseenTicks: number;
   /** True on the tick it went to "!".  That is its move for the tick. */
@@ -346,6 +355,7 @@ export class World {
         moodTicks: 0,
       unseenTicks: 0,
       hidden: false,
+      corpse: false,
         fresh: false,
         spotted: false,
         home: { x: level.heroStart.x + i, y: level.heroStart.y },
@@ -363,7 +373,7 @@ export class World {
       if (!this.grid.walkable(spawn.x, spawn.y)) {
         throw new Error(`Monster "${spawn.kind}" at ${spawn.x},${spawn.y} is not on open floor`);
       }
-      this.addMonster(spawn.kind, spawn.x, spawn.y, spawn.patrol);
+      this.addMonster(spawn.kind, spawn.x, spawn.y, spawn.patrol, spawn.tier);
     });
 
     for (const item of level.items ?? []) {
@@ -376,11 +386,12 @@ export class World {
     this.events = [];
   }
 
-  private addMonster(kind: string, x: number, y: number, patrol?: { x: number; y: number }[]): Actor {
-    const def = MONSTERS[kind];
-    if (!def) {
+  private addMonster(kind: string, x: number, y: number, patrol?: { x: number; y: number }[], tier: TierId = 'standard'): Actor {
+    const base = MONSTERS[kind];
+    if (!base) {
       throw new Error(`No monster called "${kind}"`);
     }
+    const def = withTier(base, tier);
     const monster: Actor = {
       id: this.actors.length,
       type: 'monster',
@@ -397,6 +408,7 @@ export class World {
       moodTicks: 0,
       unseenTicks: 0,
       hidden: false,
+      corpse: false,
       fresh: false,
       spotted: false,
       home: { x, y },
@@ -955,7 +967,7 @@ export class World {
     const out: Actor[] = [];
     for (let i = 0; i < want.count && pool.length > 0; i += 1) {
       const [cell] = pool.splice(Math.floor(this.rng.next() * pool.length), 1);
-      out.push(this.addMonster(want.kind, grid.xOf(cell), grid.yOf(cell)));
+      out.push(this.addMonster(want.kind, grid.xOf(cell), grid.yOf(cell), undefined, want.tier));
     }
     return out;
   }
@@ -1823,8 +1835,12 @@ export class World {
       }
     }
 
-    // The body gets up.  It stands where the hero fell, on the pile.
-    this.addMonster(CORPSE_KIND, at.x, at.y);
+    // The body gets up.  It stands where the hero fell, on the pile.  Nathan: "Each death should
+    // spawn a new skeleton (so 2 deaths means 2 of them).  We'll set a max right now default 2
+    // player skeletons."  Past the cap a death leaves the pile and no skeleton.
+    if (this.corpsesUp() < MAX_PLAYER_SKELETONS) {
+      this.addMonster(CORPSE_KIND, at.x, at.y, undefined, this.level.corpseTier).corpse = true;
+    }
 
     // The clone.  Full body, base gear ready, at the tube.
     const start = this.cloneSpot();
@@ -1859,6 +1875,11 @@ export class World {
     }
     hero.hidden = false;
     this.events.push({ type: 'hidden', actor: hero.id, on: false });
+  }
+
+  /** How many skeletons of dead heroes are still walking. */
+  corpsesUp(): number {
+    return this.actors.filter((a) => a.alive && a.corpse).length;
   }
 
   /** Where a clone appears: the level's start, or the open cell nearest to it. */

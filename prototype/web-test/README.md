@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.21 (first playable, with twenty rounds of changes)
+**Version:** v0.1.22 (first playable, with twenty-one rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -409,6 +409,31 @@ Picks in this change, none of them Nathan's:
 | What ends it | Any turn that is not a wait: a step, a bump, a card, R, a switch.  Walking into a wall is no turn and does not end it. | `endTurn` in `world.ts` |
 | An unseen hero and an enemy next to it | The enemy does nothing.  It cannot walk through the hero's cell. | `perceive` in `world.ts` |
 | The look | The token at 45 in 100 strength | `GHOST_ALPHA` in `board.ts` |
+
+## Changes in v0.1.22: toughness tags and the skeleton cap
+
+* **Toughness tags.**  Nathan: "Lets create a series of tags that add weaken to extremely tough stats to any monster."  A tag goes on any monster and shifts its numbers.  The tag is the first word of its name, and a tagged monster gets its own card in the enemy row.  A level tags a spawn with `tier` in `src/data/levels.ts`.
+* **The skeleton here is Fresh.**  Nathan: a first floor "could be a fresh skeleton, so very weak (we'll assume the older they are the tougher they are)."  A Fresh Skeleton Spacer has 1 body, 1 attack die and no defend dice.
+* **One new skeleton per death, and at most 2 at once.**  Nathan: "default 2 player skeletons."  A death with two already walking leaves the pile and no skeleton.  Put one down and the next death raises another.
+
+The ladder is an offer for Nathan to review.  Every name and number is a placeholder (`src/data/tiers.ts`).  Body and attack dice never drop below 1.  Reach, Mind and the block number do not change.
+
+| Tag | Body | Attack dice | Defend dice | Sight | Credits | Grey Drone | Grey Trooper | Skeleton Spacer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fresh | -2 | -1 | -1 | -1 | half | 1 body, 1 atk, 0 def | 1 body, 2 atk, 1 def | 1 body, 1 atk, 0 def |
+| Green | -1 | 0 | -1 | 0 | three quarters | 1, 2, 0 | 2, 3, 1 | 2, 2, 0 |
+| (no tag) | 0 | 0 | 0 | 0 | as written | 2, 2, 1 | 3, 3, 2 | 3, 2, 1 |
+| Seasoned | +1 | 0 | +1 | 0 | one and a half | 3, 2, 2 | 4, 3, 3 | 4, 2, 2 |
+| Hardened | +2 | +1 | +1 | +1 | double | 4, 3, 2 | 5, 4, 3 | 5, 3, 2 |
+| Ancient | +4 | +2 | +2 | +2 | triple | 6, 4, 3 | 7, 5, 4 | 7, 4, 3 |
+
+Other picks in this change, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| The cap | 2, his default.  Counted over skeletons still walking, not over deaths. | `MAX_PLAYER_SKELETONS` in `world.ts` |
+| Which skeleton a level raises | `corpseTier` on the level.  The web test says Fresh. | `src/data/levels.ts` |
+| Tagged monsters in the test room | None but the skeleton.  The Greys play as written. | `src/data/levels.ts` |
 
 ## Not in this build
 

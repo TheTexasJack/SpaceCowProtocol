@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { WEB_TEST } from '../data/levels';
+import { MONSTERS } from '../data/monsters';
+import { TIER_ORDER, withTier } from '../data/tiers';
 import { PROP_HEIGHT } from '../data/props';
 import { STEPS_4 } from './grid';
-import { LOSE_TICKS, DEFAULT_FOG, HAND_MAX, World, type Actor, type FogMode, type GameEvent } from './world';
+import { LOSE_TICKS, DEFAULT_FOG, HAND_MAX, MAX_PLAYER_SKELETONS, World, type Actor, type FogMode, type GameEvent } from './world';
 
 /*
  * Checks on the rules.  They run in Node with no browser: `npm test`.
@@ -1285,7 +1287,7 @@ describe('the web test level', () => {
     expect(pile.kind).toBe('gear');
     expect(pile.cards.map((card) => card.gear.id)).toEqual(carried.filter((id) => id !== 'power-fist' && id !== 'ray-pistol'));
     // The skeleton: an enemy, on the pile, holding nothing.
-    const skeleton = world.actors.find((a) => a.monster?.id === 'skeleton')!;
+    const skeleton = world.actors.find((a) => a.corpse)!;
     expect([skeleton.x, skeleton.y, skeleton.alive, skeleton.side]).toEqual([4, 9, true, 'horde']);
     expect(skeleton.hand).toEqual([]);
     expect(types(events)).toEqual(expect.arrayContaining(['death', 'card-lost', 'pile', 'respawn']));
@@ -1303,7 +1305,7 @@ describe('the web test level', () => {
     const events = die(world);
     expect(events).toContainEqual({ type: 'hidden', actor: hero.id, on: true });
     expect(hero.hidden).toBe(true);
-    const skeleton = world.actors.find((a) => a.monster?.id === 'skeleton')!;
+    const skeleton = world.actors.find((a) => a.corpse)!;
     // Waiting, and the clock, give nothing away.  The skeleton stays where it is.
     for (let i = 0; i < 5; i += 1) {
       world.wait(hero);
@@ -1348,6 +1350,61 @@ describe('the web test level', () => {
     expect([drone.x, drone.y]).toEqual([drone.home.x, drone.home.y]);
   });
 
+  test('the skeleton on a first floor is fresh, each death adds one, and no more than two walk at once', () => {
+    const world = afterlife();
+    const hero = world.hero;
+    const spots: [number, number][] = [[4, 9], [8, 10], [2, 6]];
+    for (const [x, y] of spots) {
+      hero.x = x;
+      hero.y = y;
+      world.actors.filter((a) => a.corpse).forEach((a) => (a.mood = 'asleep'));
+      die(world);
+    }
+    expect(world.deaths).toBe(3);
+    const skeletons = world.actors.filter((a) => a.corpse && a.alive);
+    expect(skeletons).toHaveLength(MAX_PLAYER_SKELETONS);
+    expect(skeletons.map((a) => [a.x, a.y])).toEqual([[4, 9], [8, 10]]);
+    // Fresh: very weak.  3 body, 2 attack dice and 1 defend die become 1, 1 and 0.
+    const def = skeletons[0].monster!;
+    expect([def.id, def.name, def.tier]).toEqual(['skeleton@fresh', 'Fresh Skeleton Spacer', 'fresh']);
+    expect([skeletons[0].maxBody, def.attackDice, def.defendDice]).toEqual([1, 1, 0]);
+    // With one put down, the next death raises a new one.
+    skeletons[0].alive = false;
+    hero.x = 6;
+    hero.y = 6;
+    world.actors.filter((a) => a.corpse).forEach((a) => (a.mood = 'asleep'));
+    die(world);
+    expect(world.corpsesUp()).toBe(2);
+  });
+
+  test('a toughness tag goes on any monster and shifts its numbers, from fresh to ancient', () => {
+    const drone = MONSTERS['grey-drone'];
+    const trooper = MONSTERS['grey-trooper'];
+    // No tag: the monster as written.
+    expect(withTier(drone, 'standard')).toBe(drone);
+    // Each tag is at least as tough as the one before it, on every number, for every monster.
+    for (const def of Object.values(MONSTERS)) {
+      const ladder = TIER_ORDER.map((tier) => withTier(def, tier));
+      for (let i = 1; i < ladder.length; i += 1) {
+        for (const stat of ['body', 'attackDice', 'defendDice', 'sight', 'credits'] as const) {
+          expect(ladder[i][stat], `${ladder[i].name} ${stat}`).toBeGreaterThanOrEqual(ladder[i - 1][stat]);
+        }
+      }
+      // Nothing drops to a body or an attack of none.
+      expect(ladder[0].body).toBeGreaterThanOrEqual(1);
+      expect(ladder[0].attackDice).toBeGreaterThanOrEqual(1);
+    }
+    const ancient = withTier(trooper, 'ancient');
+    expect([ancient.name, ancient.body, ancient.attackDice, ancient.defendDice, ancient.reach, ancient.mind]).toEqual([
+      'Ancient Grey Trooper', 7, 5, 4, trooper.reach, trooper.mind,
+    ]);
+    // A level can tag any spawn.
+    const level = { ...WEB_TEST, monsters: WEB_TEST.monsters.map((spawn, n) => (n === 0 ? { ...spawn, tier: 'hardened' as const } : spawn)) };
+    const world = new World(level, ['ermess'], 1);
+    const tagged = world.actors.find((a) => a.monster?.tier === 'hardened')!;
+    expect([tagged.name, tagged.maxBody]).toEqual(['Hardened Grey Drone', drone.body + 2]);
+  });
+
   test('credits are kept through a death', () => {
     const world = afterlife();
     const hero = world.hero;
@@ -1368,7 +1425,7 @@ describe('the web test level', () => {
     hero.x = 4;
     hero.y = 9;
     die(world);
-    const skeleton = world.actors.find((a) => a.monster?.id === 'skeleton')!;
+    const skeleton = world.actors.find((a) => a.corpse)!;
     // It comes for the hero like any enemy, once the clone has moved.
     hero.x = 4;
     hero.y = 11;
@@ -1399,13 +1456,13 @@ describe('the web test level', () => {
     // The second death, somewhere else, with only the base gear: nothing to drop, a second skeleton.
     hero.x = 8;
     hero.y = 10;
-    world.actors.filter((a) => a.monster?.id === 'skeleton').forEach((a) => (a.mood = 'asleep'));
+    world.actors.filter((a) => a.corpse).forEach((a) => (a.mood = 'asleep'));
     die(world);
     expect(world.deaths).toBe(2);
-    expect(world.actors.filter((a) => a.monster?.id === 'skeleton' && a.alive)).toHaveLength(2);
+    expect(world.actors.filter((a) => a.corpse && a.alive)).toHaveLength(2);
     expect(world.piles.filter((pile) => pile.kind === 'gear')).toHaveLength(1);
     // The clone gets the first pile back, picks up one more thing, and dies a third time elsewhere.
-    world.actors.filter((a) => a.monster?.id === 'skeleton').forEach((a) => {
+    world.actors.filter((a) => a.corpse).forEach((a) => {
       a.mood = 'asleep';
       a.x = 9;
       a.y = a.id % 2 === 0 ? 6 : 7;
@@ -1438,7 +1495,7 @@ describe('the web test level', () => {
     hero.x = 4;
     hero.y = 9;
     die(world);
-    world.actors.filter((a) => a.monster?.id === 'skeleton').forEach((a) => {
+    world.actors.filter((a) => a.corpse).forEach((a) => {
       a.mood = 'asleep';
       a.x = 9;
       a.y = 6;

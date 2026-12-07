@@ -137,9 +137,29 @@ export interface HeroDef {
   flavor: string;
 }
 
+/** A toughness tag.  See tiers.ts. */
+export type TierId = 'fresh' | 'green' | 'standard' | 'seasoned' | 'hardened' | 'ancient';
+
+/** What a toughness tag does to a monster's numbers.  Each number is added, and `credits` multiplies. */
+export interface TierDef {
+  id: TierId;
+  /** The word that goes in front of the monster's name.  Empty for 'standard'. */
+  name: string;
+  /** 1 is the weakest. */
+  rank: number;
+  body: number;
+  attackDice: number;
+  defendDice: number;
+  sight: number;
+  credits: number;
+}
+
 export interface MonsterDef {
+  /** The kind.  A monster with a toughness tag has the tag after an "@", such as "skeleton@fresh". */
   id: string;
   name: string;
+  /** The toughness tag on it, when it has one. */
+  tier?: TierId;
   family: string;
   head: string;
   art: string;
@@ -170,6 +190,8 @@ export interface MonsterSpawn {
   y: number;
   /** The points of its route, in order.  After the last it heads for the first again. */
   patrol?: { x: number; y: number }[];
+  /** A toughness tag.  Left out, the monster is 'standard'. */
+  tier?: TierId;
 }
 
 /**
@@ -275,7 +297,12 @@ export interface LevelDef {
    */
   items?: { gear: string; x: number; y: number }[];
   /** What an alert trap brings when no enemy is near enough to come.  PLACEHOLDER. */
-  alertSpawn?: { kind: string; count: number };
+  alertSpawn?: { kind: string; count: number; tier?: TierId };
+  /**
+   * How tough the skeleton of a dead hero is on this level.  Nathan: a first floor "could be a
+   * fresh skeleton, so very weak (we'll assume the older they are the tougher they are)."
+   */
+  corpseTier?: TierId;
   /** Doors that are locked or trapped.  A door not listed is neither. */
   doors?: DoorDef[];
   props: PropDef[];
