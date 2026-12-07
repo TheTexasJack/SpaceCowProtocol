@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.37
+**Document version:** v0.38
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.38 | 2026-12-07 | Nathan's call on Mind for monsters, added to "Doors": drones have no mind, troopers and most non-psions are 2, and beasts are 1 unless they are psion based. |
 | v0.37 | 2026-12-07 | Nathan's call on opening containers, added to "Containers and loot": containers open with R only, and R with a direction picks between neighbors. |
 | v0.36 | 2026-12-07 | Nathan's call on doors, added to "Doors": an interact key, R, for chests and doors, R next to a door opens and closes it, running into a door opens it, and doors can be locked and trapped like chests. |
 | v0.35 | 2026-12-07 | Nathan's call on being noticed, added to "Patrols and being engaged": stepping into view makes the enemies go "?", the hero gets one turn to back out of view, and after that it is "!" and engaged.  Each hero gets a sight range. |
@@ -279,6 +280,8 @@ Doors:
 * "Let's add that doors can be locked and trapped like chests.  A useful need for those keys you find."
 * In the web test today R restarts the game, so the restart needs another key.
 * "Once spotted, enemies who have a mind of 2 or more can open them.  Which suggests some enemies have a mind of 1."
+* Mind for monsters, in his words: "We'll say beasts have no mind.  Drones have no mind.  We could later have psionic drones to oppose them, and they would have a mind.  Troopers do need some mind.  Most non psions are 2.  Beasts are 1 unless they are psion based."
+* He says both that beasts have no mind and that beasts are 1.  Which it is has been asked and is not yet answered.
 * Monsters grouped in certain areas, like bathrooms and game rooms, might prefer their doors closed.  "If you open a door and do not disturb them for whatever reason, someone will come over to close the door."
 
 Movement:
