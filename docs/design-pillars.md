@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.23
+**Document version:** v0.24
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.24 | 2026-12-07 | Nathan's calls on what limits an ability and on hero pairs, added to "The book, translated": gear is permanent and everything else runs on a charge, by recharge or by use, gear that disarms is for a scout or an engineer, and there are two heroes for each set of action.  His loose ideas on other ways into mind powers are marked as brainstorm. |
 | v0.23 | 2026-12-07 | Nathan went through all the cards.  His translated abilities and hazards are added to "The book, translated" as "Abilities, translated" and "Hazards, translated," with a default of 2 until the balance pass.  The art each card needs is in the new card-art-list.md. |
 | v0.22 | 2026-12-07 | Nathan agreed to the offers on patrol schedules, now in "Patrols and being engaged": room types own their routines, the map builds its schedule from the rooms it rolls, events interrupt the routine, and the clock outside a fight moves when the hero acts or after a few idle seconds. |
 | v0.21 | 2026-12-07 | Nathan's call on patrols, added to "The book, translated" as "Patrols and being engaged": patrols move on their own until engaged with the hero, then the step-based default takes over, and a small "engaged" mark sits near the hero's card.  Schedules are in discussion and listed as open. |
@@ -278,6 +279,27 @@ Set by Nathan on 2026-12-07: "I went through all the cards.  Here are my transla
 | Mind Storm | "Same as fire grenade but a psion power." |
 | INJECTION X | "Roll attack twice, goes away when no longer engaged.  Psion will have a power similar." |
 
+Charges, set the same day:
+
+* Triggered abilities use both a recharge and uses.  "We'll use both recharge and use.  The healing serum is already a use."
+* Off the hip, as examples: "room scanners, map revealers, one time use disarms."
+* "We already have the defined difference.  Gear is perm, everything else charge."
+* "A gear that disarms would be powerful, perfect for a scout or engineer.  Others don't get that."
+* A Mind cost is a good call, and it gets talked through next.  "Good call on Mind cost.  We'll talk about that in a moment."
+
+Hero pairs, set the same day:
+
+* "We'll decide who gets mind powers."
+* "I prefer to have 2 heroes for each set of action.  2 psion types, 2 melee types, 2 ranged types, 2 support types."
+* "We kinda already have this as a general, but this means if you want Psion, you don't always have to pick the same."
+* Which hero sits in which pair is not set.
+
+Brainstorm, in his words "just random thinking."  None of it is decided:
+
+* Someone might get a way to use psion abilities.
+* The experiments that wander: "maybe they are zombies but now have mind powers."
+* "Mind Diodes" that any hero wears, for a temporary 3 mind powers "or something like that."
+
 Hazards, translated:
 
 He called these "some hazards," so the list is not closed.  "Going forward the default will be 2 till balance pass."
@@ -376,7 +398,8 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * How the active effects cards work
 * What counts as engaged, and what ends it
 * The art for each new kind of card.  What is on hand and what is needed for the abilities and hazards is in [card-art-list.md](card-art-list.md).  Treasure, traps, and active effects wait until they are named.
-* What limits a triggered ability: one use, a recharge, a Mind cost, or something else
+* The Mind cost of an ability
+* Which hero sits in which pair: psion, melee, ranged, and support
 * The defense against Command: gear or a psion power
 * The rude lines the teleporter panel shows a hero who holds a cow
 * The shape of the dossier frame: on its side like a folder, or upright like a card
