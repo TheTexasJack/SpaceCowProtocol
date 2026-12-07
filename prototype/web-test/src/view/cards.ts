@@ -44,6 +44,8 @@ export interface CardSpec {
   /** A gear card in the hand writes its numbers on one line. */
   stats: string;
   rules: string;
+  /** A few words for the small card in the hand.  The full rules show on the opened card. */
+  short: string;
   flavor: string;
 }
 
@@ -250,6 +252,7 @@ export function heroSpec(hero: Actor): CardSpec {
     blocks: heroBlocks(hero),
     stats: '',
     rules: heroNote(hero),
+    short: heroNote(hero),
     flavor: def.flavor,
   };
 }
@@ -282,7 +285,7 @@ export function gearSpec(def: GearDef): CardSpec {
           ]
         : [{ label: 'ATK', value: String(effect.dice) }];
   const stats = blocks.map((block) => `${block.label} ${block.value}`).join('    ');
-  return { face, name: def.name, label, art: def.art, blocks, stats, rules: def.text, flavor: def.flavor };
+  return { face, name: def.name, label, art: def.art, blocks, stats, rules: def.text, short: def.short ?? def.text.split('.')[0], flavor: def.flavor };
 }
 
 export function monsterSpec(def: MonsterDef): CardSpec {
@@ -304,6 +307,7 @@ export function monsterSpec(def: MonsterDef): CardSpec {
     blocks,
     stats: '',
     rules: `${def.attackName}.  ${reach}`,
+    short: def.attackName,
     flavor: def.flavor,
   };
 }
@@ -376,8 +380,10 @@ const FRONT = {
   gearArt: { x: 300, y: 318, w: 400, h: 296 },
   gearStats: { x: 300, y: 514 },
   gearRules: { x: 300, top: 548, room: 440 },
-  gearFlavor: { x: 300, bottom: 746, room: 430 },
 };
+
+/** The room the small line under the title plate has, in card units. */
+const LABEL_ROOM = 196;
 
 /** Card units from a card's middle, for a place given in pixels of the 600 by 832 cut. */
 const ux = (px: number): number => px / 2 - CARD_W / 2;
@@ -404,14 +410,18 @@ export class CardView extends Phaser.GameObjects.Container {
       name.setScale(room / name.width);
     }
     const label = scene.add
-      .text(ux(FRONT.label.x), uy(FRONT.label.y), spec.label, {
+      .text(ux(FRONT.label.x), uy(FRONT.label.y) + 2, spec.label, {
         fontFamily: FONT_BODY,
-        fontSize: '12px',
+        fontSize: '17px',
         fontStyle: 'bold',
-        color: INK_SOFT,
+        color: INK_DARK,
         resolution: 2,
       })
       .setOrigin(0.5);
+    // A long label shrinks to fit the card.
+    if (label.width > LABEL_ROOM) {
+      label.setScale(LABEL_ROOM / label.width);
+    }
     this.add([front, name, label]);
 
     if (spec.face === 'hero') {
@@ -433,11 +443,11 @@ export class CardView extends Phaser.GameObjects.Container {
         this,
         spec.blocks,
         { x: ux(row.x), wordY: uy(row.wordY), numberY: uy(row.numberY), span: row.span / 2 },
-        { word: 14, number: 30 },
+        { word: 17, number: 30 },
         ink,
       );
       this.note = scene.add
-        .text(ux(FRONT.heroNote.x), uy(FRONT.heroNote.y), spec.rules, { fontFamily: FONT_BODY, fontSize: '14px', color: INK_SOFT, resolution: 2 })
+        .text(ux(FRONT.heroNote.x), uy(FRONT.heroNote.y), spec.rules, { fontFamily: FONT_BODY, fontSize: '21px', fontStyle: 'bold', color: INK_DARK, resolution: 2 })
         .setOrigin(0.5);
       this.add(this.note);
     } else {
@@ -446,30 +456,21 @@ export class CardView extends Phaser.GameObjects.Container {
       const stats = scene.add
         .text(ux(FRONT.gearStats.x), uy(FRONT.gearStats.y), spec.stats, { fontFamily: FONT_DISPLAY, fontSize: '23px', color: ink, resolution: 2 })
         .setOrigin(0.5);
+      // Nathan, 2026-12-07: the bottom text on the cards was "hard to read even at full screen."
+      // The small card now carries a few large words.  The full rules and the flavor line are on
+      // the opened card, a right click away.
       const rules = scene.add
-        .text(ux(FRONT.gearRules.x), uy(FRONT.gearRules.top), spec.rules, {
+        .text(ux(FRONT.gearRules.x), uy(FRONT.gearRules.top) + 8, spec.short, {
           fontFamily: FONT_BODY,
-          fontSize: '16px',
+          fontSize: '26px',
+          fontStyle: 'bold',
           color: INK_DARK,
           align: 'center',
           wordWrap: { width: FRONT.gearRules.room / 2 },
           resolution: 2,
         })
         .setOrigin(0.5, 0);
-      const flavor = scene.add
-        .text(ux(FRONT.gearFlavor.x), uy(FRONT.gearFlavor.bottom), spec.flavor, {
-          fontFamily: FONT_BODY,
-          fontSize: '12px',
-          fontStyle: 'italic',
-          color: INK_SOFT,
-          align: 'center',
-          wordWrap: { width: FRONT.gearFlavor.room / 2 },
-          resolution: 2,
-        })
-        .setOrigin(0.5, 1);
-      // Flavor only shows when it does not run into the rules text.
-      flavor.setVisible(rules.y + rules.height + 4 < flavor.y - flavor.height);
-      this.add([art, stats, rules, flavor]);
+      this.add([art, stats, rules]);
     }
 
     this.setSize(CARD_W, CARD_H);

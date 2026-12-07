@@ -99,6 +99,11 @@ export interface GearDef {
   needs?: { mind?: number; body?: number };
   /** Rules text shown on the card. */
   text: string;
+  /**
+   * A few words for the small card in the hand, where the full text is too small to read.
+   * The full text shows on the opened card.  Left out, the first sentence of `text` is used.
+   */
+  short?: string;
   /** Flavor line shown on the big card. */
   flavor: string;
 }

@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.27 (first playable, with twenty-six rounds of changes)
+**Version:** v0.1.28 (first playable, with twenty-seven rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -476,6 +476,23 @@ Picks in this change, none of them Nathan's:
 | A limit | None.  It never runs dry. | `radiate` in `world.ts` |
 | The look | A plus and a wash drawn in code | `buildFountains` in `board.ts` |
 | An enemy healing out of view | Heals, with nothing shown and no log line | `GameScene.ts`, `radiate` in `world.ts` |
+
+## Changes in v0.1.28: card text that can be read
+
+* **The bottom text on the hand cards was too small.**  Nathan: "The only issue I see that we should resolve before going forward is the bottom font on the cards.  They are hard to read even at full screen."  At rest a hand card is drawn at six tenths, so the rules line came out near 9 pixels tall and the flavor line near 7.
+* **The small card now carries a few large words** in bold dark ink: Melee, Ranged, +2 Defend, Sleeps one enemy, Opens a lock.  The numbers stay on the stats line above it.
+* **The full rules and the flavor line moved to the opened card**, a right click away.  Nothing was cut from them.
+* **The line under the title and the hero's stat words and bump line are larger and darker** too.
+
+Picks in this change, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| The short words on each card | One to three words per card.  Left out, the first sentence of the card's text is used. | `short` in `src/data/gear.ts` |
+| Flavor on the small card | Gone from the hand.  It shows on the opened card. | `CardView` in `src/view/cards.ts` |
+| Sizes | Short line 26, label 17, hero bump line 21, stat words 17, in card units | `CardView` in `src/view/cards.ts` |
+
+With a full stack the cards overlap, and the right end of a line sits under the next card until the pointer raises it.
 
 ## Not in this build
 

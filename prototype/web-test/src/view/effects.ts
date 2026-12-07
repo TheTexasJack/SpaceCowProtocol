@@ -36,6 +36,7 @@ export function effectSpec(def: EffectDef, stepsLeft: number | null): CardSpec {
     blocks: [{ label: 'STEPS', value: stepsLeft === null ? '-' : String(stepsLeft) }],
     stats: '',
     rules: def.text,
+    short: def.name,
     flavor: def.flavor,
   };
 }
