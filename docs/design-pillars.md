@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.16
+**Document version:** v0.17
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.17 | 2026-12-07 | Nathan's answers, added to "The book, translated": more than one hero can handle traps, each in a different way, and a monster with gear shows as a card stack with the gear's name on a top edge.  How a hero with a cow moves between floors is now an open item. |
 | v0.16 | 2026-12-07 | Nathan's first pass at translating the book into the roguelite, added as "The book, translated": card kinds, what the book's actions become, containers and loot, credits, powers, doors, movement, teleporters and the hub, monsters, hazards and active effects, traps, and stealth.  One open item is answered (credits do not drop on death), and new open items follow. |
 | v0.15 | 2026-12-06 | Nathan's call on showing cover, added to "Sight and fog": holding X puts a glowing outline on every item that blocks shots. |
 | v0.14 | 2026-12-06 | Nathan's call on cover, added to "Sight and fog": tall pieces, like the lockers, block shots, and small crates do not. |
@@ -182,8 +183,10 @@ Containers and loot:
 * Lockers, chests, and the like become containers.
 * Containers can be trapped, and that happens more and more as the hero goes down.
 * The Scout can disarm, and there might be a disarm trap spell.
+* Roxie and the Scout can both handle traps.  "They just do it differently.  We don't have to limit to just one hero since we have 8."  Off the top of his head: one might be natural skill, and one might spawn with special gear.
 * Rarely, a monster has gear.  The monster gets to use that item.
 * The player can see that a monster has it.  "Maybe the card is under their card in a stack that the player can click to say 'oooh, he has a nice laser!'"
+* How it looks, set the same day: "I see it like a card stack, with the monster and just enough of the gear with a small top edge showing the gear name.  Right click it and the card opens up."
 * Loot can hold teleport location unlocks.
 
 Credits:
@@ -299,7 +302,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Each hero's movement skill
 * Who gets stealth, and from what
 * How the active effects cards work
-* How a monster that carries gear shows in the enemy row, where one card stands for every monster of a kind
+* How a hero with a cow moves between floors.  Nathan, 2026-12-07: "This means we'll need some stairs on each floor.  These will be a random up and down."  Still to decide: keep the rule that the tube does not carry livestock or rescind it, and stairs or another form of floor movement.
 * The shape of the dossier frame: on its side like a folder, or upright like a card
 
 ---
