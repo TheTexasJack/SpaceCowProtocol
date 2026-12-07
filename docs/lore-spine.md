@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.17
+**Document version:** v0.18
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.18 | 2026-12-06 | Nathan's call: card movement and control are needed for selling the style. |
 | v0.17 | 2026-12-06 | Inventory is no longer "later."  Nathan set it as cards, and the line now points to the pillars. |
 | v0.16 | 2026-12-06 | Nathan's call on Dr. Zenthraxa: she is never revealed.  Always in the shadow, always a silhouette. |
 | v0.15 | 2026-12-06 | Nathan clarified the theme line: late-70s retro futurism space disco. |
@@ -103,6 +104,7 @@
 
 * The characters are cards.  Heroes and creatures get no animation, and nothing gets complex animation.
 * Environmental animation is welcome and helps sell the game: lights, machines, fire, a tiny rat.
+* The cards themselves move.  Card movement and control are needed for selling the style.  See "Board and cards" in [design-pillars.md](design-pillars.md).
 * The cards, the rooms, and the gameplay sell the game.
 * It is a dungeon game with music, and it stays one.  Ideas that lean toward a music-based game are out.
 * The story spine comes next, and it will adjust some of the art.
