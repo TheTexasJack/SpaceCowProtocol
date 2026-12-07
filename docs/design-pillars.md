@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.7
+**Document version:** v0.8
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.8 | 2026-12-06 | Nathan approved two card-motion offers, now in "Board and cards": a kill ticks the count down and the card leaves at zero, and a repeat sighting flies a small card into the card already in the row. |
 | v0.7 | 2026-12-06 | Nathan's call on card motion, added to "Board and cards": card movement and control sell the style, an enemy's card spawns from its head and joins the enemy hand, and the card leaves when the enemy dies. |
 | v0.6 | 2026-12-06 | Nathan is fine with a backup for dragging being worked out early.  Drag stays the main way to play a card. |
 | v0.5 | 2026-12-06 | Nathan answered three open items in "Board and cards": keyboard movement and mouse drag for cards are the base for now, using a card is a turn and the enemies move too, and the enemy row shows one card per kind with a count. |
@@ -95,6 +96,8 @@ Set by Nathan on 2026-12-06.
 * Card movement and control are needed for selling the style.
 * As enemies appear, a small card could spawn from their heads, expand, and fill out the enemy hand.
 * As they die, the card flies off, vanishes, or shrinks.
+* A kill lowers the number on the card.  The card leaves only when the count reaches zero.
+* When another enemy of a known kind appears, a small card flies from its head into the card already in the row, and the count goes up.
 * Slay the Spire is a good guide for how this handles.  It is a reference for feel only, and everything in the game stays original.
 
 ### Sound
@@ -147,7 +150,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Scope of the web test
 * Which melee gear a bump uses when the hero holds more than one
 * How valid targets are shown while a card is dragged
-* What an enemy's card does when the enemy dies: fly off, vanish, or shrink
+* What an enemy's card does when its count reaches zero: fly off, vanish, or shrink
 
 ---
 
@@ -163,8 +166,6 @@ Offers that build on "Board and cards."  Each one is optional.  The base is set 
 * **Enemy cards are targets too.**  Drop a card on an enemy's card at the top when that enemy is in reach.  A card is a bigger target than a head icon.
 * **Gear stays, one-shots leave.**  A weapon or a suit stays in the stack when used.  A potion leaves the stack when used.
 * **A readied weapon.**  The melee card nearest the hero in the stack is the one a bump uses.  Reordering the stack changes it.
-* **Counts tick down.**  A kill lowers the number on the card.  The card leaves only when the count reaches zero.
-* **Repeat sightings.**  When another enemy of a known kind appears, a small card flies from its head into the card already in the row, and the count goes up.
 
 Card motion is motion of the interface.  It fits the approved rule that heroes and creatures get no animation.
 
