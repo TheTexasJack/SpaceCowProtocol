@@ -119,6 +119,16 @@ Checked on 2026-12-06:
 * The run is six poses with in-between frames.  The largest step is from frame 08 to frame 09, where the stretched body gathers.
 * In frame 08 the hind leg blends into the base of the tail for that one frame.  At board size it does not show.
 
+## Goo Cube (1 file, added 2026-12-06)
+
+In `art/source/`, unchanged, under Nathan's file name.  The name has spaces in it.
+
+| File | Asset list name | What it shows |
+| --- | --- | --- |
+| `Neon Gel Cube Attack and Reference.png` | Goo Cube | A clear gel cube with pink and cyan edges and a yellow glow inside.  A striped helmet, a small console, and ray gun parts float in it among bubbles.  The attack pose is on the left, tilted, with arms of gel reaching out.  The straight reference pose is on the right.  1448 by 1086 px on a transparent background. |
+
+With this file, every monster in the prototype set of [monster-asset-list.md](../docs/monster-asset-list.md) has art.
+
 ## Policy
 
 AI-generated art is fine.  The art policy is whatever Nathan approves.
