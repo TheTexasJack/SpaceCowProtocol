@@ -18,10 +18,11 @@ import { CSS, FONT_BODY, FONT_DISPLAY, VIEW_H, VIEW_W } from './theme';
  * PLACEHOLDER pick, not Nathan's call.  The art is his.
  */
 
+/** The one center line the logo and the menu share, in the open sky left of the poster's figures. */
+const AXIS_X = 340;
 /** Where the logo sits and how wide it is drawn, in screen units.  The galaxy stays clear above it. */
-const LOGO = { x: 385, y: 335, w: 680 };
-/** The menu's center line, under the logo. */
-const MENU_X = 320;
+const LOGO = { x: AXIS_X, y: 335, w: 640 };
+const MENU_X = AXIS_X;
 /** Frames a second.  The scan crosses in about a second; the twinkle takes a second and a half. */
 const SCAN_FPS = 14;
 const TWINKLE_FPS = 10;

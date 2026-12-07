@@ -490,7 +490,7 @@ Picks in this change, none of them Nathan's:
 
 | Pick | What the build does | Where to change it |
 | --- | --- | --- |
-| Where the logo sits | Left side, under the galaxy, 680 wide | `LOGO` in `src/view/TitleScene.ts` |
+| Where the logo sits | Left side, under the galaxy, 640 wide, on the same center line as the menu (v0.1.30, after Nathan: "The alignment is off") | `AXIS_X` and `LOGO` in `src/view/TitleScene.ts` |
 | Speed | Scan at 14 frames a second, twinkle at 10 | `SCAN_FPS`, `TWINKLE_FPS` |
 | The idle loop | Twinkle, twinkle, scan, 5.2 seconds apart | `IDLE_GAP_MS`, `idleEffect` |
 | The menu words | START GAME, and a dim "CHOOSE A HERO (later)" that does nothing | `buildMenu` |
