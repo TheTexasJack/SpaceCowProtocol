@@ -79,6 +79,25 @@ interface NoiseOptions {
   delay?: number;
 }
 
+/**
+ * The player's volume: steps from 0 to VOLUME_MAX, kept by the browser.  It turns everything up
+ * or down together, music and sounds.  VOLUME_START is the mix as it was before there were
+ * buttons; the top step is about 3 dB over it, and each step down is a little more than the last.
+ */
+export const VOLUME_MAX = 10;
+const VOLUME_START = 8;
+const VOLUME_KEY = 'spacecow.volume';
+
+function readVolume(): number {
+  try {
+    const kept = window.localStorage.getItem(VOLUME_KEY);
+    const step = kept === null ? NaN : Number(kept);
+    return Number.isInteger(step) && step >= 0 && step <= VOLUME_MAX ? step : VOLUME_START;
+  } catch {
+    return VOLUME_START;
+  }
+}
+
 export class Sound {
   /** Where the hero stands.  The game updates this on every step. */
   listener: Spot = { x: 0, y: 0 };
@@ -93,6 +112,7 @@ export class Sound {
   private effects: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private isMuted = false;
+  private volumeStep = readVolume();
   private readonly stings = new Map<Sting, AudioBuffer>();
   private readonly lastSting = new Map<Sting, number>();
   /** The takes of each bank.  A slot is null until its file has loaded. */
@@ -121,7 +141,7 @@ export class Sound {
       return;
     }
     this.master = ctx.createGain();
-    this.master.gain.value = 0.9;
+    this.master.gain.value = this.masterLevel;
     this.master.connect(ctx.destination);
     this.effects = ctx.createGain();
     this.effects.gain.value = CHANNEL.sfx;
@@ -280,10 +300,35 @@ export class Sound {
 
   toggleMute(): boolean {
     this.isMuted = !this.isMuted;
-    if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(this.isMuted ? 0 : 0.9, this.ctx.currentTime, 0.02);
-    }
+    this.applyMaster();
     return this.isMuted;
+  }
+
+  /** The player's volume step, 0 to VOLUME_MAX. */
+  get volume(): number {
+    return this.volumeStep;
+  }
+
+  /** Moves the volume by whole steps and remembers it.  Returns the new step. */
+  nudgeVolume(by: number): number {
+    this.volumeStep = Math.max(0, Math.min(VOLUME_MAX, this.volumeStep + by));
+    try {
+      window.localStorage.setItem(VOLUME_KEY, String(this.volumeStep));
+    } catch {
+      // Not remembered, then.  It still holds for this visit.
+    }
+    this.applyMaster();
+    return this.volumeStep;
+  }
+
+  private get masterLevel(): number {
+    return 0.9 * (this.volumeStep / VOLUME_START) ** 1.5;
+  }
+
+  private applyMaster(): void {
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(this.isMuted ? 0 : this.masterLevel, this.ctx.currentTime, 0.02);
+    }
   }
 
   /** Browsers hold audio until the first click.  Call this from that click. */

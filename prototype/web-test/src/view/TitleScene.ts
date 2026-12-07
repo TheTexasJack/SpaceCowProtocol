@@ -55,6 +55,9 @@ export class TitleScene extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.Text;
   private startWord!: Phaser.GameObjects.Text;
   private musicButton!: Phaser.GameObjects.Text;
+  private volumeDown!: Phaser.GameObjects.Text;
+  private volumeUp!: Phaser.GameObjects.Text;
+  private volumeWord!: Phaser.GameObjects.Text;
   /** The blank opening screen.  Null once the player has gone past it. */
   private gate: Phaser.GameObjects.Container | null = null;
   private glints: Phaser.GameObjects.Image[] = [];
@@ -109,6 +112,12 @@ export class TitleScene extends Phaser.Scene {
     this.input.on('pointerdown', (_pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (!this.gate && over.includes(this.musicButton)) {
         this.toggleMusic();
+        return;
+      }
+      if (!this.gate && (over.includes(this.volumeDown) || over.includes(this.volumeUp))) {
+        this.wakeSound();
+        sharedSound(this).nudgeVolume(over.includes(this.volumeUp) ? 1 : -1);
+        this.refreshPrompt();
         return;
       }
       this.advance(over.includes(this.startWord));
@@ -236,6 +245,12 @@ export class TitleScene extends Phaser.Scene {
       this.add.text(24, 20, '', { fontFamily: FONT_DISPLAY, fontSize: '20px', color: '#cfc8e6' }).setOrigin(0, 0),
     );
     this.musicButton.setInteractive({ useHandCursor: true });
+    // Volume, under the switch: a minus, the step, a plus.  Also remembered by the browser.
+    const small = { fontFamily: FONT_DISPLAY, fontSize: '20px', color: '#cfc8e6' };
+    const big = { fontFamily: FONT_DISPLAY, fontSize: '28px', color: '#cfc8e6', padding: { x: 10, y: 2 } };
+    this.volumeDown = shadow(this.add.text(42, 68, '\u2212', big).setOrigin(0.5)).setInteractive({ useHandCursor: true });
+    this.volumeWord = shadow(this.add.text(118, 68, '', small).setOrigin(0.5));
+    this.volumeUp = shadow(this.add.text(194, 68, '+', big).setOrigin(0.5)).setInteractive({ useHandCursor: true });
     const how = shadow(
       this.add
         .text(
@@ -249,7 +264,7 @@ export class TitleScene extends Phaser.Scene {
     const version = shadow(
       this.add.text(24, VIEW_H - 20, `Web test  v${__APP_VERSION__}`, { fontFamily: FONT_DISPLAY, fontSize: '22px', color: CSS.orange }).setOrigin(0, 1),
     );
-    return this.add.container(0, 0, [start, heroes, this.prompt, how, version, this.musicButton]);
+    return this.add.container(0, 0, [start, heroes, this.prompt, how, version, this.musicButton, this.volumeDown, this.volumeWord, this.volumeUp]);
   }
 
   // --- Input --------------------------------------------------------------------------------
@@ -274,6 +289,7 @@ export class TitleScene extends Phaser.Scene {
   private refreshPrompt(): void {
     const music = sharedSound(this).music;
     this.musicButton.setText(music ? `MUSIC: ${music.enabled ? 'ON' : 'OFF'}` : '');
+    this.volumeWord.setText(`VOLUME ${sharedSound(this).volume}`);
     this.prompt.setText('Enter or click to start');
   }
 

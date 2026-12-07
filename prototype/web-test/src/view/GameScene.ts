@@ -98,7 +98,13 @@ export class GameScene extends Phaser.Scene {
           this.side.setMusic(music.enabled);
         }
       },
+      (by) => {
+        this.side.setVolume(this.sfx.nudgeVolume(by));
+        // A small tick, so the new level can be heard at once.
+        this.sfx.countTick();
+      },
     );
+    this.side.setVolume(this.sfx.volume);
     this.side.setMusic(this.sfx.music?.enabled ?? true);
     this.showControls();
     this.hint = this.add

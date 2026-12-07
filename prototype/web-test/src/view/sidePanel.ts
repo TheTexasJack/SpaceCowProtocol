@@ -47,6 +47,7 @@ export class SidePanel {
   private readonly defendLabel: Phaser.GameObjects.Text;
   private readonly controls: Phaser.GameObjects.Text;
   private readonly music: Phaser.GameObjects.Text;
+  private readonly volume: Phaser.GameObjects.Text;
   private dice: Phaser.GameObjects.Image[] = [];
   private lines: Phaser.GameObjects.Text[] = [];
 
@@ -54,6 +55,7 @@ export class SidePanel {
     private readonly scene: Phaser.Scene,
     onKeys: () => void,
     onMusic: () => void,
+    onVolume: (by: number) => void,
   ) {
     const depth = DEPTH.panels + 1;
     // The tiny music switch Nathan asked for, in the corner.  M still silences everything.
@@ -63,6 +65,22 @@ export class SidePanel {
       .setDepth(depth)
       .setInteractive({ useHandCursor: true });
     this.music.on('pointerdown', () => onMusic());
+    // Volume, under the switch: a minus, the step, a plus.  It turns music and sounds together.
+    const right = X + SIDE_W - PAD;
+    const button = (x: number, word: string, by: number): void => {
+      scene.add
+        .text(x, 59, word, { fontFamily: FONT_BODY, fontSize: '24px', color: CSS.cyan, padding: { x: 9, y: 2 } })
+        .setOrigin(0.5)
+        .setDepth(depth)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => onVolume(by));
+    };
+    button(right - 12, '+', 1);
+    button(right - 104, '\u2212', -1);
+    this.volume = scene.add
+      .text(right - 58, 59, '', { fontFamily: FONT_BODY, fontSize: '14.5px', color: CSS.cyan })
+      .setOrigin(0.5)
+      .setDepth(depth);
     scene.add
       .text(X + PAD, 22, 'THE SPACECOW\nPROTOCOL', {
         fontFamily: FONT_DISPLAY,
@@ -132,6 +150,10 @@ export class SidePanel {
 
   setMusic(on: boolean): void {
     this.music.setText(on ? 'music: on' : 'music: off');
+  }
+
+  setVolume(step: number): void {
+    this.volume.setText(`vol ${step}`);
   }
 
   setStatus(text: string): void {

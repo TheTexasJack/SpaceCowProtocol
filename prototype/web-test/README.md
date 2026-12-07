@@ -641,6 +641,21 @@ The voice is the ElevenLabs stock voice "Russel - Old Man Hoarse Voice", directe
 
 Checked in a headless browser: the takes load, a new run logs a spawn line, a hit grunts, a death plays a death take and then a respawn line after it has ended, twenty shots gave no take twice running.  Sound itself cannot be heard from here.
 
+## Changes in v0.1.38: volume buttons
+
+Nathan: "an in game volume button + and - up by the music on for the test will likely be requested right away."
+
+- A minus, the step and a plus sit under the music switch, on the title (top left) and in play (top right of the side panel).  Steps run 0 to 10 and start at 8, which is the mix as it was.  The browser remembers the step (`spacecow.volume`).
+- It is one volume for everything, music and sounds together.  M still silences everything and the music switch still works by itself.
+- In play, each press gives a small tick so the new level is heard at once.
+
+| Pick in v0.1.38 | Whose |
+| --- | --- |
+| One volume for everything, not one each for music and sounds | Claudia's; the two channel numbers are already apart in `CHANNEL`, so a second pair of buttons is a small step |
+| Ten steps, starting at 8; the top step is about 3 dB over the old level, and 0 is silence (`VOLUME_MAX`, `VOLUME_START` in `src/view/audio.ts`) | Claudia's |
+
+Checked in a headless browser at 1920 by 1080 and 1768 by 893: the buttons move the step on the title and in play, the step carries from the title into play, and it is still there after a reload.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.
