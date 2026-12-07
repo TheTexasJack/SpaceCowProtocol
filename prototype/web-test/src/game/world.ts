@@ -201,7 +201,7 @@ export interface Actor {
   effects: ActiveEffect[];
 }
 
-export type Tone = 'info' | 'hit' | 'block' | 'miss' | 'death' | 'good' | 'bad' | 'system';
+export type Tone = 'info' | 'hit' | 'block' | 'miss' | 'death' | 'good' | 'bad' | 'system' | 'voice';
 
 export type GameEvent =
   | { type: 'log'; text: string; tone: Tone }

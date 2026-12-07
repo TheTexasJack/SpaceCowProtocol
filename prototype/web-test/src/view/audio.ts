@@ -25,6 +25,30 @@ const STING: Record<Sting, { file: string; level: number }> = {
   death: { file: 'sting-death', level: 0.6 },
 };
 
+/**
+ * Recorded sounds that come in several takes: the hero's voice and the ray gun.  Each bank is a
+ * run of files named `<file>-1`, `<file>-2` and so on in src/audio/.  A bank plays its takes in a
+ * shuffled order and never the same take twice running.
+ *
+ * `level` is how loud the bank plays (the files are all normalized, so the mix is set here).
+ * `gap` is the shortest time in seconds between two sounds from the bank.  `spoken` banks are
+ * words: a new line cuts off the one before it, so the hero never talks over himself.
+ * `wobble` shifts the pitch of each play by up to that fraction, so repeated shots differ.
+ *
+ * Nathan, on the voice: "no shouting, he's talking to himself."  So the spoken lines sit at a
+ * quiet talking level, under the fight sounds.  PROVISIONAL, all of it: nobody has heard these
+ * levels in play.
+ */
+export type Bank = 'spawn' | 'respawn' | 'hurt' | 'die' | 'ray';
+
+const BANK: Record<Bank, { file: string; level: number; gap: number; spoken?: boolean; wobble?: number }> = {
+  spawn: { file: 'ermess-spawn', level: 0.5, gap: 1, spoken: true },
+  respawn: { file: 'ermess-respawn', level: 0.5, gap: 1, spoken: true },
+  hurt: { file: 'ermess-hurt', level: 0.5, gap: 0.25, spoken: true },
+  die: { file: 'ermess-die', level: 0.55, gap: 1, spoken: true },
+  ray: { file: 'ray', level: 0.4, gap: 0.04, wobble: 0.05 },
+};
+
 /** The same cue will not start twice inside this many seconds, so three enemies noticing at once is one ping. */
 const STING_GAP = 0.3;
 
@@ -70,8 +94,28 @@ export class Sound {
   private isMuted = false;
   private readonly stings = new Map<Sting, AudioBuffer>();
   private readonly lastSting = new Map<Sting, number>();
+  /** The takes of each bank.  A slot is null until its file has loaded. */
+  private readonly takes = new Map<Bank, (AudioBuffer | null)[]>();
+  /** The takes of each bank still to play before it is shuffled again. */
+  private readonly bags = new Map<Bank, number[]>();
+  private readonly lastTake = new Map<Bank, number>();
+  private readonly lastClip = new Map<Bank, number>();
+  /** The spoken line sounding now, so the next one can cut it off. */
+  private speaking: { src: AudioBufferSourceNode; out: GainNode } | null = null;
+  /** Every take picked so far, newest last.  For tests. */
+  readonly said: { bank: Bank; take: number }[] = [];
 
   constructor(private readonly ctx: AudioContext | null) {
+    for (const bank of Object.keys(BANK) as Bank[]) {
+      const urls: string[] = [];
+      for (let url = audioUrl(`${BANK[bank].file}-1`); url; url = audioUrl(`${BANK[bank].file}-${urls.length + 1}`)) {
+        urls.push(url);
+      }
+      this.takes.set(bank, urls.map(() => null));
+      if (ctx) {
+        urls.forEach((url, i) => void this.loadTake(bank, i, url));
+      }
+    }
     if (!ctx) {
       return;
     }
@@ -104,6 +148,99 @@ export class Sound {
     } catch {
       // The cue is missing or will not decode.  The game falls back to the sound made in code.
     }
+  }
+
+  private async loadTake(bank: Bank, take: number, url: string): Promise<void> {
+    try {
+      const data = await (await fetch(url)).arrayBuffer();
+      (this.takes.get(bank) as (AudioBuffer | null)[])[take] = await (this.ctx as AudioContext).decodeAudioData(data);
+    } catch {
+      // The take is missing or will not decode.  It stays silent.
+    }
+  }
+
+  /** How many takes a bank holds in this build. */
+  takesIn(bank: Bank): number {
+    return this.takes.get(bank)?.length ?? 0;
+  }
+
+  /** The next take of a bank: shuffled, every take once before any comes round again, never the same one twice running. */
+  private nextTake(bank: Bank): number {
+    const count = this.takesIn(bank);
+    if (count === 0) {
+      return -1;
+    }
+    let bag = this.bags.get(bank) ?? [];
+    if (bag.length === 0) {
+      bag = Array.from({ length: count }, (_, i) => i);
+      for (let i = bag.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+      // The bag is drawn from its end.  Do not open a new bag with the take that closed the last one.
+      if (count > 1 && bag[bag.length - 1] === this.lastTake.get(bank)) {
+        [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+      }
+      this.bags.set(bank, bag);
+    }
+    const take = bag.pop() as number;
+    this.lastTake.set(bank, take);
+    return take;
+  }
+
+  /**
+   * Plays one take of a bank, from a spot on the board or, with no spot, from the hero.
+   * Returns which take was picked, counted from 0, so the caller can show its words.  Returns -1
+   * when the build holds no takes for the bank or the bank sounded a moment ago.  The pick is
+   * made even when the sound cannot play (no click yet, or the file is still loading).
+   */
+  clip(bank: Bank, spot: Spot | null): number {
+    const def = BANK[bank];
+    const now = this.ctx ? this.ctx.currentTime : performance.now() / 1000;
+    if (this.takesIn(bank) === 0 || now - (this.lastClip.get(bank) ?? -10) < def.gap) {
+      return -1;
+    }
+    const take = this.nextTake(bank);
+    this.lastClip.set(bank, now);
+    this.said.push({ bank, take });
+    if (this.said.length > 40) {
+      this.said.shift();
+    }
+    this.playTake(bank, take, spot);
+    return take;
+  }
+
+  private playTake(bank: Bank, take: number, spot: Spot | null): boolean {
+    const def = BANK[bank];
+    const buffer = this.takes.get(bank)?.[take];
+    const out = buffer ? this.bus(spot, def.level) : null;
+    if (!buffer || !out || !this.ctx) {
+      return false;
+    }
+    const at = this.ctx.currentTime;
+    if (def.spoken && this.speaking) {
+      // Fade the line before this one out fast instead of cutting it, so there is no click.
+      const old = this.speaking;
+      old.out.gain.setTargetAtTime(0, at, 0.03);
+      old.src.stop(at + 0.2);
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    if (def.wobble) {
+      src.playbackRate.value = 1 + (Math.random() * 2 - 1) * def.wobble;
+    }
+    src.connect(out);
+    src.start(at);
+    if (def.spoken) {
+      const mine = { src, out };
+      this.speaking = mine;
+      src.onended = () => {
+        if (this.speaking === mine) {
+          this.speaking = null;
+        }
+      };
+    }
+    return true;
   }
 
   /**
@@ -367,8 +504,15 @@ export class Sound {
     this.noise(out, { filter: 'lowpass', from: 1400, to: 160, dur: 0.36, vol: 0.2 });
   }
 
-  /** A ray gun shot. */
+  /** A ray gun shot: one of the recorded takes, or the old sound made in code while there are none. */
   ray(spot: Spot): void {
+    if (this.ready && this.takesIn('ray') > 0) {
+      const take = this.clip('ray', spot);
+      if (take < 0 || this.takes.get('ray')?.[take]) {
+        // It played, or two shots fell inside a few hundredths of a second and one sound is enough.
+        return;
+      }
+    }
     const out = this.bus(spot, 1);
     if (!out) return;
     this.tone(out, { type: 'sawtooth', from: 1900, to: 210, dur: 0.24, vol: 0.12 });

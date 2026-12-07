@@ -16,6 +16,7 @@ import { KeyMap } from './keys';
 import { KeysPanel } from './keysPanel';
 import { SidePanel } from './sidePanel';
 import { nope } from '../data/nope';
+import { VOICE } from '../data/voice';
 import { BOARD, COLOR, CSS, DEPTH, FONT_BODY, FONT_DISPLAY, HAND_H, SIDE_W, TOP_H, VIEW_H, VIEW_W } from './theme';
 
 /*
@@ -123,6 +124,7 @@ export class GameScene extends Phaser.Scene {
       const first = this.pending;
       this.pending = [];
       void this.play(first);
+      this.speak('spawn', 0.9);
     } else {
       this.showCurtain();
     }
@@ -389,9 +391,25 @@ export class GameScene extends Phaser.Scene {
     const first = this.world.start();
     if (this.started) {
       void this.play(first);
+      this.speak('spawn', 0.9);
     } else {
       this.pending = first;
     }
+  }
+
+  /**
+   * The hero says one of his lines out loud, quietly, and the log shows the words.  Nothing
+   * happens while the build holds no recording for it.
+   */
+  private speak(kind: 'spawn' | 'respawn', delay = 0): void {
+    this.time.delayedCall(delay * 1000, () => {
+      const hero = this.world.hero.hero!;
+      const take = this.sfx.clip(kind, null);
+      const words = VOICE[hero.id]?.[kind][take];
+      if (take >= 0 && words) {
+        this.side.log(`${hero.short}: "${words}"`, 'voice');
+      }
+    });
   }
 
   private setHint(text: string | null): void {
@@ -477,6 +495,7 @@ export class GameScene extends Phaser.Scene {
       const first = this.pending;
       this.pending = [];
       void this.play(first);
+      this.speak('spawn', 0.9);
     });
   }
 
@@ -1004,6 +1023,10 @@ export class GameScene extends Phaser.Scene {
             if (hurtHero) {
               this.hand.setHeroBody(event.body, true);
               this.cameras.main.shake(90, 0.004);
+              if (event.body > 0) {
+                // A grunt.  The blow that kills him gets the death sound instead.
+                sfx.clip('hurt', null);
+              }
             }
             shown = `${event.damage} damage`;
           }
@@ -1045,7 +1068,9 @@ export class GameScene extends Phaser.Scene {
 
         case 'death': {
           const at = board.tokenCell(event.actor) ?? world.actors[event.actor];
-          sfx.death(at);
+          if (event.kind || sfx.clip('die', null) < 0) {
+            sfx.death(at);
+          }
           if (!event.kind) {
             // The hero.  Nathan's death sting, with the music held down under it.
             if (sfx.sting('death', null)) {
@@ -1112,6 +1137,9 @@ export class GameScene extends Phaser.Scene {
           board.struck(event.actor, true);
           board.setPips(event.actor, event.body);
           if (actor.type === 'hero') {
+            if (event.body > 0) {
+              sfx.clip('hurt', null);
+            }
             this.hand.setHeroBody(event.body, true);
           }
           await this.pause(120);
@@ -1199,6 +1227,7 @@ export class GameScene extends Phaser.Scene {
           board.syncShade();
           sfx.doorHiss({ x: event.x, y: event.y });
           board.float(event.x, event.y - 0.4, `CLONE ${event.deaths}`, FLOAT.block);
+          this.speak('respawn', 0.7);
           this.refreshStatus();
           await this.pause(300);
           break;

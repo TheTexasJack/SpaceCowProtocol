@@ -23,6 +23,8 @@ const TONE_COLOR: Record<Tone, string> = {
   good: CSS.green,
   bad: '#ff9063',
   system: '#9cc0ff',
+  // Words a hero says out loud.
+  voice: '#f3e9cf',
 };
 
 export interface RollShown {
