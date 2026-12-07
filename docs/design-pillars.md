@@ -281,7 +281,7 @@ Doors:
 * In the web test today R restarts the game, so the restart needs another key.
 * "Once spotted, enemies who have a mind of 2 or more can open them.  Which suggests some enemies have a mind of 1."
 * Mind for monsters, in his words: "We'll say beasts have no mind.  Drones have no mind.  We could later have psionic drones to oppose them, and they would have a mind.  Troopers do need some mind.  Most non psions are 2.  Beasts are 1 unless they are psion based."
-* He says both that beasts have no mind and that beasts are 1.  Which it is has been asked and is not yet answered.
+* Confirmed by Nathan the same day: drones are 0, beasts are 1 unless they are psion based, and most non-psions are 2.  "Drones have no mind.  So 0.  Mind 0 doesn't kill, it just means... well... you're a drone."
 * Monsters grouped in certain areas, like bathrooms and game rooms, might prefer their doors closed.  "If you open a door and do not disturb them for whatever reason, someone will come over to close the door."
 
 Movement:
