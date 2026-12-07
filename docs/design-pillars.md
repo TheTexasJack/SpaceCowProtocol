@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.28
+**Document version:** v0.29
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.29 | 2026-12-07 | Nathan's idea for quests, added to "The book, translated": objectives to do while rescuing a cow, which also help tell the story. |
 | v0.28 | 2026-12-07 | Nathan's calls on the base, added to "The base": a Command desk for ranks, all of it needs art, the locker is set in size with no larger storage to buy, the inventory is not physically carried, and gear can be sold at the respective vendors. |
 | v0.27 | 2026-12-07 | Nathan's call on the hub, added to "The book, translated" as "The base": the hero teleports back to it, it can be a screen, and it holds lore, cards, found gear, a locker, the armory, a seller of psion powers, and the scout master.  Rank costs go to the balance pass. |
 | v0.26 | 2026-12-07 | Nathan's call, added to "Ranks": a rank survives death. |
@@ -236,6 +237,13 @@ The base:
 * The store or command is not decided as a whole, and it has no name yet.  "We haven't even decided on the store/command."
 * Rank costs go to the balance pass.  "We can put rank costs in balancing."
 
+Quests:
+
+* Nathan, after looking over the set so far: "I think that's a pretty solid set.  It matches everything so far.  The only other thing we should add is quests."
+* "We have a base, rescue cow.  But that's going to get old quick."
+* "What if quests are objectives to do while they are rescuing cow.  Learning secrets, clearing areas, they also help us tell the story."
+* He put it as a "what if."  Who gives a quest and what it pays are not set.
+
 Powers:
 
 * Ability and power users pick their powers when the player selects the character.
@@ -425,6 +433,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * How big the locker is
 * How the base and its sellers are shown, and their art
 * What a rescued cow earns the hero
+* Quests: who gives them, what they pay, and which ones there are
 * Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
 * The trap and unlock mini game, and the tool kit
 * Each hero's movement skill
