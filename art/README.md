@@ -40,8 +40,8 @@ The "Asset list name" column is Claudia's match to [monster-asset-list.md](../do
 
 | File | Asset list name | What it shows |
 | --- | --- | --- |
-| `m_grey_drone.png` | Grey Punk | Silver flared jumpsuit, red collar stripe, stun prod.  Action pose only. |
-| `m_grey_drone_straight.png` | Grey Punk | The same Grey, standing pose only. |
+| `m_grey_punk.png` | Grey Punk | Silver flared jumpsuit, red collar stripe, stun prod.  Action pose only. |
+| `m_grey_punk_straight.png` | Grey Punk | The same Grey, standing pose only. |
 | `m_grey_trooper.png` | Grey Trooper | Quilted silver suit, bubble helmet, ray rifle with a ringed barrel. |
 | `m_grey_scientist.png` | Grey Tech | Silver lab coat, tool belt, clipboard, scanner with colored bulbs. |
 | `m_grey_psi.png` | Grey Psi-adept | Tall and thin, silver robe with a high collar, purple gem at the brow. |
@@ -207,7 +207,7 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 | `door-bulkhead.png` | The bulkhead door strip |
 | The three door lamp files | Red, blue and unlit lamps |
 | `hero_Gunnery_sgt_Ermess.png` | Ermess's head icon, card picture and the Power Fist card picture |
-| `m_grey_drone.png`, `m_grey_trooper.png` | Head icons and card pictures |
+| `m_grey_punk.png`, `m_grey_trooper.png` | Head icons and card pictures |
 | `g_gun.png`, `g_various.png` | The Ray Pistol and Health Canister card pictures |
 | `room-art/Untitled3.png`, `5`, `6` and `9` | The tube station, lockers, console, cargo case, crates, canisters, generator, floor arrows and column.  The fallen gear, tape library and exit hatch are cut too and are not placed in the level yet. |
 | `SpaceCow-Rat-Run-30/rat-run-sheet.png` | The rat's run loop |

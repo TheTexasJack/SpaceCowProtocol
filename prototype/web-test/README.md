@@ -677,9 +677,15 @@ Nathan, the same evening: "that's a crossover term we discovered, from robot dro
 Nathan: "lets do punk.  when we do their voices we'll lean into it."  "Drone" had crossed two meanings, robot and minion, so the Grey minion has a name of its own now.
 
 - **Grey Drone is Grey Punk** on its card, in the enemy row, in the log and in the dossier.  Mind 2, and every other number, is unchanged.
-- In the code it is `grey-punk` (`src/data/monsters.ts`), with art keys `head-grey-punk` and `card-grey-punk`.  Nathan's source files keep their names: `art/source/m_grey_drone.png` and `m_grey_drone_straight.png`.
+- In the code it is `grey-punk` (`src/data/monsters.ts`), with art keys `head-grey-punk` and `card-grey-punk`.
 - The docs and the older sections of this page use the new name too, outside Nathan's quoted words.  Where an older section says a Punk has Mind 0 or cannot open a door, v0.1.40 is the rule that stands.
 - The Toaster Drone keeps its name.  It is a robot.
+
+## Changes in v0.1.42: the Grey Punk art files
+
+Nathan: "You can rename the art files and update those too."
+
+- `art/source/m_grey_drone.png` is now `m_grey_punk.png`, and `m_grey_drone_straight.png` is now `m_grey_punk_straight.png`.  The art cutter (`tools/slice-art.mjs`) and the art lists point at the new names.  Nothing in play changes.
 
 ## Not in this build
 
