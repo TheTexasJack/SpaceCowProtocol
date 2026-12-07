@@ -1,7 +1,7 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.2
-**Status:** Approved decisions from the 2026-12-05 design session
+**Document version:** v0.3
+**Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
 ---
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.3 | 2026-12-06 | Added "Board and cards," set by Nathan: a basic field of head icons, the hero as the player's hand with a stack of cards trailing off it, no deck, drag a card to use it, and discovered enemies along the top.  New open items and offers follow from it. |
 | v0.2 | 2026-12-05 | There are many cows, and the text now says so.  Open items updated for the lore spine: hero names are set, and Dr. Zenthraxa is the story boss and is never faced. |
 | v0.1 | 2026-12-05 | First write-up of every decision locked in the kickoff session. |
 
@@ -66,6 +67,22 @@ No game master.  The PC runs every enemy through enemy AI.
 * AI-generated art is fine.  The art policy is whatever Nathan approves.
 * Mara handles cheap volume.  Other models and the connected plugins (ElevenLabs, Creative Claw) are available for canon pieces, music, and sound.
 
+### Board and cards
+
+Set by Nathan on 2026-12-06.
+
+* The field is basic: head icons for heroes, and fields of head icons for monsters.
+* Full models are on monster cards that show up.
+* The game plays like a variation of a card game, "which Heroquest was basically."
+* "Your hand is basically your hero."  Trailing off the hero is a stack of gear, add-ons, and other things.
+* A cow is a card.  "It's an easy way to show you have the cow too, you have the cow card in your inventory!"
+* There is no deck.
+* "Heroquest had spells, treasure cards and later, we can add other things as we see fit."
+* To use a card, drag it to where you want to use it.  A potion goes on your own hero to heal, or on something else to heal that.
+* Party size is one at the start.
+* To oppose the hand, all discovered enemies could sit at the top, like an enemy deck.  Click an enemy's card to learn about that enemy.
+* Slay the Spire is a good guide for how this handles.  It is a reference for feel only, and everything in the game stays original.
+
 ### Sound
 
 Sound sells the world.  Nathan's list:
@@ -114,10 +131,31 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Stats for heroes and monsters
 * Monster names.  Hero names are set in [roster.md](roster.md), and the story is set in [lore-spine.md](lore-spine.md).
 * Scope of the web test
+* How many cards a hero can hold
+* Whether using a card costs a step
+* Whether there is a second way to play a card besides dragging, and how valid targets are shown
+* Whether the enemy row holds one card per kind of enemy or one card per enemy
 
 ---
 
 > **Everything below this line is a suggestion from Claudia.  None of it is approved.**
+
+### Suggested: playing cards
+
+Offers that build on "Board and cards."  Each one is optional.
+
+* **Click, then click.**  Click a card, then click the target.  It gives a second way to play a card for anyone who finds dragging awkward.
+* **Valid targets glow** while a card is held.
+* **Number keys pick a card.**  Movement is step by step on the keyboard, so a key per card lets one hand stay there between steps.
+* **Enemy cards are targets too.**  Drop a card on an enemy's card at the top when that enemy is in reach.  A card is a bigger target than a head icon.
+* **One enemy card per kind,** with a count on it.  A field of Grey Drones becomes one card.
+* **Gear stays, one-shots leave.**  A weapon or a suit stays in the stack when used.  A potion leaves the stack when used.
+* **A card costs a step.**  Using a card moves the world forward like any other step.
+
+Two approved rules already fit the stack:
+
+* On death the gear stays where the hero died.  The stack of cards is what drops, and it becomes the gear pile.
+* The tube does not carry livestock.  A hero holding a cow card walks out.
 
 ### Suggested: suspend saves
 

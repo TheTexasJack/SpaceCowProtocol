@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.16
+**Document version:** v0.17
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.17 | 2026-12-06 | Inventory is no longer "later."  Nathan set it as cards, and the line now points to the pillars. |
 | v0.16 | 2026-12-06 | Nathan's call on Dr. Zenthraxa: she is never revealed.  Always in the shadow, always a silhouette. |
 | v0.15 | 2026-12-06 | Nathan clarified the theme line: late-70s retro futurism space disco. |
 | v0.14 | 2026-12-05 | Nathan's calls on the follow-ups: "mercs" and "heroes" are both true, and Dr. Zenthraxa is the story boss and is never faced.  The roster and pillars now say there are many cows. |
@@ -105,7 +106,7 @@
 * The cards, the rooms, and the gameplay sell the game.
 * It is a dungeon game with music, and it stays one.  Ideas that lean toward a music-based game are out.
 * The story spine comes next, and it will adjust some of the art.
-* How inventory works gets decided later.
+* Inventory is cards.  The hero is the player's hand, with gear and a cow card in a stack trailing off it.  See "Board and cards" in [design-pillars.md](design-pillars.md).
 
 ---
 
