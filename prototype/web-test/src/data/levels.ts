@@ -39,7 +39,7 @@ export const WEB_TEST: LevelDef = {
     { kind: 'grey-trooper', x: 12, y: 1, patrol: [{ x: 3, y: 2 }, { x: 12, y: 2 }] },
     { kind: 'grey-trooper', x: 14, y: 2, patrol: [{ x: 5, y: 2 }, { x: 14, y: 2 }] },
     // Nathan, 2026-12-07: "add one to the hall and we can test drones."  It stands guard by the
-    // crates.  A drone has Mind 0, so a shut door stops it.  PLACEHOLDER spot.
+    // crates.  A robot drone has Mind 0, so a shut door stops it.  PLACEHOLDER spot.
     { kind: 'toaster-drone', x: 11, y: 1 },
   ],
   // WO-002, step 3: the storeroom door at the east end of the corridor is locked.  The key is

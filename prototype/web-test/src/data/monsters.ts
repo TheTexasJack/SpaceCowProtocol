@@ -18,8 +18,9 @@ export const MONSTERS: Record<string, MonsterDef> = {
     reach: 1,
     defendDice: 1,
     blockOn: 6,
-    // "Drones have no mind.  So 0."
-    mind: 0,
+    // Nathan, 2026-12-07: "they should have a mind of 2 as they are not beasts."  A Grey Drone is
+    // a minion, not a robot: "a cross of wires in english."  Only a machine drone has Mind 0.
+    mind: 2,
     credits: 5,
     sight: 4,
     flavor: 'Fast, fragile, everywhere.',
@@ -43,7 +44,7 @@ export const MONSTERS: Record<string, MonsterDef> = {
     flavor: 'Ray-gun line infantry.',
   },
   // Nathan's art, 2026-12-07: "a ridiculous space drone complete with toaster look and dalek
-  // plunger laser."  A drone, so Mind 0.  The name and every other number are PLACEHOLDERS.
+  // plunger laser."  A robot drone, so Mind 0: "the toaster drone has a mind of 0."  The name and every other number are PLACEHOLDERS.
   'toaster-drone': {
     id: 'toaster-drone',
     name: 'Toaster Drone',

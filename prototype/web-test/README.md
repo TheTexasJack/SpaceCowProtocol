@@ -663,6 +663,15 @@ Nathan, from the first tester build: "Zeta waves works on the toaster drone."  H
 - **Zeta Waves no longer works on anything with Mind 0**: the Grey Drone and the Toaster Drone in this build.  They do not light up as targets.  Drop the card on one anyway and a line from the "no" set floats up, the log says why ("The Toaster Drone has no mind.  The Zeta Waves does nothing to it."), and no turn or charge is spent.  Troopers (Mind 2) and Skeleton Spacers (Mind 1) still sleep.
 - **The rule is on the effect, not the card.**  An effect marked `mental: true` in `src/data/effects.ts` slides off Mind 0 however it arrives: a card, a trap, a cloud.  Zeta Sleep is the only one so far.  Electrical Discharge and Personal Shield were checked and are not mind effects.
 
+## Changes in v0.1.40: the Grey Drone has a mind
+
+Nathan, the same evening: "that's a crossover term we discovered, from robot drone to minions.  Thats a cross of wires in english.  yes, they should have a mind of 2 as they are not beasts.  the toaster drone has a mind of 0."
+
+- **The Grey Drone is Mind 2**, up from 0.  It is a minion, not a machine.  Zeta Waves works on it again.
+- **The Toaster Drone stays Mind 0** and is the only thing in this build that Zeta Waves does nothing to.
+- **A side effect of Mind 2: a Grey Drone that has spotted the hero now opens doors**, the same as a Trooper.  Shutting the door on the Drones no longer holds them.  Logged in `docs/difficulty-pass.md`.
+- The name "Grey Drone" is unchanged.  This supersedes the Mind numbers given under v0.1.16 and v0.1.39 above.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.

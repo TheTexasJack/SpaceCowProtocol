@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.46
+**Document version:** v0.47
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.47 | 2026-12-07 | Nathan's correction on Mind for monsters, added to "Doors": "drone" crossed two meanings, robot and minion.  Grey Drones are minions with Mind 2, and the Toaster Drone, a robot, is Mind 0. |
 | v0.46 | 2026-12-07 | Nathan's call on healing fountains, added to "Death and cloning": something that radiates healing each round to the squares immediately around it, a way to heal outside of gear, to be used rarely and placed carefully in later levels. |
 | v0.45 | 2026-12-07 | Nathan's note, added to "Enemies" as a future idea and not for building: the floor is for monster tags only, and cursed gear can take a stat to 0 and kill. |
 | v0.44 | 2026-12-07 | Nathan's rule on toughness tags, added to "Enemies": no tag can lower a monster to 0. |
@@ -319,6 +320,7 @@ Doors:
 * "Once spotted, enemies who have a mind of 2 or more can open them.  Which suggests some enemies have a mind of 1."
 * Mind for monsters, in his words: "We'll say beasts have no mind.  Drones have no mind.  We could later have psionic drones to oppose them, and they would have a mind.  Troopers do need some mind.  Most non psions are 2.  Beasts are 1 unless they are psion based."
 * Confirmed by Nathan the same day: drones are 0, beasts are 1 unless they are psion based, and most non-psions are 2.  "Drones have no mind.  So 0.  Mind 0 doesn't kill, it just means... well... you're a drone."
+* Corrected by Nathan later the same day: "that's a crossover term we discovered, from robot drone to minions.  Thats a cross of wires in english.  yes, they should have a mind of 2 as they are not beasts.  the toaster drone has a mind of 0."  So "drones have no mind" is about robot drones.  A Grey Drone is a minion and has Mind 2.  Mind effects, such as the sleep from Zeta Waves, do nothing to Mind 0.
 * Monsters grouped in certain areas, like bathrooms and game rooms, might prefer their doors closed.  "If you open a door and do not disturb them for whatever reason, someone will come over to close the door."
 
 Movement:

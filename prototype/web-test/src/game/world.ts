@@ -533,7 +533,7 @@ export class World {
   }
 
   /**
-   * True when an effect works on the mind and the target has none.  Nathan: "Drones have no mind."
+   * True when an effect works on the mind and the target has none.  Nathan: "the toaster drone has a mind of 0."
    * Nothing that works on the mind does anything to Mind 0.
    */
   mindless(target: Actor, effectId: string): boolean {

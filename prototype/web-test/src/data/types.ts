@@ -67,7 +67,7 @@ export interface EffectDef {
   art: string;
   kind: 'shield' | 'sleep' | 'burn';
   /**
-   * True for an effect that works on the mind.  Nathan, 2026-12-07: "Drones have no mind.  So 0."
+   * True for an effect that works on the mind.  Nathan, 2026-12-07: "the toaster drone has a mind of 0."
    * His rule: an effect on the mind does nothing to anything with Mind 0.
    */
   mental?: boolean;

@@ -639,7 +639,9 @@ describe('the web test level', () => {
     const waves = hero.hand.find((card) => card.gear.id === 'zeta-waves')!;
     const blast = hero.hand.find((card) => card.gear.id === 'electrical-discharge')!;
     const mindless = Object.values(MONSTERS).filter((def) => def.mind === 0).map((def) => def.id);
-    expect(mindless).toEqual(expect.arrayContaining(['grey-drone', 'toaster-drone']));
+    // Only the robot.  A Grey Drone is a minion with Mind 2 (Nathan, 2026-12-07).
+    expect(mindless).toEqual(['toaster-drone']);
+    expect(MONSTERS['grey-drone'].mind).toBe(2);
     const drone = world.actors.find((a) => a.monster?.id === 'grey-drone')!;
     const trooper = world.actors.find((a) => a.monster?.id === 'grey-trooper')!;
     world.actors.filter((a) => a.type === 'monster' && a !== drone && a !== trooper).forEach((a) => (a.alive = false));
@@ -668,8 +670,13 @@ describe('the web test level', () => {
       expect(drone.effects).toEqual([]);
       expect(drone.mood).toBe('engaged');
     }
-    // Something with a mind still sleeps.
+    // Something with a mind still sleeps, and a Grey Drone has one.
     expect(world.whyNot(hero, waves.uid, trooper.id)).toBeNull();
+    drone.monster = MONSTERS['grey-drone'];
+    drone.name = MONSTERS['grey-drone'].name;
+    expect(world.validTargets(hero, waves.uid)).toEqual(expect.arrayContaining([drone.id, trooper.id]));
+    world.useCard(hero, waves.uid, drone.id);
+    expect(drone.mood).toBe('asleep');
   });
 
   test('a hit wakes a sleeper, and it is back in the fight', () => {
@@ -773,9 +780,9 @@ describe('the web test level', () => {
     expect(world.interactTargets(hero)).toEqual([]);
   });
 
-  test('close a door on the Drones and they stay out; the Troopers open it', () => {
+  test('close a door on a Toaster Drone and it stays out; Grey Drones and Troopers open it', () => {
     const chased = (kind: string): { opened: boolean; got: boolean } => {
-      const world = new World(WEB_TEST, ['ermess'], 4);
+      const world = new World(LIVE_LEVEL, ['ermess'], 4);
       world.start();
       const hero = world.hero;
       const [chaser, ...others] = world.actors.filter((a) => a.monster?.id === kind);
@@ -805,17 +812,19 @@ describe('the web test level', () => {
       }
       return { opened, got: chaser.y < 4 || world.adjacent(chaser.x, chaser.y, hero.x, hero.y) };
     };
-    // A Drone has Mind 0.  It stands at the door and never gets through.
-    expect(chased('grey-drone')).toEqual({ opened: false, got: false });
-    // A Trooper has Mind 2.  It opens the door and comes on.
+    // A Toaster Drone has Mind 0.  It stands at the door and never gets through.
+    expect(chased('toaster-drone')).toEqual({ opened: false, got: false });
+    // A Grey Drone and a Trooper have Mind 2.  They open the door and come on.
+    expect(chased('grey-drone').opened).toBe(true);
     expect(chased('grey-trooper').opened).toBe(true);
   });
 
   test('shut out of line of sight for 10 ticks, an enemy loses engagement; in sight it never does', () => {
-    const world = new World(WEB_TEST, ['ermess'], 4);
+    const world = new World(LIVE_LEVEL, ['ermess'], 4);
     world.start();
     const hero = world.hero;
-    const [drone] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    // The Toaster Drone: Mind 0, so a shut door holds it.  Anything with Mind 2 would open it.
+    const [drone] = world.actors.filter((a) => a.monster?.id === 'toaster-drone');
     world.actors.filter((a) => a.type === 'monster' && a !== drone).forEach((a) => (a.alive = false));
     const door = world.grid.doorOn(6, 4)!;
     door.open = true;
@@ -824,6 +833,8 @@ describe('the web test level', () => {
     hero.body = hero.maxBody = 500;
     drone.x = 6;
     drone.y = 8;
+    // Its post is in the hall, past the door it cannot open.  Post it in the room for this check.
+    drone.home = { x: 6, y: 6 };
     drone.discovered = true;
     drone.mood = 'engaged';
     drone.spotted = true;
@@ -901,10 +912,10 @@ describe('the web test level', () => {
     expect([hero.x, hero.y]).toEqual([16, 2]);
   });
 
-  test('monsters have Mind: a Drone 0, a Trooper 2', () => {
-    const world = new World(WEB_TEST, ['ermess'], 1);
+  test('monsters have Mind: a Grey Drone 2, a Trooper 2, a Toaster Drone 0', () => {
+    const world = new World(LIVE_LEVEL, ['ermess'], 1);
     const minds = Object.fromEntries(world.actors.filter((a) => a.monster).map((a) => [a.monster!.id, a.monster!.mind]));
-    expect(minds).toEqual({ 'grey-drone': 0, 'grey-trooper': 2 });
+    expect(minds).toEqual({ 'grey-drone': 2, 'grey-trooper': 2, 'toaster-drone': 0 });
   });
 
   // --- WO-002, step 5: containers, traps, and credits -----------------------------------------
