@@ -687,6 +687,12 @@ Nathan: "You can rename the art files and update those too."
 
 - `art/source/m_grey_drone.png` is now `m_grey_punk.png`, and `m_grey_drone_straight.png` is now `m_grey_punk_straight.png`.  The art cutter (`tools/slice-art.mjs`) and the art lists point at the new names.  Nothing in play changes.
 
+## Changes in v0.1.43: Ermess's head icon centered
+
+Nathan: "for Ermess, lets center his icon.  he sits slightly to the right."
+
+- His round head token on the board was cut 14 source pixels left of his face, so he sat right of center in the ring.  The cut in `tools/slice-art.mjs` now centers on his nose and ears.  His card and dossier art were already centered and are unchanged.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.

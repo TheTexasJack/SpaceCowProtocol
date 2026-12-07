@@ -109,7 +109,8 @@ const PIECES = {
   'title-poster': { src: 'Retro Space Heroes Against the Void.png' },
 
   // --- Head tokens (round) and card art (whole figure) ---------------------------------------
-  'head-ermess': head('hero_Gunnery_sgt_Ermess.png', 1388, 128, 200),
+  // Center x measured on his nose and between his ears (1402), not on the sheet's figure.
+  'head-ermess': head('hero_Gunnery_sgt_Ermess.png', 1402, 128, 200),
   'head-grey-punk': head('m_grey_punk_straight.png', 543, 215, 430),
   'head-grey-trooper': head('m_grey_trooper.png', 1205, 165, 330),
   'head-skeleton': head('m_skeleton.png', 1207, 152, 236),
