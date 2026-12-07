@@ -57,7 +57,9 @@ export const WEB_TEST: LevelDef = {
     // behind it.  Which pieces are tall is set in props.ts.
     // WO-002, step 5: the lockers are a container with a damage trap.  PLACEHOLDER contents.
     { art: 'lockers', x: 6, y: 9, w: 2, h: 2, drawW: 1.95, blocksMove: true, name: 'lockers', loot: ['door-key'], credits: 10, trap: 'damage' },
-    { art: 'column', x: 3, y: 7, w: 1, h: 1, drawW: 0.8, blocksMove: true, name: 'column' },
+    // Nathan, 2026-12-07: "We could use the pillar in the first room, just put a green plus on it
+    // and a 9 square aura around it."  A healing fountain: a way to heal outside of gear.
+    { art: 'column', x: 3, y: 7, w: 1, h: 1, drawW: 0.8, blocksMove: true, name: 'healing fountain', heals: 1 },
     { art: 'console', x: 10, y: 11, w: 1, h: 1, drawW: 1.0, blocksMove: true, name: 'console' },
     { art: 'canisters', x: 10, y: 5, w: 1, h: 1, drawW: 0.95, blocksMove: true, name: 'canisters' },
     // Corridor.  Nothing here is tall, so the corridor has no cover from a shot.

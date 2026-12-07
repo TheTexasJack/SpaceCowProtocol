@@ -239,6 +239,8 @@ export type GameEvent =
       killed: boolean;
     }
   | { type: 'death'; actor: number; kind: string | null; count: number }
+  /** A healing fountain gives Body back to someone standing next to it. */
+  | { type: 'fountain'; target: number; prop: number; amount: number; body: number }
   | { type: 'heal'; source: number; target: number; card: number; amount: number; body: number }
   | { type: 'card-used'; actor: number; card: number; kept: boolean }
   /** A card's charge changed: uses left, or steps to go on a recharge. */
@@ -1173,6 +1175,7 @@ export class World {
     this.fellThisTurn = false;
     for (let i = 0; i < moves && !this.over; i += 1) {
       this.countStep();
+      this.radiate();
       this.look();
       if (this.monstersLeft() === 0) {
         this.finish();
@@ -1991,6 +1994,61 @@ export class World {
    * hero takes is a step, so a step, a wait, a bump and a card all count.  The use that started
    * a recharge does not count toward it.
    */
+  /** The props that heal, and the cells touching each one. */
+  fountains(): { prop: Prop; cells: { x: number; y: number }[] }[] {
+    const out: { prop: Prop; cells: { x: number; y: number }[] }[] = [];
+    for (const prop of this.grid.props) {
+      if (!prop.def.heals) {
+        continue;
+      }
+      const own = new Set(prop.cells);
+      const seen = new Set<number>();
+      const cells: { x: number; y: number }[] = [];
+      for (const cell of prop.cells) {
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (let dx = -1; dx <= 1; dx += 1) {
+            const x = this.grid.xOf(cell) + dx;
+            const y = this.grid.yOf(cell) + dy;
+            if (!this.grid.inside(x, y) || this.grid.tileAt(x, y) !== 'floor') {
+              continue;
+            }
+            const index = this.grid.index(x, y);
+            if (!own.has(index) && !seen.has(index)) {
+              seen.add(index);
+              cells.push({ x, y });
+            }
+          }
+        }
+      }
+      out.push({ prop, cells });
+    }
+    return out;
+  }
+
+  /**
+   * Healing fountains.  Nathan: "Something that radiates healing each round."  On each step the
+   * player takes, everyone standing next to a fountain gets Body back, up to their full Body.
+   * Like any effect it counts the player's steps and never the clock.  PROVISIONAL, picked for
+   * him and not by him: it heals 1, it heals enemies too, and it never runs dry.
+   */
+  private radiate(): void {
+    for (const { prop, cells } of this.fountains()) {
+      for (const cell of cells) {
+        const actor = this.actorAt(cell.x, cell.y);
+        if (!actor || actor.body >= actor.maxBody) {
+          continue;
+        }
+        const amount = Math.min(prop.def.heals as number, actor.maxBody - actor.body);
+        actor.body += amount;
+        this.events.push({ type: 'fountain', target: actor.id, prop: prop.id, amount, body: actor.body });
+        if (actor.type === 'hero' || this.visible[this.grid.index(actor.x, actor.y)]) {
+          const who = actor.type === 'hero' ? actor.name : `The ${actor.name}`;
+          this.log(`${who} gets ${amount} body back from the ${prop.def.name ?? 'fountain'}.`, actor.type === 'hero' ? 'good' : 'info');
+        }
+      }
+    }
+  }
+
   private countStep(): void {
     this.steps += 1;
     for (const hero of this.heroes) {

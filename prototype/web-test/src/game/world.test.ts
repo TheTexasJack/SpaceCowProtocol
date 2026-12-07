@@ -1607,6 +1607,46 @@ describe('the web test level', () => {
     expect(nope(0.5)).not.toBe(nope(0.5));
   });
 
+  test('the healing fountain gives 1 body a step to anyone next to it, enemies too, and never on the clock', () => {
+    const world = afterlife();
+    const hero = world.hero;
+    const [fountain] = world.fountains();
+    expect(fountain.prop.def.name).toBe('healing fountain');
+    // The eight cells around the pillar.
+    expect(fountain.cells).toHaveLength(8);
+    expect(fountain.cells).toContainEqual({ x: 2, y: 6 });
+    expect(fountain.cells).toContainEqual({ x: 4, y: 8 });
+    hero.hidden = false;
+    hero.body = 3;
+    // Two cells away: nothing.
+    hero.x = 5;
+    hero.y = 7;
+    world.wait(hero);
+    expect(hero.body).toBe(3);
+    // Stepping next to it heals on that step, and each step or wait after.
+    const events = world.step(hero, -1, 0);
+    expect(events).toContainEqual({ type: 'fountain', target: hero.id, prop: fountain.prop.id, amount: 1, body: 4 });
+    world.wait(hero);
+    expect(hero.body).toBe(5);
+    // The clock does not heal.
+    world.tick();
+    world.tick();
+    expect(hero.body).toBe(5);
+    // It stops at full body.
+    for (let i = 0; i < 10; i += 1) {
+      world.wait(hero);
+    }
+    expect(hero.body).toBe(hero.maxBody);
+    // An enemy next to it heals the same way.
+    const drone = world.actors.find((a) => a.type === 'monster' && a.alive)!;
+    drone.x = 2;
+    drone.y = 8;
+    drone.maxBody = 2;
+    drone.body = 1;
+    world.wait(hero);
+    expect(drone.body).toBe(2);
+  });
+
   test('a bot can play 400 games to the end, under each fog rule', () => {
     const games = 400;
     const play = (fog: FogMode): number => {

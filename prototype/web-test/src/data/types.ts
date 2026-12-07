@@ -220,6 +220,13 @@ export interface PropDef {
   locked?: boolean;
   /** A trapped container opens and the trap goes off. */
   trap?: TrapKind;
+  /**
+   * A healing fountain.  Nathan, 2026-12-07: "Something that radiates healing each round ...
+   * a 9 square aura around it (immediately around it)."  Everyone in the cells touching the prop
+   * gets this much Body back on each step the player takes.  The amount and who it heals are
+   * PROVISIONAL.
+   */
+  heals?: number;
   /** Name used in the message log. */
   name?: string;
 }

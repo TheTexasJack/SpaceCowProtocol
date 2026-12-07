@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.26 (first playable, with twenty-five rounds of changes)
+**Version:** v0.1.27 (first playable, with twenty-six rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -29,7 +29,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Set by Nathan: tall furniture, like the lockers, blocks the line, and small crates do not.  The lockers and the column stop the hero's shots and the Greys' shots alike.  The crate stack in the corridor stops neither.  While a ranged card is held, an enemy in reach with no clear line wears a grey "no" sign in place of a ring.  Point at it and the board draws a red line to whatever is in the way, and the hint names it.  Letting go there costs no turn.
 * **What blocks a shot.**  Set by Nathan: hold X, and every piece that blocks shots wears a glowing outline for as long as the key is down.  Let go and the outlines fade.  It costs no turn, and the game plays on while the key is held.
 * **The rat.**  While the rat is out and within the pistol's reach, it gets a ring like any other target.  The shot rolls the pistol's dice and costs the turn.  A hit sends the rat bolting.  Nothing is gained either way.
-* **Healing.**  Drop the Health Canister on the hero's head or on the hero's card.  It is used up.
+* **Healing.**  Drop the Health Canister on the hero's head or on the hero's card.  It is used up.  The pillar in the room is a healing fountain: stand next to it and each step gives 1 body back.
 * **Loot.**  Stand next to a container and press R.  What is inside flies into the hand, and a trap on it goes off.  Things lying on the floor are picked up by stepping on them.
 * **The enemy row.**  Set by Nathan: the row shows who is in the room.  The first sighting of a kind grows a card out of that enemy's head into the row along the top.  Each further sighting flies a small card in and bumps the count.  A kill ticks the count down, and the card leaves at zero.  Click a card in the row to read it.
 * **Unknown cards.**  An enemy that is in the room and has not been seen gets a card too, dealt face down with a card back showing.  When the hero sees that enemy, its card turns over into the correct card.  A kind the row already shows flies into that card and bumps the count.  At the start, the Drone behind the lockers is one face-down card.  When the bulkhead opens, the two Troopers are dealt face down.
@@ -460,6 +460,22 @@ Picks in this change, none of them Nathan's:
 * **A card that does nothing on its target no longer floats a flat "NO".**  Nathan: "Instead of 'no' have it say a random 'ineffective, nope, no, nuh uh, not cool, no bueno'.  If you know any 70s idioms instead, that works.  We can use these same set for anything that is useless or doesn't work."  One line is picked each time, never the same one twice running.  The reason still goes in the log.  A blocked shot still says NO LINE, since that one tells the player what to fix.
 * **The set** is in `src/data/nope.ts`, for anything else that turns out useless.  His six: Ineffective, Nope, No, Nuh uh, Not cool, No bueno.  Eight 70s lines on offer, not yet reviewed by him: No dice, Bummer, Negatory, Sorry Charlie, Not happening turkey, Don't have a cow, Like no way, Bogus.
 * A long line floats a little longer so it can be read.
+
+## Changes in v0.1.27: the healing fountain
+
+* **The pillar in the first room is a healing fountain.**  Nathan: "Something that radiates healing each round.  We could use the pillar in the first room, just put a green plus on it and a 9 square aura around it (immediately around it)."  And: "This gives us a mechanic we were missing, which is a way to heal outside of gear."
+* **Stand in any of the eight cells around it** and each step or wait gives 1 body back, up to full.  The clock does not heal: like every effect, it counts the player's steps.
+* **A green plus sits on the pillar and a soft green wash on the eight cells.**  The wash swells once every three seconds, far under the flash limit.
+
+Picks in this change, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| How much | 1 body a step | `heals` on the prop in `src/data/levels.ts` |
+| Who | Anyone standing next to it, enemies included | `radiate` in `world.ts` |
+| A limit | None.  It never runs dry. | `radiate` in `world.ts` |
+| The look | A plus and a wash drawn in code | `buildFountains` in `board.ts` |
+| An enemy healing out of view | Heals, with nothing shown and no log line | `GameScene.ts`, `radiate` in `world.ts` |
 
 ## Not in this build
 

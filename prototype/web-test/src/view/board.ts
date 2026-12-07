@@ -376,6 +376,40 @@ export class BoardView {
     for (const pile of this.world.piles) {
       this.setPile(pile.id, pile.x, pile.y, pile.cards.length);
     }
+    this.buildFountains();
+  }
+
+  /**
+   * Nathan: "Just put a green plus on it and a 9 square aura around it."  A soft green wash on
+   * the cells a fountain heals, and a green plus on the fountain.  Both are drawn in code and
+   * are PLACEHOLDERS.  The wash breathes slowly, one swell every three seconds, far under the
+   * flash limit.
+   */
+  private buildFountains(): void {
+    const { scene } = this;
+    for (const { prop, cells } of this.world.fountains()) {
+      const wash = scene.add.graphics();
+      wash.fillStyle(COLOR.green, 1);
+      for (const cell of cells) {
+        wash.fillRoundedRect(cell.x * CELL + 3, cell.y * CELL + 3, CELL - 6, CELL - 6, 8);
+      }
+      wash.setAlpha(0.13).setBlendMode(Phaser.BlendModes.ADD);
+      this.layers.decals.add(wash);
+      scene.tweens.add({ targets: wash, alpha: 0.24, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+      const def = prop.def;
+      const x = (def.x + def.w / 2) * CELL;
+      const y = (def.y + 0.42) * CELL;
+      const plus = scene.add.graphics();
+      plus.fillStyle(0x05070c, 0.9);
+      plus.fillRoundedRect(-16, -7, 32, 14, 3);
+      plus.fillRoundedRect(-7, -16, 14, 32, 3);
+      plus.fillStyle(COLOR.green, 1);
+      plus.fillRect(-13, -4, 26, 8);
+      plus.fillRect(-4, -13, 8, 26);
+      plus.setPosition(x, y);
+      this.layers.props.add(plus);
+    }
   }
 
   /** PLACEHOLDER: a padlock drawn in code, until locked things have art. */

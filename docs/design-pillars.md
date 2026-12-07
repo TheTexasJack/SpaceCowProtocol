@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.45
+**Document version:** v0.46
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.46 | 2026-12-07 | Nathan's call on healing fountains, added to "Death and cloning": something that radiates healing each round to the squares immediately around it, a way to heal outside of gear, to be used rarely and placed carefully in later levels. |
 | v0.45 | 2026-12-07 | Nathan's note, added to "Enemies" as a future idea and not for building: the floor is for monster tags only, and cursed gear can take a stat to 0 and kill. |
 | v0.44 | 2026-12-07 | Nathan's rule on toughness tags, added to "Enemies": no tag can lower a monster to 0. |
 | v0.43 | 2026-12-07 | Nathan's call on toughness tags, added to "Enemies" and "Death and cloning": a series of tags from weakened to extremely tough that go on any monster, a fresh and very weak skeleton on a first floor, one new skeleton per death, and a default cap of 2 player skeletons for the balance pass. |
@@ -145,6 +146,9 @@ No game master.  The PC runs every enemy through enemy AI.
 * Fresh out of the tube, set on 2026-12-07 after Nathan's play-test: "I found myself in a deathloop at the teleporter.  Lets make a person invisible as soon as they spawn, and taking their first step breaks it.  Pressing space is fine.  That should help monsters path back to their respective areas."
 * The skeleton's toughness, set on 2026-12-07: "The skeleton is a bit tough on a new start, but I think that's open.  Since it's a first floor in this test, it could be a fresh skeleton, so very weak."
 * "Each death should spawn a new skeleton (so 2 deaths means 2 of them).  We'll set a max right now default 2 player skeletons but we'll add this to the balance pass later."
+* Healing fountains, set by Nathan on 2026-12-07: "Something that radiates healing each round.  We could use the pillar in the first room, just put a green plus on it and a 9 square aura around it (immediately around it)."
+* Why, and how often: "I'm aware of the exploit and yes, we'll use something like this rarely in later levels, carefully placing them when we get to them.  For the test, if things go bad, you have no way to recover so forces a reset.  This gives us a mechanic we were missing, which is a way to heal outside of gear."
+* Provisional in the web test, not his calls: it heals 1 Body per step the player takes, it heals enemies standing next to it too, and it never runs dry.
 * Credits do not drop when the hero dies.  The base gear stays with the hero too.  Set on 2026-12-07: see "The book, translated."
 * The tube does not carry livestock.  Once the hero has a cow, they walk it out.
 * Basic starter gear is free and has no resale value, so a hero is never stuck without equipment.

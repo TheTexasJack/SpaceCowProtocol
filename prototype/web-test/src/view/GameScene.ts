@@ -1106,6 +1106,22 @@ export class GameScene extends Phaser.Scene {
           break;
         }
 
+        case 'fountain': {
+          const target = world.actors[event.target];
+          const at = board.tokenCell(event.target);
+          board.setPips(event.target, event.body);
+          if (target.type === 'hero') {
+            this.hand.setHeroBody(event.body, false);
+          }
+          // An enemy healing out of the hero's view is not shown.
+          if (at && (target.type === 'hero' || world.visible[world.grid.index(target.x, target.y)])) {
+            sfx.heal(at);
+            board.float(at.x, at.y, `+${event.amount}`, FLOAT.heal);
+            await this.pause(120);
+          }
+          break;
+        }
+
         case 'card-lost':
           this.hand.consume(event.card);
           break;
