@@ -1,6 +1,6 @@
 # WO-002: The Rules Spine, report
 
-**Report version:** v0.1
+**Report version:** v0.2
 **Date:** 2026-12-07
 **Order:** [WO-002-rules-spine.md](WO-002-rules-spine.md)
 **Build:** web test v0.1.13 through v0.1.19, in `prototype/web-test/`
@@ -137,7 +137,7 @@ None of these is Nathan's rule.  Each is the build's pick, waiting on him or on 
 
 These are not bugs.  They are what the rules as set do, and each is Nathan's to keep or change.
 
-1. **Shutting the Drones out leaves the hero engaged for good.**  A Drone cannot open a door, and nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.
+1. **Shutting the Drones out leaves the hero engaged for good.**  A Drone cannot open a door, and nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.  **Answered by Nathan the same day and built in v0.1.20:** ten ticks out of line of sight ends an enemy's engagement.
 2. **A hero who falls within sight of the tube meets the skeleton at once.**  The clone steps out in its view.
 3. **The game can no longer be lost.**  The old win rate is now read as "won with no death."
 4. **The alert trap with nobody near** spawns its enemies on floor never seen.  Once the whole map has been seen, they appear out of the hero's sight instead.

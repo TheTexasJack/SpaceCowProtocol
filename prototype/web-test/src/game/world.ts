@@ -68,6 +68,12 @@ export const NOTICE_TICKS = 3;
 /** How long an enemy looks around after a fight breaks off, before it heads back.  The default of 2. */
 export const SEARCH_TICKS = 2;
 
+/**
+ * Nathan, 2026-12-07: "out of LOS for 10 ticks can reset engagement."  An enemy in a fight that
+ * has had no line of sight to the hero for this many ticks in a row gives up.
+ */
+export const LOSE_TICKS = 10;
+
 /*
  * Containers, traps, and credits (WO-002, step 5).  Every number is a PLACEHOLDER.
  */
@@ -154,6 +160,8 @@ export interface Actor {
   mood: Mood;
   /** Ticks spent in the mood it is in.  Counts toward the end of a notice or a search. */
   moodTicks: number;
+  /** Ticks in a row an engaged enemy has had no line of sight to the hero.  See LOSE_TICKS. */
+  unseenTicks: number;
   /** True on the tick it went to "!".  That is its move for the tick. */
   fresh: boolean;
   /** True once it has been in a fight with the hero.  From then on, one with Mind 2 or more opens doors. */
@@ -326,6 +334,7 @@ export class World {
         alive: true,
         mood: 'calm',
         moodTicks: 0,
+      unseenTicks: 0,
         fresh: false,
         spotted: false,
         home: { x: level.heroStart.x + i, y: level.heroStart.y },
@@ -375,6 +384,7 @@ export class World {
       alive: true,
       mood: 'calm',
       moodTicks: 0,
+      unseenTicks: 0,
       fresh: false,
       spotted: false,
       home: { x, y },
@@ -1259,6 +1269,7 @@ export class World {
     const before = this.markOf(monster);
     monster.mood = mood;
     monster.moodTicks = 0;
+    monster.unseenTicks = 0;
     const after = this.markOf(monster);
     if (after !== before) {
       this.events.push({ type: 'mark', actor: monster.id, mark: after });
@@ -1582,6 +1593,20 @@ export class World {
       const target = this.nearestHero(monster);
       if (!target) {
         return;
+      }
+      // Nathan: "shutting a door and they are unable to reach you means they lose engagement.
+      // I think out of LOS for 10 ticks can reset engagement."  In a fight each of the hero's
+      // moves is a tick.  PROVISIONAL: the line is a clear line at any distance, so running in
+      // the open never shakes anyone, and the enemy that gives up searches and walks back.
+      if (this.grid.sees(monster.x, monster.y, target.x, target.y)) {
+        monster.unseenTicks = 0;
+      } else {
+        monster.unseenTicks += 1;
+        if (monster.unseenTicks >= LOSE_TICKS) {
+          this.log(`The ${monster.name} loses track of ${target.name}.`, 'system');
+          this.setMood(monster, 'searching');
+          continue;
+        }
       }
       if (this.inReach(monster.x, monster.y, target.x, target.y, def.reach)) {
         this.strike(monster, target, def.attackName, def.attackDice, null, def.reach > 1);

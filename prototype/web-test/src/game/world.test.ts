@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { WEB_TEST } from '../data/levels';
 import { PROP_HEIGHT } from '../data/props';
 import { STEPS_4 } from './grid';
-import { DEFAULT_FOG, HAND_MAX, World, type Actor, type FogMode, type GameEvent } from './world';
+import { LOSE_TICKS, DEFAULT_FOG, HAND_MAX, World, type Actor, type FogMode, type GameEvent } from './world';
 
 /*
  * Checks on the rules.  They run in Node with no browser: `npm test`.
@@ -757,6 +757,43 @@ describe('the web test level', () => {
     expect(chased('grey-drone')).toEqual({ opened: false, got: false });
     // A Trooper has Mind 2.  It opens the door and comes on.
     expect(chased('grey-trooper').opened).toBe(true);
+  });
+
+  test('shut out of line of sight for 10 ticks, an enemy loses engagement; in sight it never does', () => {
+    const world = new World(WEB_TEST, ['ermess'], 4);
+    world.start();
+    const hero = world.hero;
+    const [drone] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    world.actors.filter((a) => a.type === 'monster' && a !== drone).forEach((a) => (a.alive = false));
+    const door = world.grid.doorOn(6, 4)!;
+    door.open = true;
+    hero.x = 6;
+    hero.y = 3;
+    hero.body = hero.maxBody = 500;
+    drone.x = 6;
+    drone.y = 8;
+    drone.discovered = true;
+    drone.mood = 'engaged';
+    drone.spotted = true;
+    // In plain sight through the open door, the count never starts.
+    world.wait(hero);
+    expect(drone.unseenTicks).toBe(0);
+    world.interact(hero);
+    expect(door.open).toBe(false);
+    // Nine more turns behind the door and it is still a fight.
+    for (let i = 0; i < LOSE_TICKS - 2; i += 1) {
+      world.wait(hero);
+    }
+    expect(drone.mood).toBe('engaged');
+    expect(world.engaged).toBe(true);
+    // The tenth ends it.  The Drone looks around, and the clock runs again.
+    world.wait(hero);
+    expect(drone.mood).toBe('searching');
+    expect(world.engaged).toBe(false);
+    for (let i = 0; i < 30; i += 1) {
+      world.tick();
+    }
+    expect(drone.mood).toBe('calm');
   });
 
   test('a Trooper that has not spotted the hero leaves a closed door alone', () => {

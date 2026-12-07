@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.40
+**Document version:** v0.41
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.41 | 2026-12-07 | Nathan's call on losing engagement, added to "Patrols and being engaged": enemies shut behind a door that cannot reach the hero lose engagement, and 10 ticks out of line of sight resets it. |
 | v0.40 | 2026-12-07 | Nathan's call: the skeleton that spawns in a dead hero's place is hostile.  The rules spine is written up as WO-002. |
 | v0.39 | 2026-12-07 | Nathan's call on death, added to "Death and cloning": a skeleton spawns in the hero's place, the gear is a pile that is picked up by stepping over it, each death leaves its own pile, and quick items can be picked up the same way.  The second death open item is answered. |
 | v0.38 | 2026-12-07 | Nathan's call on Mind for monsters, added to "Doors": drones have no mind, troopers and most non-psions are 2, and beasts are 1 unless they are psion based. |
@@ -320,6 +321,7 @@ Patrols and being engaged:
 * "There is no running timer."
 * Sleep ends it, if there is only one enemy.  "Sleep an enemy and run resets an engage, but just running in circles never breaks engage."
 * "Using a teleporter breaks engagement.  A full room after you?  Teleport somewhere else."
+* Losing them, set later the same day, after the web test showed a hero behind a shut door stayed engaged for good: "Shutting a door and they are unable to reach you means they lose engagement.  I think out of LOS for 10 ticks can reset engagement.  That also fixes a few stealth elements."
 * After that the enemies "hang for a moment and return to their respective spot."
 * "Going back to the store resets any remaining rooms."
 * "Floors can repopulate after a set time.  We'll mark that for balancing."

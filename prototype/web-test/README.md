@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.19 (first playable, with eighteen rounds of changes)
+**Version:** v0.1.20 (first playable, with nineteen rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -317,7 +317,7 @@ Placeholders and picks in this step, none of them Nathan's:
 | The side door | The same bulkhead art turned a quarter turn and cut short | `buildDoors` in `board.ts` |
 | The padlock | Drawn in code over a locked door | `buildDoors` in `board.ts` |
 
-Something this step shows about the rules as set: a hero who shuts a door on the Drones is safe from them and stays engaged, since nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.
+Something this step shows about the rules as set: a hero who shuts a door on the Drones is safe from them and stays engaged, since nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.  Answered by Nathan in v0.1.20: ten ticks out of line of sight ends it.
 
 ## Changes in v0.1.17: containers, traps and credits (WO-002, step 5)
 
@@ -382,6 +382,19 @@ Two things this step shows about the rules as set.  A hero who falls within sigh
 * **P shows the frame rate.**  A test switch for the optimization pass: frames drawn in the last second and the longest wait between two frames.  P again hides it.
 * **What was measured here**, in a headless browser with no graphics card, so only the rules side means anything: one tick of the clock costs 0.07 ms, one hero step with the enemies' answer 0.04 ms, the per-frame work of the board and the hand 0.01 ms, and the page holds 22 MB of script memory.  The script is 1.5 MB (437 KB sent), nearly all of it the engine.  Nothing in the rules needed speeding up.
 * **What is still to measure:** the drawing, on Nathan's main machine and on Cheese Block.  Press P, walk the room, start a fight, open a card, and read the two numbers.
+
+## Changes in v0.1.20: losing engagement
+
+* **Out of line of sight for 10 ticks, an enemy gives up.**  Nathan: "Shutting a door and they are unable to reach you means they lose engagement.  I think out of LOS for 10 ticks can reset engagement."  In a fight each of the hero's moves is a tick.  Shut the door on the Drones, take ten turns, and the fight is over: they look around and walk back, and the clock runs again.
+* **A Trooper that opens the door and sees the hero** starts its count again from nothing.
+
+Picks in this change, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| "Out of LOS" | A clear line at any distance, not the enemy's sight range.  Running in the open shakes nobody. | `hordeTurn` in `world.ts` |
+| The count | Per enemy, ten ticks in a row.  One look at the hero sets it back to nothing. | `LOSE_TICKS` in `world.ts` |
+| What giving up looks like | The same as a fight that breaks off: "?", a 2 tick search, the walk back | `hordeTurn` in `world.ts` |
 
 ## Not in this build
 
