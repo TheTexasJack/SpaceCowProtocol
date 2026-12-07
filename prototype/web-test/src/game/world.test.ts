@@ -249,7 +249,7 @@ describe('the web test level', () => {
   test('the crate stack is small crates: the pistol shoots past it, and so do the Troopers', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
-    world.grid.doors[0].open = true;
+    world.grid.doorOn(6, 4)!.open = true;
     // The room is already cleared, as it was when Nathan found the shot the crates blocked.
     world.actors.filter((a) => a.monster?.id === 'grey-drone').forEach((a) => (a.alive = false));
     const hero = world.hero;
@@ -331,7 +331,7 @@ describe('the web test level', () => {
   test('a bump on the diagonal around a corner lands, for the hero and for an enemy', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
-    world.grid.doors[0].open = true;
+    world.grid.doorOn(6, 4)!.open = true;
     const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
     others.forEach((a) => (a.alive = false));
     // The Drone stands in the doorway.  The hero is in the room, one cell down and to the left,
@@ -383,7 +383,7 @@ describe('the web test level', () => {
     expect(world.seen[beyond]).toBe(0);
     const events = world.step(world.hero, 0, -1);
     expect(types(events)).toContain('door');
-    expect(world.grid.doors[0].open).toBe(true);
+    expect(world.grid.doorOn(6, 4)!.open).toBe(true);
     expect(world.hero.y).toBe(4);
     expect(world.seen[beyond]).toBe(1);
   });
@@ -654,13 +654,163 @@ describe('the web test level', () => {
     expect(last.some((event) => event.type === 'over' && event.result === 'lost')).toBe(true);
   });
 
+  // --- WO-002, step 3: the interact key, doors, and Mind --------------------------------------
+
+  test('R next to a door opens it and closes it, and each is a turn', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    // One Drone is left, fast asleep, so the game is not won.
+    world.actors.filter((a) => a.type === 'monster').forEach((a, n) => (n === 0 ? (a.mood = 'asleep') : (a.alive = false)));
+    const door = world.grid.doorOn(6, 4)!;
+    // Nothing in reach from the tube.
+    expect(world.interactTargets(hero)).toEqual([]);
+    expect(world.interact(hero)).toEqual([]);
+    hero.x = 6;
+    hero.y = 5;
+    expect(world.interactTargets(hero).map((target) => [target.kind, target.id])).toEqual([['door', door.id]]);
+    const turn = world.turn;
+    const opened = world.interact(hero);
+    expect(opened.filter((event) => event.type === 'door')).toEqual([{ type: 'door', door: door.id, open: true }]);
+    expect(door.open).toBe(true);
+    expect(world.turn).toBe(turn + 1);
+    // The corridor past it comes into view.
+    expect(world.visible[world.grid.index(6, 2)]).toBe(1);
+    const closed = world.interact(hero);
+    expect(closed.filter((event) => event.type === 'door')).toEqual([{ type: 'door', door: door.id, open: false }]);
+    expect(door.open).toBe(false);
+    expect(world.visible[world.grid.index(6, 2)]).toBe(0);
+    // A direction picks.  There is no door to the south.
+    expect(world.interact(hero, 0, 1)).toEqual([]);
+    expect(types(world.interact(hero, 0, -1))).toContain('door');
+  });
+
+  test('a door does not close on someone standing in it', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    const [drone, ...others] = world.actors.filter((a) => a.type === 'monster');
+    others.forEach((a) => (a.alive = false));
+    const door = world.grid.doorOn(6, 4)!;
+    door.open = true;
+    hero.x = 6;
+    hero.y = 5;
+    drone.x = 5;
+    drone.y = 4;
+    drone.mood = 'asleep';
+    const turn = world.turn;
+    expect(types(world.interact(hero))).toEqual(['log']);
+    expect(door.open).toBe(true);
+    expect(world.turn).toBe(turn);
+    // The hero's own doorway is not something to use.
+    hero.y = 4;
+    expect(world.interactTargets(hero)).toEqual([]);
+  });
+
+  test('close a door on the Drones and they stay out; the Troopers open it', () => {
+    const chased = (kind: string): { opened: boolean; got: boolean } => {
+      const world = new World(WEB_TEST, ['ermess'], 4);
+      world.start();
+      const hero = world.hero;
+      const [chaser, ...others] = world.actors.filter((a) => a.monster?.id === kind);
+      world.actors.filter((a) => a.type === 'monster' && a !== chaser).forEach((a) => (a.alive = false));
+      void others;
+      const door = world.grid.doorOn(6, 4)!;
+      door.open = true;
+      // The hero is in the corridor, just past the door.  The enemy is in the room and after them.
+      hero.x = 6;
+      hero.y = 3;
+      hero.body = hero.maxBody = 500;
+      chaser.x = 6;
+      chaser.y = 8;
+      chaser.route = null;
+      chaser.discovered = true;
+      chaser.mood = 'engaged';
+      chaser.spotted = true;
+      expect(types(world.interact(hero))).toContain('door');
+      expect(door.open).toBe(false);
+      let opened = false;
+      for (let i = 0; i < 12; i += 1) {
+        for (const event of world.wait(hero)) {
+          if (event.type === 'door' && event.open) {
+            opened = true;
+          }
+        }
+      }
+      return { opened, got: chaser.y < 4 || world.adjacent(chaser.x, chaser.y, hero.x, hero.y) };
+    };
+    // A Drone has Mind 0.  It stands at the door and never gets through.
+    expect(chased('grey-drone')).toEqual({ opened: false, got: false });
+    // A Trooper has Mind 2.  It opens the door and comes on.
+    expect(chased('grey-trooper').opened).toBe(true);
+  });
+
+  test('a Trooper that has not spotted the hero leaves a closed door alone', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const door = world.grid.doorOn(6, 4)!;
+    // The patrol walks its laps past the closed door.
+    for (let i = 0; i < 40; i += 1) {
+      world.tick();
+    }
+    expect(door.open).toBe(false);
+  });
+
+  test('a locked door needs a key: running into it does nothing, and R spends the key', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    // One Drone is left, fast asleep, so the game is not won.
+    world.actors.filter((a) => a.type === 'monster').forEach((a, n) => (n === 0 ? (a.mood = 'asleep') : (a.alive = false)));
+    const door = world.grid.doorOn(16, 2)!;
+    expect(door.locked).toBe(true);
+    hero.x = 15;
+    hero.y = 2;
+    const turn = world.turn;
+    // A bump does not open it.
+    expect(types(world.step(hero, 1, 0))).toEqual(['blocked', 'log']);
+    // R without a key does not either.
+    expect(types(world.interact(hero))).toEqual(['log']);
+    expect(door.open).toBe(false);
+    expect(world.turn).toBe(turn);
+
+    // The key is in the cargo case at the far end of the corridor.
+    hero.x = 3;
+    hero.y = 1;
+    const loot = world.step(hero, -1, 0).filter((event) => event.type === 'card-gained');
+    expect(loot.map((event) => (event.type === 'card-gained' ? event.card.gear.id : ''))).toEqual(['health-canister', 'door-key']);
+    const key = hero.hand.find((card) => card.gear.id === 'door-key')!;
+    // A key is not used on a target.
+    expect(world.validTargets(hero, key.uid)).toEqual([]);
+
+    hero.x = 15;
+    hero.y = 2;
+    const opened = world.interact(hero);
+    expect(opened.filter((event) => event.type === 'card-used')).toEqual([{ type: 'card-used', actor: hero.id, card: key.uid, kept: false }]);
+    expect(opened.filter((event) => event.type === 'door')).toEqual([{ type: 'door', door: door.id, open: true }]);
+    expect(hero.hand).not.toContain(key);
+    expect(door.locked).toBe(false);
+    // It closes and opens freely from here on.
+    world.interact(hero);
+    expect(door.open).toBe(false);
+    world.step(hero, 1, 0);
+    expect(door.open).toBe(true);
+    expect([hero.x, hero.y]).toEqual([16, 2]);
+  });
+
+  test('monsters have Mind: a Drone 0, a Trooper 2', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    const minds = Object.fromEntries(world.actors.filter((a) => a.monster).map((a) => [a.monster!.id, a.monster!.mind]));
+    expect(minds).toEqual({ 'grey-drone': 0, 'grey-trooper': 2 });
+  });
+
   // --- WO-002, step 4: noticed, engaged, and the tick -----------------------------------------
 
   /** A corridor with the door open, the room cleared, and the hero put where the test wants. */
   function corridor(heroX: number, heroY: number): { world: World; near: Actor; far: Actor } {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
-    world.grid.doors[0].open = true;
+    world.grid.doorOn(6, 4)!.open = true;
     world.actors.filter((a) => a.monster?.id === 'grey-drone').forEach((a) => (a.alive = false));
     world.hero.x = heroX;
     world.hero.y = heroY;

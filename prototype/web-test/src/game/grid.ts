@@ -1,5 +1,5 @@
 import { isTall } from '../data/props';
-import type { LevelDef, PropDef } from '../data/types';
+import type { LevelDef, PropDef, TrapKind } from '../data/types';
 
 export type Tile = 'void' | 'floor' | 'wall' | 'door';
 
@@ -7,6 +7,10 @@ export interface Door {
   id: number;
   cells: number[];
   open: boolean;
+  /** A locked door opens for a key and for nothing else. */
+  locked: boolean;
+  /** The trap on it, if it has one left to go off. */
+  trap: TrapKind | null;
 }
 
 export interface Prop {
@@ -69,7 +73,7 @@ export class Grid {
       if (this.tiles[i] !== 'door' || this.doorAt[i] >= 0) {
         continue;
       }
-      const door: Door = { id: this.doors.length, cells: [], open: false };
+      const door: Door = { id: this.doors.length, cells: [], open: false, locked: false, trap: null };
       const stack = [i];
       this.doorAt[i] = door.id;
       while (stack.length > 0) {
@@ -92,6 +96,15 @@ export class Grid {
       }
       door.cells.sort((a, b) => a - b);
       this.doors.push(door);
+    }
+
+    for (const def of level.doors ?? []) {
+      const door = this.inside(def.x, def.y) ? this.doorOn(def.x, def.y) : null;
+      if (!door) {
+        throw new Error(`No door at ${def.x},${def.y}`);
+      }
+      door.locked = def.locked ?? false;
+      door.trap = def.trap ?? null;
     }
 
     level.props.forEach((def) => {

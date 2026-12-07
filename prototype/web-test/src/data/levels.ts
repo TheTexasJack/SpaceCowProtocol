@@ -8,16 +8,16 @@ import type { LevelDef } from './types';
  * Placement of everything here is a PLACEHOLDER for the web test.
  *
  * Map key:  '#' wall   '.' floor   'D' door   ' ' nothing
- * Columns:   0123456789012345 6
+ * Columns:   012345678901234567890
  */
 export const WEB_TEST: LevelDef = {
   id: 'wo-001',
   name: 'Web test',
   map: [
-    ' ################', //  0  corridor wall
-    ' #..............#', //  1  corridor
-    ' #..............#', //  2  corridor
-    ' ####...#########', //  3  the short stretch behind the door
+    ' #####################', //  0  corridor wall
+    ' #..............D....#', //  1  corridor, and the storeroom past its locked door
+    ' #..............D....#', //  2  corridor
+    ' ####...##############', //  3  the short stretch behind the door
     '#####DDD####', //       4  the room's north wall and the door
     '#..........#', //       5
     '#..........#', //       6
@@ -39,6 +39,9 @@ export const WEB_TEST: LevelDef = {
     { kind: 'grey-trooper', x: 12, y: 1, patrol: [{ x: 3, y: 2 }, { x: 12, y: 2 }] },
     { kind: 'grey-trooper', x: 14, y: 2, patrol: [{ x: 5, y: 2 }, { x: 14, y: 2 }] },
   ],
+  // WO-002, step 3: the storeroom door at the east end of the corridor is locked.  The key is
+  // in the cargo case at the west end.  PLACEHOLDER layout.
+  doors: [{ x: 16, y: 1, locked: true }],
   props: [
     // The tube station the dive starts from.
     { art: 'tube-station', x: 1, y: 11, w: 1, h: 2, drawW: 1.05, blocksMove: true, name: 'tube station' },
@@ -49,9 +52,10 @@ export const WEB_TEST: LevelDef = {
     { art: 'console', x: 10, y: 11, w: 1, h: 1, drawW: 1.0, blocksMove: true, name: 'console' },
     { art: 'canisters', x: 10, y: 5, w: 1, h: 1, drawW: 0.95, blocksMove: true, name: 'canisters' },
     // Corridor.  Nothing here is tall, so the corridor has no cover from a shot.
-    { art: 'cargo-case', x: 2, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, loot: ['health-canister'], name: 'cargo case' },
+    { art: 'cargo-case', x: 2, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, loot: ['health-canister', 'door-key'], name: 'cargo case' },
     { art: 'crate-stack', x: 9, y: 1, w: 1, h: 1, drawW: 1.0, blocksMove: true, name: 'crate stack' },
-    { art: 'generator', x: 15, y: 1, w: 1, h: 1, drawW: 0.98, blocksMove: true, name: 'generator' },
+    // The generator stands in the storeroom now, clear of its door.
+    { art: 'generator', x: 20, y: 1, w: 1, h: 1, drawW: 0.98, blocksMove: true, name: 'generator' },
   ],
   decals: [
     // No wall pieces.  Nathan's call after the play-test: anything on a wall needs top-down

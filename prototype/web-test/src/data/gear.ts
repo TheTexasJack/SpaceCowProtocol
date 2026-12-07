@@ -60,6 +60,18 @@ export const GEAR: Record<string, GearDef> = {
     text: 'One enemy within 4 cells sleeps for 2 steps.  Recharges in 8 steps.',
     flavor: 'Lullaby on a carrier wave.',
   },
+  // WO-002, step 3: a key for the locked door.  Nathan: "A useful need for those keys you find."
+  // The name and the picture are PLACEHOLDERS.
+  'door-key': {
+    id: 'door-key',
+    name: 'Door Key',
+    kind: 'trigger',
+    art: 'gear-door-key',
+    effect: { type: 'key', reach: 0 },
+    charge: { type: 'uses', uses: 1 },
+    text: 'Opens one lock.  Press R at a locked door.  One use.',
+    flavor: 'Somebody wrote the code on the back.',
+  },
   'health-canister': {
     id: 'health-canister',
     name: 'Health Canister',

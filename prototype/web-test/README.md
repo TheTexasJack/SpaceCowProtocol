@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.15 (first playable, with fourteen rounds of changes)
+**Version:** v0.1.16 (first playable, with fifteen rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -39,7 +39,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Dice.**  Each attack die hits on 4 or higher.  A hero defend die blocks on 5 or higher, a Grey's on a 6.  The side panel shows the last roll as dice, and the log keeps every line.
 * **Sound.**  All of it is synthesized in code: the crackle of a failing tube light, the rat's skitter, the door hiss, steps, hits, misses, blocks, deaths, the ray, card sounds.  There is no background bed.  The hero is the listener, so a sound pans and fades by where it sits from the hero.  Corridor sounds are muffled while the door is closed.
 * **Room life.**  Two overhead lights drop out and fight their way back on, and each catch is a snap in the sound.  Only their pools of light show on the floor.  No light flashes more than three times a second.  A rat runs along a wall now and then and stops for a breath on the way.  Nothing else on the board animates, and no creature or character does.
-* **Win and lose.**  A banner when every enemy is down or the hero is.  R restarts.
+* **Win and lose.**  A banner when every enemy is down or the hero is.  Backspace restarts.
 
 ## Controls
 
@@ -59,8 +59,9 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
 | F | A test switch.  Tries fog by whole room, then goes back to line of sight.  The game carries on. |
 | B | A test switch.  Breaks the fight off, the way a teleporter will, so the search and the walk back can be seen. |
+| R | The interact key.  Next to a door, it opens it or closes it.  With more than one thing in reach, R and then a direction picks. |
 | M | Sound on or off |
-| R | Restart |
+| Backspace | Restart.  A placeholder key: R is the interact key since v0.1.16. |
 
 ## Provisional calls
 
@@ -291,6 +292,31 @@ Placeholders and picks in this step, none of them Nathan's:
 | The "z" over a sleeper | A mark drawn in code, like "?" and "!" | `setMark` in `board.ts` |
 | Where the effect cards sit | Small cards on the top edge of the hand strip, over the hero's card.  An enemy's effects show as its mark and in the log, with no card yet. | `src/view/effects.ts` |
 | The hand with seven cards | The stack tightens to leave the hint line clear | `HINT_ROOM` in `hand.ts` |
+
+## Changes in v0.1.16: the interact key, doors, and Mind (WO-002, step 3)
+
+* **R is the interact key.**  R next to a door opens it and closes it.  Running into a door still opens it.  Opening and closing are each a turn.
+* **The restart moved to Backspace.**  A placeholder until Nathan names a key.
+* **A door will not close on someone standing in it.**
+* **Monsters have Mind.**  Grey Drone 0, Grey Trooper 2.  An enemy's card shows it.
+* **Once it has spotted the hero, an enemy with Mind 2 or more opens doors.**  Opening one is its move.  A Drone never does: close a door on the Drones and they stay out.
+* **A locked door.**  The storeroom at the east end of the corridor is new, and its door is locked.  The Door Key is in the cargo case at the west end.  R at the door spends the key.  Running into a locked door does nothing.  Nobody opens a locked door without a key, enemies included.
+* **Doors can carry a trap** in the data (`doors` in `src/data/levels.ts`).  The traps themselves come with step 5.
+* **R and a direction.**  With more than one thing in reach, R asks which one and the next direction key picks.  Esc cancels.  The room has no spot where that happens yet.  Containers join in step 5.
+
+Placeholders and picks in this step, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| The restart key | Backspace | `GameScene.onKey` |
+| "Once spotted" | Read as: the enemy has been in a fight with the hero at some point | `spotted` and `opensDoors` in `world.ts` |
+| The key | A card with one use, "Door Key", with the keypad remote from `g_various_2.png` as its picture.  Any key opens any lock. | `src/data/gear.ts` |
+| Running into a locked door | Does nothing, key or no key.  The lock wants R. | `step` in `world.ts` |
+| The storeroom | Four cells by two past a side door.  Empty but for the generator, until step 5. | `src/data/levels.ts` |
+| The side door | The same bulkhead art turned a quarter turn and cut short | `buildDoors` in `board.ts` |
+| The padlock | Drawn in code over a locked door | `buildDoors` in `board.ts` |
+
+Something this step shows about the rules as set: a hero who shuts a door on the Drones is safe from them and stays engaged, since nothing but Sleep or a teleporter ends a fight.  The game stays step by step until the hero deals with them.
 
 ## Not in this build
 

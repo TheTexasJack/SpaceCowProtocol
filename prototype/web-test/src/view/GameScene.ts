@@ -58,6 +58,8 @@ export class GameScene extends Phaser.Scene {
   private tickClock = 0;
   /** The small "engaged" tag by the hero's card.  Nathan: "We should put a tiny <engaged> near the hero card." */
   private engagedTag: Phaser.GameObjects.Container | null = null;
+  /** True after R with more than one thing in reach: the next direction key picks which. */
+  private picking = false;
   /** The hero's active effects, as small cards over the hero's card. */
   private effects: EffectStack | null = null;
 
@@ -225,6 +227,7 @@ export class GameScene extends Phaser.Scene {
     this.engagedTag?.destroy();
     this.engagedTag = null;
     this.tickClock = 0;
+    this.picking = false;
     this.effects?.destroy();
     this.effects = new EffectStack(this, (def, stepsLeft) => {
       if (!this.busy && this.started && !this.hand.holding) {
@@ -292,9 +295,10 @@ export class GameScene extends Phaser.Scene {
 
   /** The hint line.  The cover view's line sits over whatever the hand last said. */
   private drawHint(): void {
-    const text = this.coverHint ?? this.handHint;
+    const pick = this.picking ? 'R: which one?  Press a direction.  Esc cancels.' : null;
+    const text = pick ?? this.coverHint ?? this.handHint;
     this.hint.setText(text ?? 'Drag a card onto a target.  Or click a card, then click the target.');
-    this.hint.setColor(this.coverHint ? CSS.cyan : text ? CSS.mustard : CSS.dim);
+    this.hint.setColor(pick || this.coverHint ? CSS.cyan : text ? CSS.mustard : CSS.dim);
   }
 
   /**
@@ -405,7 +409,7 @@ export class GameScene extends Phaser.Scene {
     }
     const action = this.keys.actionFor(event.code);
     const step = action?.step ?? null;
-    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'KeyB', 'Digit8', 'Escape'].includes(event.code);
+    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'KeyB', 'Digit8', 'Escape', 'Backspace'].includes(event.code);
     if (!known) {
       return;
     }
@@ -417,6 +421,8 @@ export class GameScene extends Phaser.Scene {
     if (event.code === 'Escape') {
       if (this.modal) {
         this.closeInfo();
+      } else if (this.picking) {
+        this.setPicking(false);
       } else {
         this.hand.cancel();
       }
@@ -442,10 +448,15 @@ export class GameScene extends Phaser.Scene {
       this.openKeys();
       return;
     }
-    if (event.code === 'KeyR') {
+    if (event.code === 'Backspace') {
+      // The restart.  PLACEHOLDER key: R is the interact key now, and Nathan has not named a new one.
       if (!this.busy) {
         this.newGame(this.freshSeed());
       }
+      return;
+    }
+    if (event.code === 'KeyR') {
+      this.pressInteract();
       return;
     }
     if (event.code === 'KeyB') {
@@ -502,10 +513,55 @@ export class GameScene extends Phaser.Scene {
     }
     const hero = this.world.hero;
     this.hand.cancel();
+    if (this.picking) {
+      // R was pressed with more than one thing in reach.  This direction picks one.
+      this.setPicking(false);
+      if (step) {
+        const picked = this.world.interact(hero, step[0], step[1]);
+        if (picked.length > 0) {
+          void this.play(picked);
+        } else {
+          this.side.log('Nothing to use that way.', 'system', 'interact');
+        }
+      }
+      return;
+    }
     const events = step ? this.world.step(hero, step[0], step[1]) : this.world.wait(hero);
     if (events.length > 0) {
       void this.play(events);
     }
+  }
+
+  /**
+   * The interact key.  Nathan: "R next to a door opens and closes it."  With one thing in reach
+   * it acts at once.  With more than one, "R and Direction works": the next direction key picks.
+   */
+  private pressInteract(): void {
+    if (this.busy || this.world.over) {
+      return;
+    }
+    const hero = this.world.hero;
+    this.hand.cancel();
+    const targets = this.world.interactTargets(hero);
+    if (targets.length === 0) {
+      this.setPicking(false);
+      this.side.log('Nothing here to use.  Stand next to a door and press R.', 'system', 'interact');
+      return;
+    }
+    if (targets.length === 1) {
+      this.setPicking(false);
+      const events = this.world.interact(hero);
+      if (events.length > 0) {
+        void this.play(events);
+      }
+      return;
+    }
+    this.setPicking(true);
+  }
+
+  private setPicking(on: boolean): void {
+    this.picking = on;
+    this.drawHint();
   }
 
   /** Opens the keys screen, where every step and the wait can be put on other keys. */
@@ -534,14 +590,13 @@ export class GameScene extends Phaser.Scene {
       `${this.keys.stepKeys()}   step, or bump to hit`,
       `${this.keys.diagonalKeys()}   diagonal steps`,
       `${this.keys.waitKeys()}   wait a turn`,
-      'Drag a card onto a target to use it',
-      'Or click a card, then click the target',
+      'Drag a card onto a target, or click both',
       'Right click a card to open it',
       'Hold X   show what blocks shots',
       'K   change keys          8   diagonals on or off',
-      'F   test switch: fog by whole room',
-      'B   test switch: break off the fight',
-      'M   sound on or off          R   restart',
+      'Tests:   F  fog by room     B  break off a fight',
+      'R   open or close a door next to you',
+      'M   sound on or off     Backspace   restart',
     ]);
   }
 
@@ -688,9 +743,13 @@ export class GameScene extends Phaser.Scene {
         }
 
         case 'door':
-          board.openDoor(event.door);
+          if (event.open) {
+            board.openDoor(event.door);
+          } else {
+            board.closeDoor(event.door);
+          }
           board.syncShade();
-          // The door is open now, so the corridor's sounds stop being muffled.
+          // What the hero can hear changes with the door.
           this.earshot = world.grid.reachableFrom(hero.x, hero.y);
           sfx.doorHiss(board.doorSpot(event.door));
           await this.pause(160);
@@ -1034,7 +1093,7 @@ export class GameScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     const sub = this.add
-      .text(cx, cy + 50, won ? `Every enemy is down, in ${this.world.turn} turns.  Press R to play again.` : 'Press R to step out of the tube again.', {
+      .text(cx, cy + 50, won ? `Every enemy is down, in ${this.world.turn} turns.  Press Backspace to play again.` : 'Press Backspace to step out of the tube again.', {
         fontFamily: FONT_BODY,
         fontSize: '24px',
         color: '#cfc7b2',

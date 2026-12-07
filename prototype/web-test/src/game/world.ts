@@ -3,7 +3,7 @@ import { GEAR } from '../data/gear';
 import { HEROES } from '../data/heroes';
 import { MONSTERS } from '../data/monsters';
 import type { EffectDef, GearDef, HeroDef, LevelDef, MonsterDef, Side } from '../data/types';
-import { Grid, STEPS_4, STEPS_8 } from './grid';
+import { type Door, Grid, STEPS_4, STEPS_8 } from './grid';
 import { Rng } from './rng';
 
 /*
@@ -123,6 +123,8 @@ export interface Actor {
   moodTicks: number;
   /** True on the tick it went to "!".  That is its move for the tick. */
   fresh: boolean;
+  /** True once it has been in a fight with the hero.  From then on, one with Mind 2 or more opens doors. */
+  spotted: boolean;
   /** Where it stands when nothing is going on. */
   home: { x: number; y: number };
   /** The points it walks between, and which one it is heading for.  Null for one that stands still. */
@@ -148,7 +150,8 @@ export type GameEvent =
   | { type: 'blocked'; actor: number }
   | { type: 'wait'; actor: number }
   | { type: 'move'; actor: number; fromX: number; fromY: number; toX: number; toY: number }
-  | { type: 'door'; door: number }
+  /** A door opens or closes. */
+  | { type: 'door'; door: number; open: boolean }
   | { type: 'reveal'; cells: number[] }
   /** Fog settles back over cells.  Only the fog switch does this. */
   | { type: 'shroud'; cells: number[] }
@@ -197,6 +200,14 @@ export type GameEvent =
   | { type: 'engaged'; on: boolean }
   | { type: 'pot-shot'; actor: number; card: number; via: string; what: string; attackRolls: number[]; hitOn: number; hits: number }
   | { type: 'over'; result: 'won' | 'lost' };
+
+/** One thing the interact key can act on, and the cells of it that are next to the hero. */
+export interface InteractTarget {
+  kind: 'door';
+  id: number;
+  cells: { x: number; y: number }[];
+  name: string;
+}
 
 export class World {
   readonly grid: Grid;
@@ -261,6 +272,7 @@ export class World {
         mood: 'calm',
         moodTicks: 0,
         fresh: false,
+        spotted: false,
         home: { x: level.heroStart.x + i, y: level.heroStart.y },
         route: null,
         leg: 0,
@@ -294,6 +306,7 @@ export class World {
         mood: 'calm',
         moodTicks: 0,
         fresh: false,
+        spotted: false,
         home: { x: spawn.x, y: spawn.y },
         route: spawn.patrol && spawn.patrol.length > 0 ? spawn.patrol.map((point) => ({ ...point })) : null,
         leg: 0,
@@ -420,6 +433,10 @@ export class World {
     if (effect.type === 'attack') {
       return target.side !== user.side && this.inReach(user.x, user.y, target.x, target.y, effect.reach);
     }
+    if (effect.type === 'key') {
+      // A key is spent at a lock with the interact key.  It is never used on a target.
+      return false;
+    }
     if (effect.type === 'effect') {
       if (effect.on === 'self') {
         return target === user;
@@ -439,7 +456,7 @@ export class World {
     const card = user.hand.find((c) => c.uid === cardUid);
     const target = this.actors[targetId];
     const effect = card?.gear.effect;
-    if (!card || !target || !effect || effect.type === 'heal' || (effect.type === 'effect' && effect.on === 'self')) {
+    if (!card || !target || !effect || effect.type === 'heal' || effect.type === 'key' || (effect.type === 'effect' && effect.on === 'self')) {
       return null;
     }
     if (this.over || !target.alive || !target.discovered || target.side === user.side || this.canUse(user, card, target)) {
@@ -619,11 +636,15 @@ export class World {
       return this.flush();
     }
 
+    // Nathan: "Running into a door opens it."  A locked one wants the interact key and a door key.
     const door = this.grid.doorOn(x, y);
     if (door && !door.open) {
-      door.open = true;
-      this.events.push({ type: 'door', door: door.id });
-      this.log('The bulkhead door hisses open.', 'system');
+      if (door.locked) {
+        this.events.push({ type: 'blocked', actor: hero.id });
+        this.log(this.keyOf(hero) ? 'The door is locked.  Press R to use the key.' : 'The door is locked.  It needs a key.', 'system');
+        return this.flush();
+      }
+      this.openDoor(door);
     }
 
     if (!this.grid.walkable(x, y)) {
@@ -635,6 +656,81 @@ export class World {
     hero.x = x;
     hero.y = y;
     return this.endTurn(dx !== 0 && dy !== 0 ? DIAGONAL_COST : 1);
+  }
+
+  // --- The interact key ----------------------------------------------------------------------
+
+  /**
+   * What the interact key can act on from where the hero stands: every door with a cell next to
+   * the hero.  A door the hero is standing in is left out.  Containers join this list in step 5.
+   */
+  interactTargets(hero: Actor): InteractTarget[] {
+    const out: InteractTarget[] = [];
+    for (const door of this.grid.doors) {
+      const cells = door.cells.map((cell) => ({ x: this.grid.xOf(cell), y: this.grid.yOf(cell) }));
+      if (cells.some((cell) => cell.x === hero.x && cell.y === hero.y)) {
+        continue;
+      }
+      const near = cells.filter((cell) => this.adjacent(hero.x, hero.y, cell.x, cell.y));
+      if (near.length > 0) {
+        out.push({ kind: 'door', id: door.id, cells: near, name: door.open ? 'open door' : door.locked ? 'locked door' : 'door' });
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The interact key.  Nathan: "R next to a door opens and closes it."  With a direction, it acts
+   * on the thing in that direction.  With none, it acts when there is only one thing in reach.
+   * Doing something is a turn.  Finding nothing to do is not.
+   */
+  interact(hero: Actor, dx?: number, dy?: number): GameEvent[] {
+    this.events = [];
+    if (this.over || !hero.alive) {
+      return [];
+    }
+    let targets = this.interactTargets(hero);
+    if (dx !== undefined && dy !== undefined) {
+      targets = targets.filter((target) => target.cells.some((cell) => cell.x === hero.x + dx && cell.y === hero.y + dy));
+    }
+    if (targets.length !== 1) {
+      return [];
+    }
+    const door = this.grid.doors[targets[0].id];
+    if (door.open) {
+      const inWay = door.cells.some((cell) => this.actorAt(this.grid.xOf(cell), this.grid.yOf(cell)));
+      if (inWay) {
+        this.log('Someone is standing in the doorway.', 'system');
+        return this.flush();
+      }
+      door.open = false;
+      this.events.push({ type: 'door', door: door.id, open: false });
+      this.log(`${hero.name} closes the door.`, 'system');
+      return this.endTurn();
+    }
+    if (door.locked) {
+      const key = this.keyOf(hero);
+      if (!key) {
+        this.log('The door is locked.  It needs a key.', 'system');
+        return this.flush();
+      }
+      this.spend(hero, key);
+      door.locked = false;
+      this.log(`${hero.name} uses the ${key.gear.name}.  The lock lets go.`, 'good');
+    }
+    this.openDoor(door);
+    return this.endTurn();
+  }
+
+  /** A key card in the hero's stack, if there is one. */
+  private keyOf(hero: Actor): Card | null {
+    return hero.hand.find((card) => card.gear.effect.type === 'key') ?? null;
+  }
+
+  private openDoor(door: Door): void {
+    door.open = true;
+    this.events.push({ type: 'door', door: door.id, open: true });
+    this.log('The bulkhead door hisses open.', 'system');
   }
 
   /** Pass the turn on purpose. */
@@ -688,7 +784,7 @@ export class World {
       const who = target === hero ? hero.name : `the ${target.name}`;
       this.log(`${hero.name} uses the ${card.gear.name} on ${who}.`, 'good');
       this.applyEffect(target, effect.effect, effect.steps);
-    } else {
+    } else if (effect.type === 'heal') {
       const before = target.body;
       target.body = Math.min(target.maxBody, target.body + effect.amount);
       const amount = target.body - before;
@@ -858,6 +954,7 @@ export class World {
     this.discover(monster);
     this.setMood(monster, 'engaged');
     monster.fresh = fresh;
+    monster.spotted = true;
     for (const other of this.actors) {
       if (other.type === 'monster' && other.alive && other.mood !== 'engaged' && this.monsterSees(other, monster.x, monster.y)) {
         this.alert(other, true);
@@ -1070,10 +1167,38 @@ export class World {
     const goal = (cx: number, cy: number): boolean => cx === x && cy === y;
     const next = this.search(monster, goal, true) ?? this.search(monster, goal, false);
     if (next) {
-      this.events.push({ type: 'move', actor: monster.id, fromX: monster.x, fromY: monster.y, toX: next.x, toY: next.y });
-      monster.x = next.x;
-      monster.y = next.y;
+      this.advance(monster, next);
     }
+  }
+
+  /**
+   * Nathan: "Once spotted, enemies who have a mind of 2 or more can open them."  So a Trooper
+   * that has been in a fight with the hero opens doors, and a Drone never does.  Nobody opens a
+   * locked one.
+   */
+  private opensDoors(monster: Actor): boolean {
+    return monster.spotted && (monster.monster as MonsterDef).mind >= 2;
+  }
+
+  private canPass(monster: Actor, x: number, y: number): boolean {
+    if (this.grid.walkable(x, y)) {
+      return true;
+    }
+    const door = this.grid.inside(x, y) ? this.grid.doorOn(x, y) : null;
+    return Boolean(door && !door.open && !door.locked && this.opensDoors(monster));
+  }
+
+  /** A monster takes the step it picked.  When that step is a closed door, opening it is the move. */
+  private advance(monster: Actor, next: { x: number; y: number }): void {
+    const door = this.grid.doorOn(next.x, next.y);
+    if (door && !door.open) {
+      this.openDoor(door);
+      this.log(`The ${monster.name} opens the door.`, 'bad');
+      return;
+    }
+    this.events.push({ type: 'move', actor: monster.id, fromX: monster.x, fromY: monster.y, toX: next.x, toY: next.y });
+    monster.x = next.x;
+    monster.y = next.y;
   }
 
   /** Every cell of the room a hero stands in: the floor up to its closed doors, and the walls around it. */
@@ -1128,9 +1253,7 @@ export class World {
       }
       const next = this.stepToward(monster, target, def.reach);
       if (next) {
-        this.events.push({ type: 'move', actor: monster.id, fromX: monster.x, fromY: monster.y, toX: next.x, toY: next.y });
-        monster.x = next.x;
-        monster.y = next.y;
+        this.advance(monster, next);
       }
     }
   }
@@ -1184,7 +1307,7 @@ export class World {
       for (const [dx, dy] of steps) {
         const nx = cx + dx;
         const ny = cy + dy;
-        if (!grid.walkable(nx, ny)) {
+        if (!this.canPass(monster, nx, ny)) {
           continue;
         }
         const n = grid.index(nx, ny);

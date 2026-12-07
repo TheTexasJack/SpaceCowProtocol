@@ -256,7 +256,7 @@ export function heroSpec(hero: Actor): CardSpec {
 
 export function gearSpec(def: GearDef): CardSpec {
   const effect = def.effect;
-  const onSelf = effect.type === 'heal' || (effect.type === 'effect' && effect.on === 'self');
+  const onSelf = effect.type === 'heal' || effect.type === 'key' || (effect.type === 'effect' && effect.on === 'self');
   const face: CardFace = onSelf ? 'heal' : effect.reach > 1 ? 'ranged' : 'melee';
   const range = onSelf ? '' : effect.reach > 1 ? 'RANGED' : 'MELEE';
   const { charge } = def;
@@ -266,6 +266,8 @@ export function gearSpec(def: GearDef): CardSpec {
   const blocks: StatBlock[] =
     effect.type === 'heal'
       ? [{ label: 'HEAL', value: String(effect.amount) }]
+      : effect.type === 'key'
+        ? []
       : effect.type === 'effect'
         ? effect.reach > 1
           ? [
@@ -286,6 +288,7 @@ export function gearSpec(def: GearDef): CardSpec {
 export function monsterSpec(def: MonsterDef): CardSpec {
   const blocks: StatBlock[] = [
     { label: 'BODY', value: String(def.body) },
+    { label: 'MIND', value: String(def.mind) },
     { label: 'ATK', value: String(def.attackDice) },
   ];
   if (def.reach > 1) {

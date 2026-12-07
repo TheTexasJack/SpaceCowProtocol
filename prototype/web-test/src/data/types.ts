@@ -36,6 +36,14 @@ export type GearEffect =
       on: 'self' | 'enemy';
       /** How far it reaches, in cells.  0 for one used on the user. */
       reach: number;
+    }
+  | {
+      /**
+       * A key.  It is not used on a target: pressing the interact key at a locked door spends it.
+       * `reach` is unused and stays 0.
+       */
+      type: 'key';
+      reach: number;
     };
 
 /**
@@ -129,6 +137,11 @@ export interface MonsterDef {
   defendDice: number;
   /** A defend die blocks on this number or higher. */
   blockOn: number;
+  /**
+   * Mind.  Set by Nathan, 2026-12-07: drones are 0, beasts are 1 unless they are psion based, and
+   * most non-psions are 2.  "Once spotted, enemies who have a mind of 2 or more can open" doors.
+   */
+  mind: number;
   /** How far it sees, in cells.  A hero inside this range and in its line of sight is noticed.  PLACEHOLDER. */
   sight: number;
   flavor: string;
@@ -203,6 +216,24 @@ export interface RatRunDef {
   x1: number;
 }
 
+/** What is special about one door.  `x` and `y` name any one of its cells. */
+export interface DoorDef {
+  x: number;
+  y: number;
+  /** A locked door needs a key.  Nathan: "doors can be locked and trapped like chests." */
+  locked?: boolean;
+  /** The trap on it, if any.  It goes off when the door is opened. */
+  trap?: TrapKind;
+}
+
+/**
+ * The three kinds of trap.  Set by Nathan, 2026-12-07.
+ *   'damage'    It hurts the hero.
+ *   'alert'     Nearby enemies head that way.  If there are none, some spawn in the fog.
+ *   'teleport'  It sends the hero to a random spot on the map.
+ */
+export type TrapKind = 'damage' | 'alert' | 'teleport';
+
 export interface LevelDef {
   id: string;
   name: string;
@@ -213,6 +244,8 @@ export interface LevelDef {
   map: string[];
   heroStart: { x: number; y: number };
   monsters: MonsterSpawn[];
+  /** Doors that are locked or trapped.  A door not listed is neither. */
+  doors?: DoorDef[];
   props: PropDef[];
   decals: DecalDef[];
   lights: LightDef[];

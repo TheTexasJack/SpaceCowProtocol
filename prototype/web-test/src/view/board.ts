@@ -51,12 +51,17 @@ interface Token {
 
 interface DoorView {
   door: Door;
-  /** Hides the strip of floor behind a closed door. */
+  /** Hides the strip of floor behind a closed door.  It fades out while the door is open. */
   cover: Phaser.GameObjects.Rectangle | null;
+  /** A small padlock over a locked door, drawn in code. */
+  lock: Phaser.GameObjects.Container | null;
   red: Phaser.GameObjects.Image;
   blue: Phaser.GameObjects.Image;
   glow: Phaser.GameObjects.Image;
   center: { x: number; y: number };
+  /** Where the red lamp and the blue lamp sit along the strip. */
+  redX: number;
+  blueX: number;
 }
 
 interface LightView {
@@ -292,6 +297,12 @@ export class BoardView {
       const group = scene.add.container(center.x, center.y);
       const strip = scene.add.image(0, 0, 'door-bulkhead');
       strip.setScale((DOOR_ART.stripW * scale) / strip.width);
+      if (sideways) {
+        // A door in a side wall keeps one cell of its wings at each end, so nothing sticks out
+        // past the walls it sits in.  PLACEHOLDER until side doors have their own art.
+        const keep = Math.min(1, ((span + 2) / span) * (DOOR_ART.housingW / DOOR_ART.stripW));
+        strip.setCrop((strip.width * (1 - keep)) / 2, 0, strip.width * keep, strip.height);
+      }
       const lampSize = DOOR_ART.lampSize * scale;
       const redX = -DOOR_ART.redLeft * scale;
       const blueX = -DOOR_ART.blueLeft * scale;
@@ -305,7 +316,16 @@ export class BoardView {
       }
       this.layers.walls.add(group);
       scene.tweens.add({ targets: glow, alpha: 0.45, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      this.doorViews.push({ door, cover, red, blue, glow, center });
+      let lock: Phaser.GameObjects.Container | null = null;
+      if (door.locked) {
+        // PLACEHOLDER: a padlock drawn in code, until locked doors have art.
+        const body = scene.add.rectangle(0, 5, 22, 18, COLOR.mustard).setStrokeStyle(2, 0x05070c);
+        const shackle = scene.add.arc(0, -4, 8, 180, 360, false).setStrokeStyle(4, COLOR.mustard).setClosePath(false);
+        const hole = scene.add.circle(0, 5, 3, 0x05070c);
+        lock = scene.add.container(center.x, center.y, [shackle, body, hole]);
+        this.layers.marks.add(lock);
+      }
+      this.doorViews.push({ door, cover, red, blue, glow, center, lock, redX, blueX });
     }
   }
 
@@ -718,6 +738,8 @@ export class BoardView {
     for (const door of this.world.grid.doors) {
       if (door.open) {
         this.openDoor(door.id);
+      } else {
+        this.closeDoor(door.id);
       }
     }
   }
@@ -898,11 +920,28 @@ export class BoardView {
     }
     view.red.setTexture('lamp-off');
     view.blue.setTexture('lamp-blue');
-    view.glow.setX(view.blue.x).setTint(0x3a7bff);
+    view.glow.setX(view.blueX).setTint(0x3a7bff);
     if (view.cover) {
-      const cover = view.cover;
-      view.cover = null;
-      this.scene.tweens.add({ targets: cover, alpha: 0, duration: 260, onComplete: () => cover.destroy() });
+      this.scene.tweens.killTweensOf(view.cover);
+      this.scene.tweens.add({ targets: view.cover, alpha: 0, duration: 260 });
+    }
+    // A door that opens is no longer locked.
+    view.lock?.destroy();
+    view.lock = null;
+  }
+
+  /** The lamps go back: the red one lights and the blue one goes dark. */
+  closeDoor(doorId: number): void {
+    const view = this.doorViews.find((v) => v.door.id === doorId);
+    if (!view) {
+      return;
+    }
+    view.red.setTexture('lamp-red');
+    view.blue.setTexture('lamp-off');
+    view.glow.setX(view.redX).setTint(COLOR.ruby);
+    if (view.cover) {
+      this.scene.tweens.killTweensOf(view.cover);
+      this.scene.tweens.add({ targets: view.cover, alpha: 1, duration: 260 });
     }
   }
 
