@@ -568,6 +568,20 @@ Nathan, on v0.1.31: "you can't have a 'press a key to play music' and then 'pres
 
 Checked in a headless browser: the opening screen holds with no music asked for; one key brings the title with Overture sounding; Space and a click on the poster do not start the game; the switch stops and restarts the music on the title and in play, costs no turn, and is still off after a reload.  Sound itself cannot be heard from here.
 
+## Changes in v0.1.33: the music comes down
+
+Nathan, on v0.1.32: "drift is good, the volume is a lot ... it needs to be about 2/3rds of what it is.  in fact all of these are coming across full blast.  We might lower them in game."
+
+- All music plays at two thirds of its v0.1.32 level.
+- There are now two volume channels, one number each, in `CHANNEL` in `src/view/music.ts`: `music` (0.53, was 0.8) and `sfx` (1, unchanged).  The "?", "!" and death cues ride the sound effects channel.  Sliders come later and will start from these.
+- The sound files are untouched.  The levels are set in the game.
+
+| Pick in v0.1.33 | Whose |
+| --- | --- |
+| Music at two thirds | Nathan's |
+| Lower it in the game and leave the files alone; two channels | Agreed with the coordinator in the project chat |
+| Sound effects left where they were | Claudia's |
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.

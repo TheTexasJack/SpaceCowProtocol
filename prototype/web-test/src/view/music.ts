@@ -36,9 +36,19 @@ export function audioUrl(name: string): string | null {
 export type MusicMode = 'silent' | 'title' | 'explore' | 'uneasy' | 'engaged' | 'won';
 
 /** Levels from 0 to 1 and times in seconds.  PROVISIONAL, all of it. */
+/**
+ * The two volume channels, one number each.  These are the defaults a player's sliders will
+ * start from when there are sliders.  Nathan, on v0.1.32: the music "needs to be about 2/3rds
+ * of what it is."  Music was 0.8, so it is 0.53.  The game's own sounds are as they were.
+ */
+export const CHANNEL = {
+  music: 0.53,
+  sfx: 1,
+};
+
 export const MIX = {
-  /** Everything musical, under the game's own sounds. */
-  bus: 0.8,
+  /** Everything musical, under the game's own sounds.  Set in CHANNEL above. */
+  bus: CHANNEL.music,
   /** Overture on the title screen. */
   title: 0.55,
   /** Overture after the all clear. */

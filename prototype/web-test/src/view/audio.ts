@@ -8,7 +8,7 @@
  */
 
 import * as Phaser from 'phaser';
-import { Music, audioUrl } from './music';
+import { CHANNEL, Music, audioUrl } from './music';
 
 /** The short recorded cues.  Everything else here is still made in code. */
 export type Sting = 'question' | 'alert' | 'death';
@@ -59,6 +59,8 @@ export class Sound {
   music: Music | null = null;
 
   private master: GainNode | null = null;
+  /** Every sound that is not music passes through here.  Its level is CHANNEL.sfx in music.ts. */
+  private effects: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private isMuted = false;
   private readonly stings = new Map<Sting, AudioBuffer>();
@@ -71,6 +73,9 @@ export class Sound {
     this.master = ctx.createGain();
     this.master.gain.value = 0.9;
     this.master.connect(ctx.destination);
+    this.effects = ctx.createGain();
+    this.effects.gain.value = CHANNEL.sfx;
+    this.effects.connect(this.master);
     const length = ctx.sampleRate;
     this.noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = this.noiseBuffer.getChannelData(0);
@@ -171,7 +176,7 @@ export class Sound {
     } else {
       gain.connect(panner);
     }
-    panner.connect(this.master as GainNode);
+    panner.connect(this.effects as GainNode);
     return gain;
   }
 
