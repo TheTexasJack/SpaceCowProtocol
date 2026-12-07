@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.34
+**Document version:** v0.35
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.35 | 2026-12-07 | Nathan's call on being noticed, added to "Patrols and being engaged": stepping into view makes the enemies go "?", the hero gets one turn to back out of view, and after that it is "!" and engaged.  Each hero gets a sight range. |
 | v0.34 | 2026-12-07 | Nathan's call on the clock outside a fight, added to "Patrols and being engaged": a universal tick, about once a second, drives everything outside combat, recharges and effects count the player's steps, and patrols stop once they see the player.  It replaces the earlier clock that moved when the hero acted.  His lean on stealth, vision distance over directional, is recorded as a lean. |
 | v0.33 | 2026-12-07 | Nathan's idea for far vision, added to "The book, translated": some way to look into a room, by terminals and cameras, by mind powers, or by both. |
 | v0.32 | 2026-12-07 | Nathan's call on the engine: the game stays on the web, on Phaser 4 and TypeScript.  The end goal is friends and family. |
@@ -300,6 +301,12 @@ Patrols and being engaged:
 * After that the enemies "hang for a moment and return to their respective spot."
 * "Going back to the store resets any remaining rooms."
 * "Floors can repopulate after a set time.  We'll mark that for balancing."
+* Being noticed comes before being engaged.  Nathan, on the idea: "I think what you are pointing to is the Metal Gear !, and an alert timeframe."
+* "On the noticed, I say, one turn.  You got 1 turn to back up.  That means stepping into view accidentally gives you a single moment to respond.  Get into the shadows next turn or you are engaged."
+* The order of the marks: "You step into view, the enemies go ?, you back up."  A "?" is noticed.  A "!" is engaged.
+* Searching also shows a "?".  "Searching ?.  I agree."
+* With nowhere to go, there is no warning.  "We can even assume if they are 2 squares away from any shade, it's an immediate ! because we know they can't get there."
+* Each hero gets a sight range.  "This also implies that we need to give each hero a sight range.  A bonus for scout types.  And for goggles or similar gear."
 * What it opens up later: "moving troops around, allowing for some more stealth or timed actions."
 * The handoff between the two is crisp.  "Handoff is crisp, agreed."
 * Patrols move on their own in the fog and in the shaded areas, which is out of the hero's sight.  Asked whether that is where it happens, Nathan answered: "Fog shade."
@@ -483,6 +490,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
 * The trap and unlock mini game, and the tool kit
 * Each hero's movement skill
+* Each hero's sight range, and each monster's
 * Who gets stealth, and from what
 * Far vision: terminals and cameras, mind powers, or both
 * How the active effects cards work
