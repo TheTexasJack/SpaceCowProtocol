@@ -83,6 +83,8 @@ export const TRAP_DAMAGE = 2;
 
 /** How near an enemy has to be to answer an alert trap, in cells. */
 export const ALERT_RANGE = 8;
+/** What gets up where a hero died. */
+const CORPSE_KIND = 'skeleton';
 
 /**
  * Cards lying on a floor cell.  Stepping on the cell picks them up.  A 'loose' pile is a quick
@@ -131,6 +133,8 @@ export interface Card {
   usesLeft: number | null;
   /** Steps the player still has to take before a recharge card can be used again.  0 is ready. */
   wait: number;
+  /** True for base gear: it stays with the hero through a death and cannot be switched out. */
+  base: boolean;
 }
 
 export interface Actor {
@@ -218,6 +222,10 @@ export type GameEvent =
   | { type: 'card-charge'; actor: number; card: number; wait: number; usesLeft: number | null }
   /** A card joins the hero's stack.  It flies in from the cell given. */
   | { type: 'card-gained'; actor: number; card: Card; x: number; y: number }
+  /** A card leaves the stack without being used: dropped on death, or switched out onto a pile. */
+  | { type: 'card-lost'; actor: number; card: number }
+  /** The clone steps out of the tube.  `deaths` counts this one. */
+  | { type: 'respawn'; actor: number; x: number; y: number; body: number; deaths: number }
   /** A trap is found.  It goes off, or the right gear disarms it. */
   | { type: 'trap'; kind: TrapKind; x: number; y: number; disarmed: boolean }
   | { type: 'teleport'; actor: number; fromX: number; fromY: number; toX: number; toY: number }
@@ -275,6 +283,8 @@ export class World {
   /** What the last batch of events told the screen about being engaged. */
   private engagedTold = false;
   over: 'won' | 'lost' | null = null;
+  /** How many times the hero has died and been cloned. */
+  deaths = 0;
   /** Diagonal steps are on, for the hero and for every enemy.  Four-way is a switch for testing. */
   eightWay = true;
 
@@ -323,7 +333,7 @@ export class World {
         goal: null,
         discovered: true,
         unknown: false,
-        hand: def.startGear.map((gearId) => this.makeCard(gearId)),
+        hand: def.startGear.map((gearId) => this.makeCard(gearId, def.baseGear.includes(gearId))),
         effects: [],
       });
     });
@@ -1020,7 +1030,7 @@ export class World {
       this.log(`${hero.name} picks up: ${taken.map((card) => card.gear.name).join(', ')}.`, 'good');
     }
     if (pile.cards.length > 0) {
-      this.log(`No room for the rest: ${pile.cards.map((card) => card.gear.name).join(', ')}.`, 'system');
+      this.log(`No room for the rest: ${pile.cards.map((card) => card.gear.name).join(', ')}.  Press R to switch something out.`, 'system');
     } else {
       this.piles.splice(this.piles.indexOf(pile), 1);
     }
@@ -1730,9 +1740,111 @@ export class World {
     this.events.push({ type: 'death', actor: target.id, kind, count: kind ? this.kindCount(kind) : 0 });
     const t = target.type === 'hero' ? target.name : `The ${target.name}`;
     this.log(`${t} is down.`, 'death');
-    if (target.type === 'hero' && this.heroes.every((hero) => !hero.alive)) {
-      this.finish('lost');
+    if (target.type === 'hero') {
+      this.fall(target);
     }
+  }
+
+  // --- Death and the clone ------------------------------------------------------------------
+
+  /**
+   * A hero has died.  Nathan: "A skeleton spawns in your place", "It leaves a gear pile", "The
+   * skeleton is hostile", and it "doesn't hold any of your gear, it'll be on the ground."  The
+   * clone keeps credits and base gear.  There is no base yet, so it steps out of the tube
+   * station in the room.  The game does not end.
+   */
+  private fall(hero: Actor): void {
+    this.deaths += 1;
+    const at = { x: hero.x, y: hero.y };
+    const dropped = hero.hand.filter((card) => !card.base);
+    hero.hand = hero.hand.filter((card) => card.base);
+    for (const card of dropped) {
+      this.events.push({ type: 'card-lost', actor: hero.id, card: card.uid });
+    }
+    // One pile for this death.  Gear picked up from an older pile is in it with the rest.
+    this.dropCards(at.x, at.y, dropped, 'gear');
+    if (dropped.length > 0) {
+      this.log(`${hero.name}'s gear is on the floor: ${dropped.map((card) => card.gear.name).join(', ')}.`, 'bad');
+    }
+
+    // The fight is over for everyone who was in it.  They look around and go back.
+    for (const monster of this.actors) {
+      if (monster.type === 'monster' && monster.alive && (monster.mood === 'engaged' || monster.mood === 'noticed')) {
+        monster.fresh = false;
+        this.setMood(monster, 'searching');
+      }
+    }
+
+    // The body gets up.  It stands where the hero fell, on the pile.
+    this.addMonster(CORPSE_KIND, at.x, at.y);
+
+    // The clone.  Full body, base gear ready, at the tube.
+    const start = this.cloneSpot();
+    hero.x = start.x;
+    hero.y = start.y;
+    hero.body = hero.maxBody;
+    hero.alive = true;
+    for (const card of hero.hand) {
+      card.wait = 0;
+      this.events.push({ type: 'card-charge', actor: hero.id, card: card.uid, wait: 0, usesLeft: card.usesLeft });
+    }
+    this.events.push({ type: 'respawn', actor: hero.id, x: hero.x, y: hero.y, body: hero.body, deaths: this.deaths });
+    this.log(`A new ${hero.name} steps out of the tube.`, 'system');
+
+  }
+
+  /** Where a clone appears: the level's start, or the open cell nearest to it. */
+  private cloneSpot(): { x: number; y: number } {
+    const { grid } = this;
+    const start = this.level.heroStart;
+    let best = start;
+    let bestDistance = Infinity;
+    for (let cell = 0; cell < grid.width * grid.height; cell += 1) {
+      const cx = grid.xOf(cell);
+      const cy = grid.yOf(cell);
+      if (grid.tileAt(cx, cy) !== 'floor' || !grid.walkable(cx, cy) || this.actorAt(cx, cy)) {
+        continue;
+      }
+      const distance = Math.hypot(cx - start.x, cy - start.y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = { x: cx, y: cy };
+      }
+    }
+    return best;
+  }
+
+  /** The pile under the hero, when it still holds something. */
+  pileUnder(hero: Actor): Pile | null {
+    const pile = this.pileAt(hero.x, hero.y);
+    return pile && pile.cards.length > 0 ? pile : null;
+  }
+
+  /**
+   * Nathan: "If a full inventory, you can press R to switch stuff out."  One card from the stack
+   * goes onto the pile underfoot and one card from the pile comes up.  Base gear stays put.
+   * PROVISIONAL: a switch is a turn.
+   */
+  switchOut(hero: Actor, handUid: number, pileUid: number): GameEvent[] {
+    this.events = [];
+    const pile = this.pileUnder(hero);
+    const mine = hero.hand.find((card) => card.uid === handUid);
+    const theirs = pile?.cards.find((card) => card.uid === pileUid);
+    if (this.over || !pile || !mine || !theirs) {
+      return [];
+    }
+    if (mine.base) {
+      this.log(`The ${mine.gear.name} is base gear.  It stays with ${hero.name}.`, 'system');
+      return this.flush();
+    }
+    pile.cards.splice(pile.cards.indexOf(theirs), 1, mine);
+    hero.hand.splice(hero.hand.indexOf(mine), 1);
+    hero.hand.push(theirs);
+    this.events.push({ type: 'card-lost', actor: hero.id, card: mine.uid });
+    this.events.push({ type: 'card-gained', actor: hero.id, card: theirs, x: pile.x, y: pile.y });
+    this.events.push({ type: 'pile', id: pile.id, x: pile.x, y: pile.y, count: pile.cards.length, kind: pile.kind });
+    this.log(`${hero.name} leaves the ${mine.gear.name} and takes the ${theirs.gear.name}.`, 'good');
+    return this.endTurn();
   }
 
   private roll(count: number): number[] {
@@ -1789,12 +1901,12 @@ export class World {
     this.stepEffects();
   }
 
-  private makeCard(gearId: string): Card {
+  private makeCard(gearId: string, base = false): Card {
     const gear = GEAR[gearId];
     if (!gear) {
       throw new Error(`No gear called "${gearId}"`);
     }
-    const card: Card = { uid: this.nextCardUid, gear, usesLeft: gear.charge.type === 'uses' ? gear.charge.uses : null, wait: 0 };
+    const card: Card = { uid: this.nextCardUid, gear, usesLeft: gear.charge.type === 'uses' ? gear.charge.uses : null, wait: 0, base };
     this.nextCardUid += 1;
     return card;
   }

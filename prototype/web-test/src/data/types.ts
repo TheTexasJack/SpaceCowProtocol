@@ -129,6 +129,11 @@ export interface HeroDef {
   sight: number;
   /** Gear ids the hero starts with, nearest the hero first. */
   startGear: string[];
+  /**
+   * The base gear: what a clone still has after a death.  Every id here is also in `startGear`.
+   * PLACEHOLDER list, Claudia's pick (WO-002, step 6).
+   */
+  baseGear: string[];
   flavor: string;
 }
 

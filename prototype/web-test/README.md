@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.17 (first playable, with sixteen rounds of changes)
+**Version:** v0.1.18 (first playable, with seventeen rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -39,7 +39,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Dice.**  Each attack die hits on 4 or higher.  A hero defend die blocks on 5 or higher, a Grey's on a 6.  The side panel shows the last roll as dice, and the log keeps every line.
 * **Sound.**  All of it is synthesized in code: the crackle of a failing tube light, the rat's skitter, the door hiss, steps, hits, misses, blocks, deaths, the ray, card sounds.  There is no background bed.  The hero is the listener, so a sound pans and fades by where it sits from the hero.  Corridor sounds are muffled while the door is closed.
 * **Room life.**  Two overhead lights drop out and fight their way back on, and each catch is a snap in the sound.  Only their pools of light show on the floor.  No light flashes more than three times a second.  A rat runs along a wall now and then and stops for a breath on the way.  Nothing else on the board animates, and no creature or character does.
-* **Win and lose.**  A banner when every enemy is down or the hero is.  Backspace restarts.
+* **Win and death.**  A banner when every enemy is down.  Since v0.1.18 a death does not end the game: a clone steps out of the tube.  Backspace restarts.
 
 ## Controls
 
@@ -347,6 +347,32 @@ Placeholders and picks in this step, none of them Nathan's:
 | An opened container | Tinted dull grey, until there is open-lid art | `popProp` in `board.ts` |
 | Things on the floor | The fallen gear picture from the first archive | `setPile` in `board.ts` |
 | The Tool Kit card | The picture is cut from `g_various_2.png` | `tools/slice-art.mjs` |
+
+## Changes in v0.1.18: death (WO-002, step 6)
+
+* **A death is not the end.**  The hero drops, and a clone steps out of the tube station with a full body.  The game carries on.
+* **A skeleton gets up where the hero fell.**  The Skeleton Spacer is an enemy like any other.  It holds none of the gear.
+* **The gear is a pile on the floor** where the hero fell, under the skeleton.  Lead the skeleton off it, or put it down, then step on the pile to take the gear back.
+* **The clone keeps credits and base gear.**  For Ermess the base gear is the Power Fist and the Ray Pistol.  There are no ranks to keep yet.
+* **Each death leaves its own pile.**  A hero who dies while carrying a recovered pile leaves one new pile holding all of it.  A death with only base gear leaves a skeleton and no pile.
+* **A full stack.**  What does not fit stays in the pile.  Stand on it and press R: the hint line offers one thing from the pile, and a click on a card of yours leaves that card and takes the offer.  R again offers the next thing.  Esc cancels.  Base gear cannot be left.
+* **The fight ends for the enemies that were in it.**  They look around and go back.
+* **Nothing is lost for good.**  The "is down" banner is gone.  Backspace still restarts.
+
+Placeholders and picks in this step, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| Base gear | Power Fist and Ray Pistol.  Everything else drops, the three power cards included. | `baseGear` in `src/data/heroes.ts` |
+| The Skeleton Spacer | 3 body, Bony Grip with 2 attack dice at reach 1, 1 defend die, Mind 1, sight 5, 5 credits.  Its picture is the standing figure from `m_skeleton.png`. | `src/data/monsters.ts`, `tools/slice-art.mjs` |
+| Where the clone appears | The cell in front of the tube station, or the open cell nearest to it | `cloneSpot` in `world.ts` |
+| The clone | Full body, and its recharge cards ready | `fall` in `world.ts` |
+| Enemies after a death | Those in the fight go to "?", look around for 2 ticks and walk back | `fall` in `world.ts` |
+| A switch | Costs a turn.  One card for one card. | `switchOut` in `world.ts` |
+| How a switch is picked | R on the pile, then a click on the card to leave | `pressInteract` and `pickForSwitch` in `GameScene.ts` |
+| Dying on the same cell twice | The two piles become one | `dropCards` in `world.ts` |
+
+Two things this step shows about the rules as set.  A hero who falls within sight of the tube meets the skeleton at once, since the clone steps out in its view.  And a game can no longer be lost, so the old win rate is now read as "won with no death."
 
 ## Not in this build
 

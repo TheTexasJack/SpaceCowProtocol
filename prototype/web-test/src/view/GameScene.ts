@@ -60,6 +60,8 @@ export class GameScene extends Phaser.Scene {
   private engagedTag: Phaser.GameObjects.Container | null = null;
   /** True after R with more than one thing in reach: the next direction key picks which. */
   private picking = false;
+  /** While switching out on a pile: which card of the pile is on offer.  Null when not switching. */
+  private switching: number | null = null;
   /** The hero's active effects, as small cards over the hero's card. */
   private effects: EffectStack | null = null;
 
@@ -228,6 +230,7 @@ export class GameScene extends Phaser.Scene {
     this.engagedTag = null;
     this.tickClock = 0;
     this.picking = false;
+    this.switching = null;
     this.effects?.destroy();
     this.effects = new EffectStack(this, (def, stepsLeft) => {
       if (!this.busy && this.started && !this.hand.holding) {
@@ -270,6 +273,7 @@ export class GameScene extends Phaser.Scene {
           const card = this.world.hero.hand.find((held) => held.uid === uid);
           return card ? this.world.notReady(this.world.hero, card) : null;
         },
+        pick: (uid) => this.pickForSwitch(uid),
         hint: (text) => this.setHint(text),
       },
       this.sfx,
@@ -295,7 +299,12 @@ export class GameScene extends Phaser.Scene {
 
   /** The hint line.  The cover view's line sits over whatever the hand last said. */
   private drawHint(): void {
-    const pick = this.picking ? 'R: which one?  Press a direction.  Esc cancels.' : null;
+    const offer = this.switching === null ? null : this.world.pileUnder(this.world.hero)?.cards[this.switching];
+    const pick = this.picking
+      ? 'R: which one?  Press a direction.  Esc cancels.'
+      : offer
+        ? `Switch out: click a card of yours to leave it and take the ${offer.gear.name}.  R: the next thing here.  Esc cancels.`
+        : null;
     const text = pick ?? this.coverHint ?? this.handHint;
     this.hint.setText(text ?? 'Drag a card onto a target.  Or click a card, then click the target.');
     this.hint.setColor(pick || this.coverHint ? CSS.cyan : text ? CSS.mustard : CSS.dim);
@@ -423,6 +432,8 @@ export class GameScene extends Phaser.Scene {
         this.closeInfo();
       } else if (this.picking) {
         this.setPicking(false);
+      } else if (this.switching !== null) {
+        this.setSwitching(null);
       } else {
         this.hand.cancel();
       }
@@ -513,6 +524,7 @@ export class GameScene extends Phaser.Scene {
     }
     const hero = this.world.hero;
     this.hand.cancel();
+    this.setSwitching(null);
     if (this.picking) {
       // R was pressed with more than one thing in reach.  This direction picks one.
       this.setPicking(false);
@@ -542,6 +554,17 @@ export class GameScene extends Phaser.Scene {
     }
     const hero = this.world.hero;
     this.hand.cancel();
+    // Standing on things that did not fit: R offers them one at a time, then moves on to
+    // whatever else is in reach.
+    const pile = this.world.pileUnder(hero);
+    if (pile && !this.picking) {
+      const next = this.switching === null ? 0 : this.switching + 1;
+      if (next < pile.cards.length) {
+        this.setSwitching(next);
+        return;
+      }
+    }
+    this.setSwitching(null);
     const targets = this.world.interactTargets(hero);
     if (targets.length === 0) {
       this.setPicking(false);
@@ -557,6 +580,32 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.setPicking(true);
+  }
+
+  private setSwitching(index: number | null): void {
+    if (this.switching === index) {
+      return;
+    }
+    this.switching = index;
+    this.drawHint();
+  }
+
+  /** A click on a gear card while a switch is on offer: that card goes down and the offer comes up. */
+  private pickForSwitch(uid: number): boolean {
+    if (this.switching === null) {
+      return false;
+    }
+    const hero = this.world.hero;
+    const offer = this.world.pileUnder(hero)?.cards[this.switching];
+    this.setSwitching(null);
+    if (!offer || this.busy) {
+      return false;
+    }
+    const events = this.world.switchOut(hero, uid, offer.uid);
+    if (events.length > 0) {
+      void this.play(events);
+    }
+    return true;
   }
 
   private setPicking(on: boolean): void {
@@ -976,6 +1025,27 @@ export class GameScene extends Phaser.Scene {
           board.popProp(event.prop);
           const prop = world.grid.props[event.prop];
           sfx.loot({ x: prop.def.x, y: prop.def.y });
+          break;
+        }
+
+        case 'card-lost':
+          this.hand.consume(event.card);
+          break;
+
+        case 'respawn': {
+          // The clone steps out of the tube.  The game goes on.
+          await this.pause(350);
+          board.spawnToken(world.actors[event.actor], true, event.x, event.y);
+          board.setPips(event.actor, event.body);
+          this.hand.setHeroBody(event.body, false);
+          sfx.listener = { x: event.x, y: event.y };
+          this.hearFrom();
+          await board.follow();
+          board.syncShade();
+          sfx.doorHiss({ x: event.x, y: event.y });
+          board.float(event.x, event.y - 0.4, `CLONE ${event.deaths}`, FLOAT.block);
+          this.refreshStatus();
+          await this.pause(300);
           break;
         }
 

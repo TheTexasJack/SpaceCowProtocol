@@ -41,6 +41,8 @@ export interface HandHost {
   openCard(uid: number): void;
   /** Why a card cannot be used at all right now, such as a recharge.  Null when it can. */
   notReady(uid: number): string | null;
+  /** A plain click on a gear card.  True when the host took it for something else, such as a switch. */
+  pick(uid: number): boolean;
   hint(text: string | null): void;
 }
 
@@ -232,6 +234,9 @@ export class HandView {
       return;
     }
     if (pointer.button !== 0) {
+      return;
+    }
+    if (entry.uid !== -1 && this.host.pick(entry.uid)) {
       return;
     }
     // With a card already picked, a click on the hero's card is a click on a target.

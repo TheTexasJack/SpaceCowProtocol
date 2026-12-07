@@ -32,6 +32,7 @@ The web test has a test bot that plays 400 games in about a second (`npm test --
 | v0.1.15 | Ermess starts with two effect cards: Personal Shield (2 more Defend dice for 2 steps) and Zeta Waves (one enemy sleeps for 2 steps), each back after 8 steps (WO-002, step 2). | The hero can take one enemy out of a fight for two steps, and sleeping the last one ends the fight. | The bot is unchanged at 53 in 100.  It uses neither card. |
 | v0.1.16 | Doors close with R.  Drones (Mind 0) cannot open a door.  Troopers (Mind 2) can, once they have spotted the hero, and it costs them a move (WO-002, step 3). | The hero can shut the Drones in or out for good, and gets one free step each time a Trooper has to open a door. | The bot is unchanged at 53 in 100.  It never closes a door. |
 | v0.1.17 | Containers, traps and credits (WO-002, step 5).  The lockers carry a damage trap (2), the supply case an alert trap that can spawn two more Drones, the strongbox a teleport trap.  A second Health Canister is in the strongbox. | A hero who opens things without the Tool Kit pays for it.  The Tool Kit sits behind the locked door. | The bot went from 53 to 38 in 100.  It opens the lockers on its way and takes the 2. |
+| v0.1.18 | Death is a clone, a hostile skeleton and a gear pile (WO-002, step 6).  The game no longer ends on a death. | Every game can be finished.  A death costs the walk back and one more enemy (3 body, 2 attack dice, melee). | The bot wins with no death 38 in 100, the same as its old win rate, and dies 0.78 times a game. |
 
 ## Levers noted along the way
 

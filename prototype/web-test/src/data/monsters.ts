@@ -42,4 +42,23 @@ export const MONSTERS: Record<string, MonsterDef> = {
     sight: 6,
     flavor: 'Ray-gun line infantry.',
   },
+  // What a dead hero leaves behind.  Nathan: "The skeleton is hostile.  It's an enemy."
+  // Every number here is a PLACEHOLDER (WO-002, step 6).
+  skeleton: {
+    id: 'skeleton',
+    name: 'Skeleton Spacer',
+    family: 'The dead',
+    head: 'head-skeleton',
+    art: 'card-skeleton',
+    body: 3,
+    attackName: 'Bony Grip',
+    attackDice: 2,
+    reach: 1,
+    defendDice: 1,
+    blockOn: 6,
+    mind: 1,
+    credits: 5,
+    sight: 5,
+    flavor: 'Same suit.  Less you.',
+  },
 };

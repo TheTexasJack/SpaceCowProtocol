@@ -661,8 +661,11 @@ describe('the web test level', () => {
     // It can kill.
     hero.body = 2;
     const last = world.wait(hero);
-    expect(hero.alive).toBe(false);
-    expect(last.some((event) => event.type === 'over' && event.result === 'lost')).toBe(true);
+    // Since step 6 a death is a clone, not the end.  The clone is not burning.
+    expect(types(last)).toContain('respawn');
+    expect(world.over).toBeNull();
+    expect(hero.alive).toBe(true);
+    expect(hero.effects).toEqual([]);
   });
 
   // --- WO-002, step 3: the interact key, doors, and Mind --------------------------------------
@@ -1207,33 +1210,201 @@ describe('the web test level', () => {
     expect(world.engaged).toBe(false);
   });
 
+  // --- WO-002, step 6: death -----------------------------------------------------------------
+
+  /** A quiet room: one Drone left, asleep in its corner, so the game is neither won nor a fight. */
+  const afterlife = (): World => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    world.actors.filter((a) => a.type === 'monster').forEach((a, n) => (n === 0 ? (a.mood = 'asleep') : (a.alive = false)));
+    return world;
+  };
+  /** Kills the hero where they stand, the way a burn does. */
+  const die = (world: World): GameEvent[] => {
+    world.applyEffect(world.hero, 'burning', null);
+    world.wait(world.hero);
+    world.hero.body = 1;
+    return world.wait(world.hero);
+  };
+
+  test('a death leaves a hostile skeleton and a gear pile, and a clone with base gear steps out of the tube', () => {
+    const world = afterlife();
+    const hero = world.hero;
+    hero.x = 4;
+    hero.y = 9;
+    const carried = hero.hand.map((card) => card.gear.id);
+    const events = die(world);
+    expect(world.over).toBeNull();
+    expect(world.deaths).toBe(1);
+    // The clone: at the tube, whole, with the base gear and nothing else.
+    expect([hero.x, hero.y]).toEqual([WEB_TEST.heroStart.x, WEB_TEST.heroStart.y]);
+    expect(hero.alive).toBe(true);
+    expect(hero.body).toBe(hero.maxBody);
+    expect(hero.hand.map((card) => card.gear.id)).toEqual(['power-fist', 'ray-pistol']);
+    // The pile: everything else, where the hero fell.
+    const pile = world.pileAt(4, 9)!;
+    expect(pile.kind).toBe('gear');
+    expect(pile.cards.map((card) => card.gear.id)).toEqual(carried.filter((id) => id !== 'power-fist' && id !== 'ray-pistol'));
+    // The skeleton: an enemy, on the pile, holding nothing.
+    const skeleton = world.actors.find((a) => a.monster?.id === 'skeleton')!;
+    expect([skeleton.x, skeleton.y, skeleton.alive, skeleton.side]).toEqual([4, 9, true, 'horde']);
+    expect(skeleton.hand).toEqual([]);
+    expect(types(events)).toEqual(expect.arrayContaining(['death', 'card-lost', 'pile', 'respawn']));
+  });
+
+  test('credits are kept through a death', () => {
+    const world = afterlife();
+    const hero = world.hero;
+    hero.x = 5;
+    hero.y = 10;
+    world.interact(hero);
+    const credits = world.credits;
+    expect(credits).toBeGreaterThan(0);
+    hero.body = hero.maxBody;
+    die(world);
+    expect(world.deaths).toBe(1);
+    expect(world.credits).toBe(credits);
+  });
+
+  test('the skeleton can be led off the pile, and stepping on the pile takes the gear back', () => {
+    const world = afterlife();
+    const hero = world.hero;
+    hero.x = 4;
+    hero.y = 9;
+    die(world);
+    const skeleton = world.actors.find((a) => a.monster?.id === 'skeleton')!;
+    // It comes for the hero like any enemy.
+    hero.x = 4;
+    hero.y = 11;
+    world.wait(hero);
+    world.wait(hero);
+    expect(skeleton.mood).toBe('engaged');
+    // Led away, and put to sleep so the test stays still.
+    skeleton.x = 9;
+    skeleton.y = 11;
+    skeleton.mood = 'asleep';
+    hero.x = 3;
+    hero.y = 9;
+    const events = world.step(hero, 1, 0);
+    expect(types(events)).toContain('card-gained');
+    expect(world.pileAt(4, 9)).toBeNull();
+    expect(hero.hand.map((card) => card.gear.id)).toEqual([
+      'power-fist', 'ray-pistol', 'electrical-discharge', 'personal-shield', 'zeta-waves', 'health-canister',
+    ]);
+  });
+
+  test('each death leaves its own pile, and a death with recovered gear leaves one pile holding all of it', () => {
+    const world = afterlife();
+    const hero = world.hero;
+    hero.x = 4;
+    hero.y = 9;
+    die(world);
+    // The second death, somewhere else, with only the base gear: nothing to drop, a second skeleton.
+    hero.x = 8;
+    hero.y = 10;
+    world.actors.filter((a) => a.monster?.id === 'skeleton').forEach((a) => (a.mood = 'asleep'));
+    die(world);
+    expect(world.deaths).toBe(2);
+    expect(world.actors.filter((a) => a.monster?.id === 'skeleton' && a.alive)).toHaveLength(2);
+    expect(world.piles.filter((pile) => pile.kind === 'gear')).toHaveLength(1);
+    // The clone gets the first pile back, picks up one more thing, and dies a third time elsewhere.
+    world.actors.filter((a) => a.monster?.id === 'skeleton').forEach((a) => {
+      a.mood = 'asleep';
+      a.x = 9;
+      a.y = a.id % 2 === 0 ? 6 : 7;
+    });
+    hero.x = 3;
+    hero.y = 9;
+    world.step(hero, 1, 0);
+    expect(hero.hand).toHaveLength(6);
+    hero.x = 2;
+    hero.y = 6;
+    die(world);
+    const piles = world.piles.filter((pile) => pile.kind === 'gear');
+    expect(piles).toHaveLength(1);
+    expect([piles[0].x, piles[0].y]).toEqual([2, 6]);
+    expect(piles[0].cards.map((card) => card.gear.id)).toEqual(['electrical-discharge', 'personal-shield', 'zeta-waves', 'health-canister']);
+  });
+
+  test('with a full stack, what does not fit stays in the pile and R switches things out, but never base gear', () => {
+    const world = afterlife();
+    const hero = world.hero;
+    // A full stack of eight: the six it starts with, and two keys from the cases.
+    hero.x = 5;
+    hero.y = 10;
+    world.interact(hero);
+    hero.x = 3;
+    hero.y = 1;
+    world.interact(hero);
+    hero.body = hero.maxBody;
+    expect(hero.hand).toHaveLength(8);
+    hero.x = 4;
+    hero.y = 9;
+    die(world);
+    world.actors.filter((a) => a.monster?.id === 'skeleton').forEach((a) => {
+      a.mood = 'asleep';
+      a.x = 9;
+      a.y = 6;
+    });
+    // Back with a stack that has room for all but one: the Tool Kit takes a slot first.
+    hero.x = 19;
+    hero.y = 2;
+    world.step(hero, 1, 0);
+    expect(hero.hand.map((card) => card.gear.id)).toContain('tool-kit');
+    hero.x = 3;
+    hero.y = 9;
+    world.step(hero, 1, 0);
+    // Three held, six in the pile, room for five.
+    expect(hero.hand).toHaveLength(8);
+    const pile = world.pileUnder(hero)!;
+    expect(pile.cards).toHaveLength(1);
+    const left = pile.cards[0];
+    // Base gear will not go down.
+    const fist = hero.hand.find((card) => card.gear.id === 'power-fist')!;
+    world.switchOut(hero, fist.uid, left.uid);
+    expect(hero.hand).toContain(fist);
+    // The Tool Kit will.
+    const kit = hero.hand.find((card) => card.gear.id === 'tool-kit')!;
+    const turn = world.turn;
+    const events = world.switchOut(hero, kit.uid, left.uid);
+    expect(types(events)).toEqual(expect.arrayContaining(['card-lost', 'card-gained', 'pile']));
+    expect(world.turn).toBe(turn + 1);
+    expect(hero.hand).toContain(left);
+    expect(hero.hand).not.toContain(kit);
+    expect(world.pileUnder(hero)!.cards).toEqual([kit]);
+  });
+
   test('a bot can play 400 games to the end, under each fog rule', () => {
     const games = 400;
     const play = (fog: FogMode): number => {
       let wins = 0;
       let turns = 0;
       let bodyLeft = 0;
+      let deaths = 0;
       for (let seed = 1; seed <= games; seed += 1) {
         const world = new World(WEB_TEST, ['ermess'], seed, fog);
         world.start();
-        for (let i = 0; i < 500 && !world.over; i += 1) {
+        for (let i = 0; i < 3000 && !world.over; i += 1) {
           botTurn(world);
           // Outside a fight the clock runs on its own.  The bot gets three moves to a tick.
           if (i % 3 === 2) {
             world.tick();
           }
         }
-        expect(world.over, `seed ${seed} did not finish with fog by ${fog}`).not.toBeNull();
+        expect(world.over, `seed ${seed} did not finish with fog by ${fog}`).toBe('won');
         turns += world.turn;
-        if (world.over === 'won') {
+        deaths += world.deaths;
+        // Since step 6 a death is a clone, so every game ends in a win.  A win with no death is
+        // the measure that carries on from the old win rate.
+        if (world.deaths === 0) {
           wins += 1;
           bodyLeft += world.hero.body;
         }
       }
       const rate = wins / games;
       console.log(
-        `bot, fog by ${fog}: won ${wins} of ${games} (${Math.round(rate * 100)}%), ${(turns / games).toFixed(1)} turns a game, ` +
-          `${(bodyLeft / Math.max(1, wins)).toFixed(1)} body left on a win`,
+        `bot, fog by ${fog}: won with no death ${wins} of ${games} (${Math.round(rate * 100)}%), ${(turns / games).toFixed(1)} turns a game, ` +
+          `${(bodyLeft / Math.max(1, wins)).toFixed(1)} body left on a win with no death, ${(deaths / games).toFixed(2)} deaths a game`,
       );
       return rate;
     };
