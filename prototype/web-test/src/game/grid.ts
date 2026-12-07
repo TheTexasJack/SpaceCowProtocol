@@ -236,7 +236,8 @@ export class Grid {
 
   /**
    * Every cell that can be seen from a spot.  Ground cells are checked by line of sight.
-   * A wall, a closed door, or a tall prop is seen when it stands next to a seen ground cell.
+   * A wall, a closed door, or a tall prop is seen when it stands next to a seen ground cell,
+   * and a prop that covers more than one cell is seen whole.
    */
   visibleFrom(x: number, y: number): Uint8Array {
     const out = new Uint8Array(this.width * this.height);
@@ -261,6 +262,15 @@ export class Grid {
         const ny = cy + dy;
         if (this.inside(nx, ny) && this.tileAt(nx, ny) !== 'void' && this.opaque(nx, ny)) {
           out[this.index(nx, ny)] = 1;
+        }
+      }
+    }
+    // A piece of furniture is seen whole.  When any cell of it is in view, all of it is, so a
+    // block of lockers never shows half lit.
+    for (const prop of this.props) {
+      if (prop.cells.length > 1 && prop.cells.some((cell) => out[cell] === 1)) {
+        for (const cell of prop.cells) {
+          out[cell] = 1;
         }
       }
     }

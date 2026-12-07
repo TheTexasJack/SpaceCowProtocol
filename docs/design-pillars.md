@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.9
+**Document version:** v0.10
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.10 | 2026-12-06 | Nathan's call on sight, added as "Sight and fog": the fog lifts by line of sight, and an area that has been revealed and is out of line of sight shows shaded. |
 | v0.9 | 2026-12-06 | Nathan's call on diagonal steps, added to "Turns": a diagonal step costs one move, enemies use diagonals too, and a bump attack around a corner is a melee tactic.  Steps sit on keys the player can change. |
 | v0.8 | 2026-12-06 | Nathan approved two card-motion offers, now in "Board and cards": a kill ticks the count down and the card leaves at zero, and a repeat sighting flies a small card into the card already in the row. |
 | v0.7 | 2026-12-06 | Nathan's call on card motion, added to "Board and cards": card movement and control sell the style, an enemy's card spawns from its head and joins the enemy hand, and the card leaves when the enemy dies. |
@@ -47,6 +48,17 @@ Go in, collect loot, find a cow, get out.  Return to the Shop, buy gear, level u
 * Enemies step and attack on the diagonal too.
 * A bump attack on the diagonal around a corner is allowed, for the hero and for enemies.
 * The diagonal steps sit on Q, E, Z, and C, and the player gets a way to map them to other keys.
+
+### Sight and fog
+
+Set by Nathan on 2026-12-06: "We'll want a LOS that had a FOG reveal, but then a shaded area for areas that are revealed but no LOS."
+
+* The fog lifts by line of sight.
+* Every part of the map is in one of three states.
+  * Unexplored: under the fog.
+  * In line of sight: fully lit.
+  * Explored and out of line of sight: shown under a shade.
+* His example is a shot from a classic roguelike: black where the map is unexplored, dim where it has been explored, and lit around the player.
 
 ### Enemies
 

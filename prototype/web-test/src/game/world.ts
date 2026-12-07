@@ -28,10 +28,19 @@ export const DIAGONAL_COST = 1;
 
 /**
  * How fog of war lifts.
- *   'room'   A whole room shows when its door opens.  This is the default.
- *   'sight'  Only cells in the hero's line of sight show, so furniture hides what stands behind it.
+ *   'sight'  The fog lifts by line of sight, and a cell has one of three states.  Never seen: under
+ *            the fog.  In view from where the hero stands now: fully lit.  Seen before and out of
+ *            view now: shown under a shade.  This is the game's rule.
+ *   'room'   A whole room shows when its door opens, and nothing is ever shaded.  Kept as a test
+ *            switch for comparing the two.
  */
 export type FogMode = 'room' | 'sight';
+
+/**
+ * The fog rule a game starts with.  Nathan, 2026-12-06: "We'll want a LOS that had a FOG reveal,
+ * but then a shaded area for areas that are revealed but no LOS."
+ */
+export const DEFAULT_FOG: FogMode = 'sight';
 
 /** One gear card in a hero's stack. */
 export interface Card {
@@ -124,7 +133,7 @@ export class World {
     readonly level: LevelDef,
     heroIds: string[],
     seed: number,
-    public fog: FogMode = 'room',
+    public fog: FogMode = DEFAULT_FOG,
   ) {
     this.grid = new Grid(level);
     this.rng = new Rng(seed);

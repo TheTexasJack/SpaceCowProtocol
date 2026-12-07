@@ -143,7 +143,7 @@ Two lamps sit side by side on the wall strip next to a door and show whether it 
 
 Each is 1254 by 1254 px on a transparent background.  The frame sits in the same place on all three, so one can be swapped for another without a shift.
 
-## What the web test uses (v0.1.3)
+## What the web test uses (v0.1.4)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
 

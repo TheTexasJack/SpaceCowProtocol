@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { WEB_TEST } from '../data/levels';
 import type { MonsterDef } from '../data/types';
-import { World, type FogMode, type GameEvent } from '../game/world';
+import { DEFAULT_FOG, World, type FogMode, type GameEvent } from '../game/world';
 import { preloadArt } from './art';
 import { Sound, type Spot } from './audio';
 import { BoardView, FLOAT, RAT_TARGET } from './board';
@@ -42,7 +42,7 @@ export class GameScene extends Phaser.Scene {
   private eightWay = true;
   private readonly keys = new KeyMap();
   private keysPanel: KeysPanel | null = null;
-  private fog: FogMode = 'room';
+  private fog: FogMode = DEFAULT_FOG;
   /** True while the fog switch plays out, so its reveal is the slow fade. */
   private softFog = false;
   private seed = 0;
@@ -295,15 +295,16 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     if (event.code === 'KeyF') {
-      // A switch for testing: try the other way of lifting the fog.  The game carries on where
-      // it is.  Only the fog moves, and it fades.  No card is dealt again.
+      // A switch for testing: line of sight is the game's rule, and this tries whole rooms beside
+      // it.  The game carries on where it is.  Only the fog moves, and it fades.  No card is
+      // dealt again.
       if (!this.busy) {
         this.fog = this.fog === 'room' ? 'sight' : 'room';
         this.hand.cancel();
         this.side.log(
           this.fog === 'room'
-            ? 'Fog now lifts a whole room at a time.'
-            : 'Fog now lifts by line of sight.  Bright cells are in view from where the hero stands.  Shaded cells are out of view, and out of the line of fire.',
+            ? 'Test switch: fog now lifts a whole room at a time, with no shade.  F goes back to line of sight.'
+            : 'Fog lifts by line of sight again.  Bright cells are in view from where the hero stands.  Shaded cells are out of view, and out of the line of fire.',
           'system',
           'fog',
         );
@@ -374,7 +375,7 @@ export class GameScene extends Phaser.Scene {
       'Or click a card, then click the target',
       'Click an enemy card to read it',
       'K   change keys          8   diagonals on or off',
-      'F   fog by room or by line of sight',
+      'F   test switch: fog by whole room',
       'M   sound on or off          R   restart',
     ]);
   }

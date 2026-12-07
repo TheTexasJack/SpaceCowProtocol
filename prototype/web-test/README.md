@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.3 (first playable, with three rounds of play-test changes)
+**Version:** v0.1.4 (first playable, with four rounds of play-test changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -29,7 +29,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Loot.**  Walk into the cargo case in the corridor to open it.  The card inside flies into the hand.
 * **The enemy row.**  The first sighting of a kind grows a card out of that enemy's head into the row along the top.  Each further sighting flies a small card in and bumps the count.  A kill ticks the count down, and the card leaves at zero.  Click a card in the row to read it.
 * **The door.**  The bulkhead never changes its picture.  Two lamps beside it tell the state: red lit for closed, blue lit for open, and the lamp that is off shows white.  The door opens on the step that moves into it.
-* **Fog.**  The corridor stays dark until the door opens.  F switches the fog rule while the game carries on, and no enemy card is dealt again.  With line-of-sight fog, the bright cells are what the hero can see right now from where the hero stands.  Cells seen earlier and out of view now sit under a half shade.  Seeing and shooting use the same line, so a shaded enemy is one the hero cannot shoot.
+* **Sight and fog.**  Set by Nathan: the fog lifts by line of sight, and every cell is in one of three states.  A cell the hero has never seen is under the fog.  A cell in view from where the hero stands is fully lit.  A cell seen before and out of view now sits under a shade.  Seeing and shooting use the same line, so a shaded enemy is one the hero cannot shoot.  The shade fades in and out as the hero moves.  F is a test switch: it tries whole-room fog, with no shade, while the game carries on, and goes back on the next press.
 * **Enemies.**  Three Grey Drones (melee) in the room.  Two Grey Troopers (ray rifles) in the corridor.  They stand still until they see the hero.
 * **Dice.**  Each attack die hits on 4 or higher.  A hero defend die blocks on 5 or higher, a Grey's on a 6.  The side panel shows the last roll as dice, and the log keeps every line.
 * **Sound.**  All of it is synthesized in code: the crackle of a failing tube light, the rat's skitter, the door hiss, steps, hits, misses, blocks, deaths, the ray, card sounds.  There is no background bed.  The hero is the listener, so a sound pans and fades by where it sits from the hero.  Corridor sounds are muffled while the door is closed.
@@ -50,7 +50,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | Click an enemy card | Read it |
 | Click the hero card | Read it |
 | 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
-| F | Switch the fog between "by room" and "by line of sight".  The game carries on. |
+| F | A test switch.  Tries fog by whole room, then goes back to line of sight.  The game carries on. |
 | M | Sound on or off |
 | R | Restart |
 
@@ -66,7 +66,11 @@ None of these are approved.  Each one is a default picked so the build could be 
 | The doorway | The walls beside the door run down to the bulkhead.  The bulkhead's wings lie along the room's north wall, and the left wing carries the lamps. | `src/view/board.ts`, the wall pass in the constructor |
 | Shooting the rat | Any ranged card can take the shot.  It costs the turn, keeps the card, and gains nothing. | `src/game/world.ts`, `potShot` |
 | The rat's pause | The rat stops for one and a half to two seconds partway along its run, so there is time to aim | `src/view/board.ts`, `runRat` |
-| The fog switch | Enemies already found stay found.  In line-of-sight fog, one that is out of view shows dimmed under the shade. | `src/game/world.ts`, `setFog`, and `src/view/board.ts`, `syncShade` |
+| The fog switch | F tries whole-room fog and goes back to line of sight.  Enemies already found stay found, and no card is dealt again. | `src/game/world.ts`, `setFog` |
+| A found enemy out of view | It stays on the board, dimmed under the shade, and its card stays in the row | `src/view/board.ts`, `syncShade` |
+| The shade | The hull color at 56 in 100, with a fade of about a quarter of a second.  One cell's shade changes no more than three times a second. | `src/view/board.ts`, `SHADE_ALPHA`, `SHADE_MS`, `SHADE_HOLD_MS` |
+| Furniture in view | A piece that covers more than one cell is seen whole, so the lockers never show half lit | `src/game/grid.ts`, `visibleFrom` |
+| When a Grey wakes | When the hero sees it.  With line of sight that is often one Grey at a time. | `src/game/world.ts`, `look` |
 | Cover | Tall furniture stops shots both ways.  Which pieces count as tall is set per piece with `blocksSight`. | `src/data/levels.ts`, `props` |
 | Showing a blocked shot | A grey "no" sign on the enemy, a red line to the blocker, and the reason in the hint and the log | `src/view/board.ts`, `showTargets` and `showStop` |
 | The hand strip | 284 px tall on the 1080 px canvas, so a card at rest fits whole.  The board gives up 58 px for it. | `src/view/theme.ts`, `HAND_H` |
@@ -76,7 +80,6 @@ None of these are approved.  Each one is a default picked so the build could be 
 | An enemy card at zero | It tips and flies off the top | `src/view/enemyRow.ts`, `kill` |
 | "Direct melee exchange" | The bump is one attack by the hero.  The enemy answers on its own turn, right after. | `src/game/world.ts`, `step` |
 | Body points on the board | Pips under each head | `src/view/board.ts`, `setPips` |
-| Fog | A whole room shows when the hero enters or its door opens.  F tries line of sight, where furniture hides what is behind it. | `src/game/world.ts`, `look` |
 | Door width | Three cells, so the bulkhead strip keeps its shape | `src/data/levels.ts` |
 | Door lamps | Nathan's two measured places on the wall strip left of the hatch.  The boss door and exit hatch are not in this test. | `src/view/board.ts`, `DOOR_ART` |
 | Grey Trooper | 3 body, 3 attack dice, reach 5, 2 defend dice.  Numbers picked for this test. | `src/data/monsters.ts` |
@@ -95,7 +98,7 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * Tokens and cards use the pack 2 art in place of the two old sheets.
 * Five Greys in place of three, so there is a ranged enemy to test against.
 * The room is 10 by 7 as ordered.  The corridor behind the door is 14 by 2.
-* The background critter from the bonus list is in, using the rat run loop.  The lighting bonus is left out: the lights cast a soft pool, and there is no darkness around the hero.
+* The background critter from the bonus list is in, using the rat run loop.  The lighting bonus is left out: the lights cast a soft pool, and there is no light radius around the hero.  The shade over cells out of view comes from the sight rule and is a separate thing.
 
 ## Changes from Nathan's play-test notes (v0.1.1)
 
@@ -124,10 +127,20 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **Keys screen.**  Every step and the wait can be moved to other keys, and the choice is saved in the browser.
 * **What it does to the fight.**  The Greys close in along the diagonal, so they arrive sooner.  The test bot, which walks in straight steps only, wins 80 games in 100 with diagonals on and 85 in 100 with them off.
 
+## Changes from the fourth round (v0.1.4)
+
+* **Sight and fog.**  Nathan's call, with a classic roguelike shot as the example: "We'll want a LOS that had a FOG reveal, but then a shaded area for areas that are revealed but no LOS."  Line of sight with the shade is now the rule a game starts with.  Whole-room fog stays on F as a test switch.
+* **A steadier shade.**  Each cell keeps one shade that fades in and out.  A cell at the edge of a shadow waits a moment before it changes again, so a fast walk never makes it blink.
+* **Furniture.**  A piece that covers more than one cell is seen whole.  The lockers used to show one corner shaded.
+* **What it does to the fight.**  A Grey wakes when the hero sees it.  With line of sight the Troopers in the corridor come into view one after the other, so the hero often gets the first shot.  The test bot wins 92 games in 100 with line of sight and 80 in 100 with whole-room fog.  Its losses in the corridor fall from 82 in 400 games to 34.
+
 Noted for later and not built:
 
 * A melee bonus for Gunnery Sgt. Ermess as a character trait.
 * A dev screen with a monster spawner, as a list to click and drag from.  Slated for the full build.
+* A creature visibility setting: only creatures in view are shown, and an unknown card appears when a room spawns and its monsters are not seen.  Slated for the full build.
+* Sleeping monsters shown with a series of tiny rising Z's.  Slated for the full build.
+* A centering pass on every icon, so they line up.
 
 ## Not in this build
 
@@ -137,7 +150,7 @@ The cow, a second hero, the Shop, saving, floor generation, a title screen, char
 
 * Tested in headless Chromium only.  Firefox, Windows and real speakers still need a person.
 * The rat is drawn side-on and the board is top-down.
-* In line-of-sight fog, an enemy that has been found can step behind furniture and out of view until the hero sees it again.
+* An enemy that has been found shows dimmed while it is out of view.  If it steps onto a cell the hero has never seen, the fog hides it until the hero sees it again.
 * Keyboard and mouse only.  No touch.
 
 ## How it is put together

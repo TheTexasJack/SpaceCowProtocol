@@ -71,8 +71,17 @@ export const RAT_TARGET = -100;
 const FRAME_REACH = 7;
 /** How long the fog takes to fade in or out when the fog switch is pressed. */
 const FOG_SWITCH_MS = 520;
-/** How dark the shade is over a cell that is out of view in line-of-sight fog. */
+/** How dark the shade is over a cell the hero has seen before and cannot see right now. */
 const SHADE_ALPHA = 0.56;
+/** How long a cell's shade takes to fade in or out. */
+const SHADE_MS = 280;
+/**
+ * The shortest time between two changes of the shade on one cell.  A hero at a run can put a
+ * cell at the edge of a shadow in and out of view with every step.  Each change waits this long
+ * after the last one, so no cell's shade comes and goes more than three times a second, the
+ * same line `flicker` keeps.
+ */
+const SHADE_HOLD_MS = 360;
 
 export class BoardView {
   readonly root: Phaser.GameObjects.Container;
@@ -82,8 +91,13 @@ export class BoardView {
   >;
   private readonly tokens = new Map<number, Token>();
   private readonly fog: (Phaser.GameObjects.Image | null)[];
-  /** Line-of-sight fog only: a half shade on cells the hero has seen and cannot see right now. */
+  /** A shade on cells the hero has seen before and cannot see right now. */
   private readonly shade: (Phaser.GameObjects.Rectangle | null)[];
+  /** Whether each cell's shade is on, and when on the board's clock it last changed. */
+  private readonly shadeOn: Uint8Array;
+  private readonly shadeAt: Float64Array;
+  /** When to look at the shade again, for a change that had to wait its turn. */
+  private shadeDue = Infinity;
   private readonly doorViews: DoorView[] = [];
   private readonly propViews: Phaser.GameObjects.Image[] = [];
   private readonly lightViews: LightView[] = [];
@@ -165,6 +179,8 @@ export class BoardView {
     }
 
     this.shade = new Array<Phaser.GameObjects.Rectangle | null>(grid.width * grid.height).fill(null);
+    this.shadeOn = new Uint8Array(grid.width * grid.height);
+    this.shadeAt = new Float64Array(grid.width * grid.height).fill(-SHADE_HOLD_MS);
 
     world.actors.forEach((actor) => {
       if (actor.discovered) {
@@ -702,37 +718,58 @@ export class BoardView {
   }
 
   /**
-   * Line-of-sight fog only.  Lays a half shade over every cell the hero has seen before and
-   * cannot see right now, so the bright cells are exactly what is in view from where the hero
-   * stands.  A shot needs the same clear line, so a shaded enemy is one the hero cannot shoot.
-   * With whole-room fog there is no shade at all.
+   * The third state of a cell.  Under the fog it has never been seen.  Clear, it is in view from
+   * where the hero stands now.  Under this shade, the hero has seen it before and cannot see it
+   * now.  A shot needs the same clear line, so a shaded enemy is one the hero cannot shoot.
+   * With whole-room fog, the test switch, there is no shade at all.
    */
   syncShade(instant = false): void {
     const { world } = this;
     const { grid } = world;
     const on = world.fog === 'sight';
+    let due = Infinity;
     for (let cell = 0; cell < this.shade.length; cell += 1) {
-      const want = on && world.seen[cell] === 1 && world.visible[cell] === 0;
-      const tile = this.shade[cell];
-      if (want && !tile) {
-        const made = this.scene.add
+      const want = on && world.seen[cell] === 1 && world.visible[cell] === 0 ? 1 : 0;
+      if (want === this.shadeOn[cell]) {
+        continue;
+      }
+      const free = this.shadeAt[cell] + SHADE_HOLD_MS;
+      if (!instant && this.clock < free) {
+        // This cell changed a moment ago.  Its next change waits, and `update` comes back for it.
+        due = Math.min(due, free);
+        continue;
+      }
+      this.shadeOn[cell] = want;
+      this.shadeAt[cell] = this.clock;
+      let tile = this.shade[cell];
+      if (!tile) {
+        tile = this.scene.add
           .rectangle((grid.xOf(cell) + 0.5) * CELL, (grid.yOf(cell) + 0.5) * CELL, CELL, CELL, COLOR.hull, 1)
-          .setAlpha(instant ? SHADE_ALPHA : 0);
-        this.layers.shade.add(made);
-        this.shade[cell] = made;
-        if (!instant) {
-          this.scene.tweens.add({ targets: made, alpha: SHADE_ALPHA, duration: 260, ease: 'Sine.easeInOut' });
+          .setAlpha(0);
+        this.layers.shade.add(tile);
+        this.shade[cell] = tile;
+      }
+      this.scene.tweens.killTweensOf(tile);
+      const made = tile;
+      const gone = (): void => {
+        if (this.shade[cell] === made) {
+          this.shade[cell] = null;
         }
-      } else if (!want && tile) {
-        this.shade[cell] = null;
-        this.scene.tweens.killTweensOf(tile);
-        if (instant) {
-          tile.destroy();
+        made.destroy();
+      };
+      if (instant) {
+        if (want) {
+          made.setAlpha(SHADE_ALPHA);
         } else {
-          this.scene.tweens.add({ targets: tile, alpha: 0, duration: 260, ease: 'Sine.easeInOut', onComplete: () => tile.destroy() });
+          gone();
         }
+      } else if (want) {
+        this.scene.tweens.add({ targets: made, alpha: SHADE_ALPHA, duration: SHADE_MS, ease: 'Sine.easeInOut' });
+      } else {
+        this.scene.tweens.add({ targets: made, alpha: 0, duration: SHADE_MS, ease: 'Sine.easeInOut', onComplete: gone });
       }
     }
+    this.shadeDue = due;
   }
 
   /** Flips the two lamps: the red one goes white and the blue one lights. */
@@ -868,6 +905,9 @@ export class BoardView {
 
   update(delta: number): void {
     this.clock += delta;
+    if (this.clock >= this.shadeDue) {
+      this.syncShade();
+    }
     for (const light of this.lightViews) {
       if (this.clock >= light.nextFlicker) {
         light.nextFlicker = this.clock + 4500 + Math.random() * 8000;

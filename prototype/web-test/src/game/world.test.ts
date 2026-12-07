@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { WEB_TEST } from '../data/levels';
 import { STEPS_4 } from './grid';
-import { World, type Actor, type GameEvent } from './world';
+import { DEFAULT_FOG, World, type Actor, type FogMode, type GameEvent } from './world';
 
 /*
  * Checks on the rules.  They run in Node with no browser: `npm test`.
@@ -96,8 +96,44 @@ describe('the web test level', () => {
     expect(play(42)).not.toBe(play(43));
   });
 
-  test('the first look shows the whole room and its three Drones, and nothing past the door', () => {
+  test('line of sight is the rule a game starts with, and every cell is in one of three states', () => {
+    expect(DEFAULT_FOG).toBe('sight');
     const world = new World(WEB_TEST, ['ermess'], 1);
+    expect(world.fog).toBe('sight');
+    world.start();
+    // A quiet room, so the walk to the door is only about what the hero can see.
+    world.actors.filter((a) => a.type === 'monster' && a.y > 4).forEach((a) => (a.alive = false));
+    const state = (x: number, y: number): 'in view' | 'shaded' | 'fog' => {
+      const cell = world.grid.index(x, y);
+      return world.visible[cell] ? 'in view' : world.seen[cell] ? 'shaded' : 'fog';
+    };
+
+    // From the tube: the floor past the lockers is in view.  The cell behind the column and the
+    // corridor past the closed door have never been seen.
+    expect(state(7, 10)).toBe('in view');
+    expect(state(3, 5)).toBe('fog');
+    expect(state(6, 2)).toBe('fog');
+
+    // Into the doorway.  The lockers now stand between the hero and that floor: seen before, out
+    // of view now.  The corridor ahead is in view, and its far end is still under the fog.
+    world.hero.x = 6;
+    world.hero.y = 5;
+    world.step(world.hero, 0, -1);
+    expect(state(7, 10)).toBe('shaded');
+    expect(state(6, 2)).toBe('in view');
+    expect(state(12, 1)).toBe('fog');
+
+    // Back in front of the lockers, the same floor is in view again, and the corridor the hero
+    // saw from the doorway is shaded.  Nothing seen goes back under the fog.
+    world.hero.x = 5;
+    world.hero.y = 10;
+    world.step(world.hero, 1, 0);
+    expect(state(7, 10)).toBe('in view');
+    expect(state(6, 2)).toBe('shaded');
+  });
+
+  test('with whole-room fog, the first look shows the whole room and its three Drones, and nothing past the door', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1, 'room');
     const events = world.start();
     const found = events.filter((event) => event.type === 'discover');
     expect(found).toHaveLength(3);
@@ -108,15 +144,15 @@ describe('the web test level', () => {
     expect(world.seen[world.grid.index(6, 2)]).toBe(0);
   });
 
-  test('with line-of-sight fog, the Drone behind the lockers stays hidden', () => {
-    const world = new World(WEB_TEST, ['ermess'], 1, 'sight');
+  test('the first look finds two Drones, and the one behind the lockers stays hidden and asleep', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
     const found = world.start().filter((event) => event.type === 'discover');
     expect(found).toHaveLength(2);
     expect(world.actors.filter((a) => a.type === 'monster' && a.awake)).toHaveLength(2);
   });
 
   test('the fog switch changes rule mid-game, costs no turn, and counts no enemy twice', () => {
-    const world = new World(WEB_TEST, ['ermess'], 1);
+    const world = new World(WEB_TEST, ['ermess'], 1, 'room');
     world.start();
     // To line of sight: fog settles behind the furniture, and the three Drones stay found.
     const toSight = world.setFog('sight');
@@ -310,31 +346,37 @@ describe('the web test level', () => {
     expect(hero.hand).toContain(pistol);
   });
 
-  test('a bot can play 400 games to the end', () => {
-    let wins = 0;
-    let turns = 0;
-    let bodyLeft = 0;
+  test('a bot can play 400 games to the end, under each fog rule', () => {
     const games = 400;
-    for (let seed = 1; seed <= games; seed += 1) {
-      const world = new World(WEB_TEST, ['ermess'], seed);
-      world.start();
-      for (let i = 0; i < 500 && !world.over; i += 1) {
-        botTurn(world);
+    const play = (fog: FogMode): number => {
+      let wins = 0;
+      let turns = 0;
+      let bodyLeft = 0;
+      for (let seed = 1; seed <= games; seed += 1) {
+        const world = new World(WEB_TEST, ['ermess'], seed, fog);
+        world.start();
+        for (let i = 0; i < 500 && !world.over; i += 1) {
+          botTurn(world);
+        }
+        expect(world.over, `seed ${seed} did not finish with fog by ${fog}`).not.toBeNull();
+        turns += world.turn;
+        if (world.over === 'won') {
+          wins += 1;
+          bodyLeft += world.hero.body;
+        }
       }
-      expect(world.over, `seed ${seed} did not finish`).not.toBeNull();
-      turns += world.turn;
-      if (world.over === 'won') {
-        wins += 1;
-        bodyLeft += world.hero.body;
-      }
-    }
-    const rate = wins / games;
-    console.log(
-      `bot: won ${wins} of ${games} (${Math.round(rate * 100)}%), ${(turns / games).toFixed(1)} turns a game, ` +
-        `${(bodyLeft / Math.max(1, wins)).toFixed(1)} body left on a win`,
-    );
+      const rate = wins / games;
+      console.log(
+        `bot, fog by ${fog}: won ${wins} of ${games} (${Math.round(rate * 100)}%), ${(turns / games).toFixed(1)} turns a game, ` +
+          `${(bodyLeft / Math.max(1, wins)).toFixed(1)} body left on a win`,
+      );
+      return rate;
+    };
     // The numbers are placeholders.  This only guards against a game nobody can win or lose.
-    expect(rate).toBeGreaterThan(0.2);
-    expect(rate).toBeLessThan(0.99);
+    for (const fog of ['sight', 'room'] as const) {
+      const rate = play(fog);
+      expect(rate).toBeGreaterThan(0.2);
+      expect(rate).toBeLessThan(0.99);
+    }
   });
 });
