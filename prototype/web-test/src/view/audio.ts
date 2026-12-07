@@ -13,11 +13,15 @@ import { CHANNEL, Music, audioUrl } from './music';
 /** The short recorded cues.  Everything else here is still made in code. */
 export type Sting = 'question' | 'alert' | 'death';
 
-/** How loud each cue plays.  PROVISIONAL: nobody has heard these in play yet. */
+/**
+ * How loud each cue plays.  Nathan, on v0.1.34: "pings are WAY too loud at the moment."  The two
+ * pings came down 12 dB (0.85 and 0.8 before).  The death cue came down 4.4 dB (1 before), which
+ * keeps it where it sat against the music before the music dropped to two thirds.
+ */
 const STING: Record<Sting, { file: string; level: number }> = {
-  question: { file: 'sting-question', level: 0.85 },
-  alert: { file: 'sting-alert', level: 0.8 },
-  death: { file: 'sting-death', level: 1 },
+  question: { file: 'sting-question', level: 0.21 },
+  alert: { file: 'sting-alert', level: 0.2 },
+  death: { file: 'sting-death', level: 0.6 },
 };
 
 /** The same cue will not start twice inside this many seconds, so three enemies noticing at once is one ping. */

@@ -604,6 +604,14 @@ Nathan, on the two short beds: "it needs to be longer.  Right now it's like 3 no
 
 Checked in a headless browser: the title fetches no exploring piece; play starts one; fifteen skips gave no piece twice running and all seven; a piece reaching its end hands over to another; a fight keeps the piece and adds the drums and bass.  Sound itself cannot be heard from here.
 
+## Changes in v0.1.35: quieter pings
+
+Nathan, on v0.1.34: "pings are WAY too loud at the moment."
+
+- The "?" ping and the "!" double ping play 12 dB lower (levels 0.21 and 0.2, from 0.85 and 0.8).  Measured: their loudest instant was about 20 dB over the exploring music's average; it is now about 8 dB over, so a ping still reads over the music without jumping out of it.
+- The death cue plays 4.4 dB lower (0.6, from 1).  That is Claudia's pick: it keeps the cue where it sat against the music before the music came down to two thirds.  The music still ducks under it.
+- The numbers are `STING` in `src/view/audio.ts`.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.
