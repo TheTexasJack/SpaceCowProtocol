@@ -305,7 +305,7 @@ Patrols and being engaged:
 * "On the noticed, I say, one turn.  You got 1 turn to back up.  That means stepping into view accidentally gives you a single moment to respond.  Get into the shadows next turn or you are engaged."
 * The order of the marks: "You step into view, the enemies go ?, you back up."  A "?" is noticed.  A "!" is engaged.
 * Searching also shows a "?".  "Searching ?.  I agree."
-* With nowhere to go, there is no warning.  "We can even assume if they are 2 squares away from any shade, it's an immediate ! because we know they can't get there."
+* With nowhere to go, there is no warning.  "We can even assume if they are 2 squares away from any shade, it's an immediate ! because we know they can't get there."  Confirmed by Nathan: the 2 squares are measured from the hero to the nearest shade.
 * Each hero gets a sight range.  "This also implies that we need to give each hero a sight range.  A bonus for scout types.  And for goggles or similar gear."
 * What it opens up later: "moving troops around, allowing for some more stealth or timed actions."
 * The handoff between the two is crisp.  "Handoff is crisp, agreed."
