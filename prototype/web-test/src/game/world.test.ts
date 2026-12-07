@@ -148,11 +148,13 @@ describe('the web test level', () => {
     expect(world.unknowns()).toHaveLength(0);
   });
 
-  test('the first look finds two Drones, and the one behind the lockers stays hidden and asleep', () => {
+  test('the first look finds two Drones, and the one behind the lockers stays hidden, and nobody has noticed the hero', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     const found = world.start().filter((event) => event.type === 'discover');
     expect(found).toHaveLength(2);
-    expect(world.actors.filter((a) => a.type === 'monster' && a.awake)).toHaveLength(2);
+    // Seeing them starts nothing.  Nathan: "LOS does not mean immediately engaged."
+    expect(world.actors.filter((a) => a.type === 'monster' && a.mood !== 'calm')).toHaveLength(0);
+    expect(world.engaged).toBe(false);
   });
 
   test('an unseen enemy in the hero\'s room is an unknown, and it turns into its own card when seen', () => {
@@ -170,7 +172,7 @@ describe('the web test level', () => {
     // An unknown is no target.
     const pistol = world.hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
     expect(world.validTargets(world.hero, pistol.uid)).not.toContain(hidden.id);
-    expect(hidden.awake).toBe(false);
+    expect(hidden.mood).toBe('calm');
 
     // A quiet room for the walk to the door.  A dead unknown gives its card back unturned.
     drones.forEach((a) => (a.alive = false));
@@ -315,10 +317,13 @@ describe('the web test level', () => {
     world.hero.y = 10;
     drone.x = 7;
     drone.y = 5;
+    // It is in the fight already, so it answers each step.
+    drone.mood = 'engaged';
     const events = world.step(world.hero, 1, -1);
     expect(world.turn).toBe(1);
     expect([world.hero.x, world.hero.y]).toEqual([3, 9]);
-    const moved = events.filter((event) => event.type === 'move');
+    // The hero and the Drone.  The Troopers behind the door walk on too, and are not counted.
+    const moved = events.filter((event) => event.type === 'move' && (event.actor === world.hero.id || event.actor === drone.id));
     expect(moved).toHaveLength(2);
     expect([drone.x, drone.y]).toEqual([6, 6]);
   });
@@ -430,6 +435,195 @@ describe('the web test level', () => {
     expect(hero.hand).toContain(pistol);
   });
 
+  // --- WO-002, step 4: noticed, engaged, and the tick -----------------------------------------
+
+  /** A corridor with the door open, the room cleared, and the hero put where the test wants. */
+  function corridor(heroX: number, heroY: number): { world: World; near: Actor; far: Actor } {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    world.grid.doors[0].open = true;
+    world.actors.filter((a) => a.monster?.id === 'grey-drone').forEach((a) => (a.alive = false));
+    world.hero.x = heroX;
+    world.hero.y = heroY;
+    const [near, far] = world.actors.filter((a) => a.monster?.id === 'grey-trooper');
+    return { world, near, far };
+  }
+
+  test('outside a fight, a hero\'s step moves no enemy, and the tick walks the patrol', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const [near, far] = world.actors.filter((a) => a.monster?.id === 'grey-trooper');
+    const spots = (): number[] => [near.x, near.y, far.x, far.y];
+    const before = spots();
+    // Steps and waits in the room, far from every Drone.
+    world.step(world.hero, -1, 0);
+    world.wait(world.hero);
+    expect(spots()).toEqual(before);
+    expect(world.actors.every((a) => a.type === 'hero' || (a.x === a.home.x && a.y === a.home.y))).toBe(true);
+
+    // The patrol walks in the fog, behind a closed door, one step a tick.
+    const tick = world.tick();
+    expect(tick.filter((event) => event.type === 'move')).toHaveLength(2);
+    expect(world.ticks).toBe(1);
+    // Nine ticks take both to the far end of their route, and nine more bring them back.
+    for (let i = 1; i < 9; i += 1) {
+      world.tick();
+    }
+    expect([near.x, near.y]).toEqual([3, 2]);
+    expect([far.x, far.y]).toEqual([5, 2]);
+    for (let i = 0; i < 9; i += 1) {
+      world.tick();
+    }
+    expect([near.x, near.y]).toEqual([12, 2]);
+    expect([far.x, far.y]).toEqual([14, 2]);
+    expect(world.engaged).toBe(false);
+    // The Drones have no route.  They stand where they are.
+    expect(world.actors.filter((a) => a.monster?.id === 'grey-drone').every((a) => a.x === a.home.x && a.y === a.home.y)).toBe(true);
+  });
+
+  test('step into view and it is a "?", step back out in one turn and nobody comes', () => {
+    // The hero stands in the doorway.  The Troopers stand east, out of the line.
+    const { world, near, far } = corridor(6, 4);
+    near.x = 9;
+    near.y = 2;
+    far.x = 11;
+    far.y = 2;
+    near.route = far.route = null;
+    near.home = { x: 9, y: 2 };
+    far.home = { x: 11, y: 2 };
+    world.wait(world.hero);
+    expect(near.mood).toBe('calm');
+
+    // Out past the door: the near Trooper sees the hero.  The corner is one step back, so it is a "?".
+    const out = world.step(world.hero, 0, -1);
+    expect(out.filter((event) => event.type === 'mark')).toEqual([{ type: 'mark', actor: near.id, mark: '?' }]);
+    expect(world.engaged).toBe(false);
+    expect(out.some((event) => event.type === 'attack')).toBe(false);
+    // A patrol stops once it sees the player.
+    near.route = [{ x: 3, y: 2 }];
+    world.tick();
+    expect([near.x, near.y]).toEqual([9, 2]);
+    near.route = null;
+
+    // Back behind the corner, on the next turn.
+    const back = world.step(world.hero, 0, 1);
+    expect(back.filter((event) => event.type === 'mark')).toEqual([{ type: 'mark', actor: near.id, mark: null }]);
+    expect([near.mood, far.mood]).toEqual(['calm', 'calm']);
+    expect(world.engaged).toBe(false);
+  });
+
+  test('stay in view for a turn and it is a "!": engaged, and the fight is step by step', () => {
+    const { world, near, far } = corridor(6, 4);
+    near.x = 9;
+    near.y = 2;
+    far.x = 11;
+    far.y = 2;
+    near.route = far.route = null;
+    world.step(world.hero, 0, -1);
+    expect(near.mood).toBe('noticed');
+
+    const stay = world.wait(world.hero);
+    // The near one goes to "!", and the far one sees it go and joins.
+    expect(stay.filter((event) => event.type === 'mark').map((event) => (event.type === 'mark' ? event.mark : ''))).toEqual(['!', '!']);
+    expect(stay.filter((event) => event.type === 'engaged')).toEqual([{ type: 'engaged', on: true }]);
+    expect(world.engaged).toBe(true);
+    // Going to "!" was their move.  Nobody has fired yet.
+    expect(stay.some((event) => event.type === 'attack')).toBe(false);
+    // The tick does nothing in a fight.
+    expect(world.tick()).toEqual([]);
+    // From here the enemies answer every move the hero makes.
+    const next = world.wait(world.hero);
+    expect(next.filter((event) => event.type === 'attack' && event.attacker !== world.hero.id).length).toBeGreaterThan(0);
+  });
+
+  test('a noticed hero who takes no turn is engaged when the notice runs out', () => {
+    const { world, near, far } = corridor(6, 4);
+    near.x = 9;
+    near.y = 2;
+    far.alive = false;
+    near.route = null;
+    world.step(world.hero, 0, -1);
+    expect(near.mood).toBe('noticed');
+    world.tick();
+    world.tick();
+    expect(near.mood).toBe('noticed');
+    world.tick();
+    expect(near.mood).toBe('engaged');
+  });
+
+  test('with no way out of sight in one step, it is a "!" at once', () => {
+    // The middle of the corridor, with a Trooper looking down it.  No cell next to the hero is hidden.
+    const { world, near, far } = corridor(4, 2);
+    far.alive = false;
+    near.route = null;
+    near.x = 12;
+    near.y = 2;
+    world.wait(world.hero);
+    expect(near.mood).toBe('calm');
+    near.x = 8;
+    const seen = world.wait(world.hero);
+    expect(seen.filter((event) => event.type === 'mark')).toEqual([{ type: 'mark', actor: near.id, mark: '!' }]);
+    expect(world.engaged).toBe(true);
+  });
+
+  test('the hero sees farther than a Trooper, and can watch the patrol without being noticed', () => {
+    const { world, near, far } = corridor(3, 2);
+    near.x = 11;
+    near.y = 2;
+    far.x = 12;
+    far.y = 2;
+    near.route = far.route = null;
+    const events = world.wait(world.hero);
+    expect(events.filter((event) => event.type === 'discover')).toHaveLength(2);
+    expect([near.mood, far.mood]).toEqual(['calm', 'calm']);
+    expect(world.engaged).toBe(false);
+  });
+
+  test('a shot starts the fight, and a Trooper who sees it joins', () => {
+    const { world, near, far } = corridor(4, 2);
+    near.x = 10;
+    near.y = 2;
+    far.x = 12;
+    far.y = 2;
+    near.route = far.route = null;
+    world.wait(world.hero);
+    expect(world.engaged).toBe(false);
+    const pistol = world.hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
+    world.useCard(world.hero, pistol.uid, near.id);
+    expect(world.engaged).toBe(true);
+    expect(far.mood).toBe('engaged');
+  });
+
+  test('when the fight breaks off, the enemies search with a "?", then walk back to their spots', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    others.forEach((a) => (a.alive = false));
+    // The Drone has chased the hero to the far corner of the room.
+    drone.mood = 'engaged';
+    drone.x = 4;
+    drone.y = 9;
+    // The hero is gone from its sight, as after a teleport.
+    world.hero.x = 9;
+    world.hero.y = 11;
+    const broke = world.breakOff();
+    expect(broke.filter((event) => event.type === 'mark')).toEqual([{ type: 'mark', actor: drone.id, mark: '?' }]);
+    expect(world.engaged).toBe(false);
+    expect(drone.mood as string).toBe('searching');
+    // It hangs for a moment.
+    world.tick();
+    expect([drone.x, drone.y]).toEqual([4, 9]);
+    world.tick();
+    expect(drone.mood as string).toBe('returning');
+    // And walks home, a step a tick.
+    for (let i = 0; i < 12 && (drone.mood as string) !== 'calm'; i += 1) {
+      world.tick();
+    }
+    expect([drone.x, drone.y]).toEqual([drone.home.x, drone.home.y]);
+    expect(drone.mood as string).toBe('calm');
+    expect(world.engaged).toBe(false);
+  });
+
   test('a bot can play 400 games to the end, under each fog rule', () => {
     const games = 400;
     const play = (fog: FogMode): number => {
@@ -441,6 +635,10 @@ describe('the web test level', () => {
         world.start();
         for (let i = 0; i < 500 && !world.over; i += 1) {
           botTurn(world);
+          // Outside a fight the clock runs on its own.  The bot gets three moves to a tick.
+          if (i % 3 === 2) {
+            world.tick();
+          }
         }
         expect(world.over, `seed ${seed} did not finish with fog by ${fog}`).not.toBeNull();
         turns += world.turn;

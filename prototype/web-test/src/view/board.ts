@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import type { LightDef } from '../data/types';
 import type { Door } from '../game/grid';
-import type { Actor, World } from '../game/world';
+import type { Actor, Mark, World } from '../game/world';
 import { RAT_FRAME } from './art';
 import type { Sound } from './audio';
 import { BOARD, CELL, COLOR, CSS, FONT_DISPLAY, KIT_SCALE, STEP_MS } from './theme';
@@ -43,6 +43,10 @@ interface Token {
   root: Phaser.GameObjects.Container;
   head: Phaser.GameObjects.Image;
   pips: Phaser.GameObjects.Graphics;
+  /** The "?" or "!" over an enemy's head, when it wears one. */
+  mark: Phaser.GameObjects.Text | null;
+  /** False while the token is faded out: an enemy out of the hero's view that is not in the fight. */
+  shown: boolean;
 }
 
 interface DoorView {
@@ -515,12 +519,65 @@ export class BoardView {
     const pips = scene.add.graphics();
     const root = scene.add.container(at.x, at.y, [shadow, disc, head, ring, pips]);
     this.layers.tokens.add(root);
-    const token: Token = { actor, cx: x, cy: y, root, head, pips };
+    const token: Token = { actor, cx: x, cy: y, root, head, pips, mark: null, shown: true };
     this.tokens.set(actor.id, token);
     this.setPips(actor.id, actor.body);
+    this.setMark(actor.id, this.world.markOf(actor), false);
     if (animate) {
       root.setScale(0.2).setAlpha(0);
       scene.tweens.add({ targets: root, scale: 1, alpha: 1, duration: 220, ease: 'Back.easeOut' });
+    }
+  }
+
+  /**
+   * The mark over an enemy's head.  "?" when it has noticed the hero or is searching, "!" when
+   * it is engaged.  Drawn in code.  It pops in once and stays still: nothing here blinks.
+   */
+  setMark(id: number, mark: Mark, animate = true): void {
+    const token = this.tokens.get(id);
+    if (!token) {
+      return;
+    }
+    token.mark?.destroy();
+    token.mark = null;
+    if (mark) {
+      const text = this.scene.add
+        .text(CELL * 0.3, -CELL * 0.42, mark, {
+          fontFamily: FONT_DISPLAY,
+          fontSize: '40px',
+          color: mark === '!' ? CSS.ruby : CSS.mustard,
+          stroke: '#05070c',
+          strokeThickness: 7,
+        })
+        .setOrigin(0.5);
+      token.root.add(text);
+      token.mark = text;
+      if (animate) {
+        text.setScale(0.2);
+        this.scene.tweens.add({ targets: text, scale: 1, duration: 200, ease: 'Back.easeOut' });
+      }
+    }
+    this.syncTokens();
+  }
+
+  /**
+   * Fades each enemy in or out.  An enemy shows while it stands in the hero's view, or while it
+   * is in the fight.  One that walks its route out of view is not shown: patrols move on their
+   * own in the fog and in the shade.  PROVISIONAL reading, Claudia's.
+   */
+  syncTokens(): void {
+    const { world } = this;
+    for (const token of this.tokens.values()) {
+      const { actor } = token;
+      if (actor.type !== 'monster' || !actor.alive) {
+        continue;
+      }
+      const want = world.visible[world.grid.index(actor.x, actor.y)] === 1 || actor.mood === 'engaged';
+      if (want === token.shown) {
+        continue;
+      }
+      token.shown = want;
+      this.scene.tweens.add({ targets: token.root, alpha: want ? 1 : 0, duration: 220, ease: 'Sine.easeInOut' });
     }
   }
 
@@ -643,9 +700,11 @@ export class BoardView {
         const at = this.cellCenter(actor.x, actor.y);
         this.scene.tweens.killTweensOf(token.root);
         token.root.setPosition(at.x, at.y).setScale(1).setAlpha(1);
+        token.shown = true;
         token.cx = actor.x;
         token.cy = actor.y;
         this.setPips(actor.id, actor.body);
+        this.setMark(actor.id, this.world.markOf(actor), false);
       }
     }
     const seen: number[] = [];
@@ -782,6 +841,7 @@ export class BoardView {
    * With whole-room fog, the test switch, there is no shade at all.
    */
   syncShade(instant = false): void {
+    this.syncTokens();
     const { world } = this;
     const { grid } = world;
     const on = world.fog === 'sight';

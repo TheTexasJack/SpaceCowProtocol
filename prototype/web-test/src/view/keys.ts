@@ -49,6 +49,7 @@ export const RESERVED: Record<string, string> = {
   KeyF: 'the fog switch',
   KeyM: 'sound on or off',
   KeyR: 'restart',
+  KeyB: 'the break-off test switch',
   KeyK: 'this screen',
   KeyX: 'the view of what blocks shots',
   Digit8: 'the diagonals switch',

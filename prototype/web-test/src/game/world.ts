@@ -42,6 +42,43 @@ export type FogMode = 'room' | 'sight';
  */
 export const DEFAULT_FOG: FogMode = 'sight';
 
+/*
+ * Noticed, engaged, and the tick (WO-002, step 4).  The rules are Nathan's, 2026-12-07.  Every
+ * number below is a PLACEHOLDER for the balance pass.
+ */
+
+/**
+ * How long one tick lasts on the clock, outside a fight.  Nathan: "We should set a universal
+ * tick.  Like once a second.  That'll control every movement and speed of anything outside of
+ * combat."  The screen calls `tick()` this often while the hero is not engaged.
+ */
+export const TICK_MS = 1000;
+
+/** A patrol takes one step every this many ticks.  PLACEHOLDER. */
+export const PATROL_TICKS_PER_STEP = 1;
+
+/**
+ * A noticed hero who does nothing at all is engaged after this many ticks.  Nathan gave the hero
+ * one turn to back out of view.  The count is for a hero who takes no turn.  PLACEHOLDER, and
+ * Claudia's addition.
+ */
+export const NOTICE_TICKS = 3;
+
+/** How long an enemy looks around after a fight breaks off, before it heads back.  The default of 2. */
+export const SEARCH_TICKS = 2;
+
+/**
+ * What an enemy is doing about the hero.
+ *   'calm'       At its spot, or walking its route.
+ *   'noticed'    It has seen the hero and stopped.  It shows a "?".
+ *   'engaged'    It is seeking and attacking the hero.  It shows a "!".
+ *   'searching'  The fight broke off.  It looks around for a moment and shows a "?".
+ *   'returning'  It walks back to its spot.
+ */
+export type Mood = 'calm' | 'noticed' | 'engaged' | 'searching' | 'returning';
+
+export type Mark = '?' | '!' | null;
+
 /** One gear card in a hero's stack. */
 export interface Card {
   uid: number;
@@ -61,8 +98,17 @@ export interface Actor {
   body: number;
   maxBody: number;
   alive: boolean;
-  /** Monsters sleep until a hero can see them: until their room shows, or until they are in line of sight. */
-  awake: boolean;
+  /** What a monster is doing about the hero.  A hero is always 'calm'. */
+  mood: Mood;
+  /** Ticks spent in the mood it is in.  Counts toward the end of a notice or a search. */
+  moodTicks: number;
+  /** True on the tick it went to "!".  That is its move for the tick. */
+  fresh: boolean;
+  /** Where it stands when nothing is going on. */
+  home: { x: number; y: number };
+  /** The points it walks between, and which one it is heading for.  Null for one that stands still. */
+  route: { x: number; y: number }[] | null;
+  leg: number;
   /** True once a hero has seen it.  Heroes are always discovered. */
   discovered: boolean;
   /**
@@ -116,6 +162,10 @@ export type GameEvent =
   | { type: 'card-gained'; actor: number; card: Card; prop: number }
   | { type: 'prop-opened'; prop: number }
   | { type: 'turn'; turn: number }
+  /** An enemy's mark changes: "?" noticed or searching, "!" engaged, null for none. */
+  | { type: 'mark'; actor: number; mark: Mark }
+  /** The hero becomes engaged, or stops being engaged.  Steps take over from the tick, or hand back. */
+  | { type: 'engaged'; on: boolean }
   | { type: 'pot-shot'; actor: number; card: number; via: string; what: string; attackRolls: number[]; hitOn: number; hits: number }
   | { type: 'over'; result: 'won' | 'lost' };
 
@@ -132,6 +182,10 @@ export class World {
   /** Cells a hero can see right now. */
   visible: Uint8Array;
   turn = 0;
+  /** Ticks of the clock so far, outside a fight. */
+  ticks = 0;
+  /** What the last batch of events told the screen about being engaged. */
+  private engagedTold = false;
   over: 'won' | 'lost' | null = null;
   /** Diagonal steps are on, for the hero and for every enemy.  Four-way is a switch for testing. */
   eightWay = true;
@@ -171,7 +225,12 @@ export class World {
         body: def.body,
         maxBody: def.body,
         alive: true,
-        awake: true,
+        mood: 'calm',
+        moodTicks: 0,
+        fresh: false,
+        home: { x: level.heroStart.x + i, y: level.heroStart.y },
+        route: null,
+        leg: 0,
         discovered: true,
         unknown: false,
         hand: def.startGear.map((gearId) => this.makeCard(gearId)),
@@ -198,7 +257,12 @@ export class World {
         body: def.body,
         maxBody: def.body,
         alive: true,
-        awake: false,
+        mood: 'calm',
+        moodTicks: 0,
+        fresh: false,
+        home: { x: spawn.x, y: spawn.y },
+        route: spawn.patrol && spawn.patrol.length > 0 ? spawn.patrol.map((point) => ({ ...point })) : null,
+        leg: 0,
         discovered: false,
         unknown: false,
         hand: [],
@@ -238,6 +302,25 @@ export class World {
    */
   unknowns(): Actor[] {
     return this.actors.filter((actor) => actor.unknown);
+  }
+
+  /**
+   * Nathan: engaged is when "an enemy is actively seeking and attacking a player."  While this is
+   * true the game is step by step.  While it is false the tick drives everything but the hero.
+   */
+  get engaged(): boolean {
+    return this.actors.some((a) => a.alive && a.type === 'monster' && a.mood === 'engaged');
+  }
+
+  /** The mark an enemy wears. */
+  markOf(actor: Actor): Mark {
+    return actor.mood === 'engaged' ? '!' : actor.mood === 'noticed' || actor.mood === 'searching' ? '?' : null;
+  }
+
+  /** True when this monster can see a cell from where it stands: inside its sight range, with a clear line. */
+  private monsterSees(monster: Actor, x: number, y: number): boolean {
+    const sight = (monster.monster as MonsterDef).sight;
+    return Math.hypot(monster.x - x, monster.y - y) <= sight + 0.5 && this.grid.sees(monster.x, monster.y, x, y);
   }
 
   monstersLeft(): number {
@@ -331,6 +414,7 @@ export class World {
   start(): GameEvent[] {
     this.events = [];
     this.look();
+    this.perceive(false);
     return this.flush();
   }
 
@@ -370,6 +454,47 @@ export class World {
     }
     // A look under the new rule finds anything it shows that the old rule kept hidden.
     this.look();
+    return this.flush();
+  }
+
+  /**
+   * One tick of the universal clock.  The screen calls this about once a second while the hero is
+   * not engaged.  Patrols walk, a search runs down, and whoever comes into view is found.  It does
+   * nothing in a fight: there, every move the hero makes is the tick.
+   */
+  tick(): GameEvent[] {
+    this.events = [];
+    if (this.over || this.engaged) {
+      return [];
+    }
+    this.ticks += 1;
+    for (const monster of this.actors) {
+      if (monster.type === 'monster' && monster.alive) {
+        this.idle(monster);
+      }
+    }
+    this.look();
+    this.perceive(false);
+    return this.flush();
+  }
+
+  /**
+   * The fight breaks off.  Every engaged enemy looks around for a moment, then heads back to its
+   * spot or its route.  Nathan: enemies "hang for a moment and return to their respective spot."
+   * A teleporter will call this, and so will sleeping the only enemy and running.  Until those
+   * exist, a test key calls it.  An enemy that still has the hero in view picks the fight back up.
+   */
+  breakOff(): GameEvent[] {
+    this.events = [];
+    if (this.over || !this.engaged) {
+      return [];
+    }
+    for (const monster of this.actors) {
+      if (monster.alive && monster.mood === 'engaged') {
+        this.setMood(monster, 'searching');
+      }
+    }
+    this.log('The fight breaks off.  The enemies look around.', 'system');
     return this.flush();
   }
 
@@ -506,7 +631,11 @@ export class World {
 
   // --- What happens after a hero acts -------------------------------------------------------
 
-  /** The enemies answer.  `moves` is how many moves the hero's action cost: one, unless DIAGONAL_COST says more. */
+  /**
+   * What follows a hero's action.  `moves` is how many moves it cost: one, unless DIAGONAL_COST
+   * says more.  In a fight the enemies answer, step by step.  Out of one, nobody answers: the
+   * tick moves the enemies, and the hero's step only decides who has seen whom.
+   */
   private endTurn(moves = 1): GameEvent[] {
     for (let i = 0; i < moves && !this.over; i += 1) {
       this.look();
@@ -514,7 +643,15 @@ export class World {
         this.finish('won');
         break;
       }
-      this.hordeTurn();
+      this.perceive(true);
+      if (this.engaged) {
+        this.hordeTurn();
+        if (!this.over) {
+          // The enemies moved.  One may have walked into view, or into sight of the hero.
+          this.look();
+          this.perceive(false);
+        }
+      }
       this.turn += 1;
       this.events.push({ type: 'turn', turn: this.turn });
     }
@@ -540,7 +677,7 @@ export class World {
       }
       const views: Record<FogMode, Uint8Array> = {
         room: this.roomAround(hero.x, hero.y),
-        sight: this.grid.visibleFrom(hero.x, hero.y),
+        sight: this.grid.visibleFrom(hero.x, hero.y, (hero.hero as HeroDef).sight),
       };
       const sight = views[this.fog];
       const other: FogMode = this.fog === 'room' ? 'sight' : 'room';
@@ -575,25 +712,7 @@ export class World {
       if (actor.type !== 'monster' || !actor.alive || !visible[this.grid.index(actor.x, actor.y)]) {
         continue;
       }
-      const def = actor.monster as MonsterDef;
-      if (!actor.discovered) {
-        const newKind = this.kindCount(def.id) === 0;
-        const wasUnknown = actor.unknown;
-        actor.discovered = true;
-        actor.unknown = false;
-        this.events.push({
-          type: 'discover',
-          actor: actor.id,
-          kind: def.id,
-          x: actor.x,
-          y: actor.y,
-          newKind,
-          count: this.kindCount(def.id),
-          wasUnknown,
-        });
-        this.log(`A ${def.name} comes into view.`, 'info');
-      }
-      actor.awake = true;
+      this.discover(actor);
     }
 
     // Who else is in the room.  The room is every cell a hero could walk to without opening a
@@ -618,6 +737,180 @@ export class World {
     }
   }
 
+  /** The crew lays eyes on an enemy for the first time.  Its card joins the row. */
+  private discover(actor: Actor): void {
+    if (actor.discovered) {
+      return;
+    }
+    const def = actor.monster as MonsterDef;
+    const newKind = this.kindCount(def.id) === 0;
+    const wasUnknown = actor.unknown;
+    actor.discovered = true;
+    actor.unknown = false;
+    this.events.push({
+      type: 'discover',
+      actor: actor.id,
+      kind: def.id,
+      x: actor.x,
+      y: actor.y,
+      newKind,
+      count: this.kindCount(def.id),
+      wasUnknown,
+    });
+    this.log(`A ${def.name} comes into view.`, 'info');
+  }
+
+  // --- Noticed and engaged ------------------------------------------------------------------
+
+  private setMood(monster: Actor, mood: Mood): void {
+    if (monster.mood === mood) {
+      return;
+    }
+    const before = this.markOf(monster);
+    monster.mood = mood;
+    monster.moodTicks = 0;
+    const after = this.markOf(monster);
+    if (after !== before) {
+      this.events.push({ type: 'mark', actor: monster.id, mark: after });
+    }
+  }
+
+  /**
+   * An enemy goes to "!".  Any other enemy that can see it go joins in: PLACEHOLDER, Claudia's
+   * addition, so a patrol answers as a patrol.  `fresh` makes the "!" its move for this tick.
+   */
+  private alert(monster: Actor, fresh: boolean): void {
+    if (!monster.alive || monster.mood === 'engaged') {
+      return;
+    }
+    // An enemy the crew has not seen gives itself away.
+    this.discover(monster);
+    this.setMood(monster, 'engaged');
+    monster.fresh = fresh;
+    for (const other of this.actors) {
+      if (other.type === 'monster' && other.alive && other.mood !== 'engaged' && this.monsterSees(other, monster.x, monster.y)) {
+        this.alert(other, true);
+      }
+    }
+  }
+
+  /**
+   * True when the hero can step out of view of every enemy in `watchers` in one move.  Nathan:
+   * "if they are 2 squares away from any shade, it's an immediate ! because we know they can't
+   * get there."  This asks the same question of the board itself: is there a cell one step away
+   * that none of them can see.  PROVISIONAL reading, Claudia's.
+   */
+  private canSlipAway(hero: Actor, watchers: Actor[]): boolean {
+    for (const [dx, dy] of this.eightWay ? STEPS_8 : STEPS_4) {
+      const x = hero.x + dx;
+      const y = hero.y + dy;
+      if (!this.grid.walkable(x, y) || this.actorAt(x, y)) {
+        continue;
+      }
+      if (watchers.every((monster) => !this.monsterSees(monster, x, y))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Who has seen the hero.  Nathan: "You step into view, the enemies go ?, you back up."  "You
+   * got 1 turn to back up ... Get into the shadows next turn or you are engaged."  `heroActed`
+   * is true when the hero has just taken a turn: that turn was the one to back up with.
+   */
+  private perceive(heroActed: boolean): void {
+    const hero = this.hero;
+    if (this.over || !hero.alive) {
+      return;
+    }
+    const monsters = this.actors.filter((a) => a.type === 'monster' && a.alive);
+    const watchers = monsters.filter((monster) => this.monsterSees(monster, hero.x, hero.y));
+    const cornered = watchers.length > 0 && !this.canSlipAway(hero, watchers);
+    for (const monster of monsters) {
+      const sees = watchers.includes(monster);
+      if (monster.mood === 'engaged') {
+        continue;
+      }
+      if (monster.mood === 'noticed') {
+        if (!sees) {
+          // The hero got out of view in time.  It goes back to what it was doing.
+          this.setMood(monster, this.atRest(monster) ? 'calm' : 'returning');
+          this.log(`The ${monster.name} loses sight of ${hero.name}.`, 'info');
+        } else if (heroActed || monster.moodTicks >= NOTICE_TICKS) {
+          this.log(`The ${monster.name} has ${hero.name}!`, 'bad');
+          this.alert(monster, true);
+        }
+        continue;
+      }
+      if (!sees) {
+        continue;
+      }
+      if (cornered) {
+        this.log(`The ${monster.name} spots ${hero.name} in the open!`, 'bad');
+        this.alert(monster, true);
+      } else {
+        this.setMood(monster, 'noticed');
+        this.log(`The ${monster.name} notices something.  One move to get out of its sight.`, 'info');
+      }
+    }
+  }
+
+  /** True when a calm monster has nowhere to walk back to: it has a route, or it is on its spot. */
+  private atRest(monster: Actor): boolean {
+    return monster.route !== null || (monster.x === monster.home.x && monster.y === monster.home.y);
+  }
+
+  /** What an enemy that is not in the fight does with one tick. */
+  private idle(monster: Actor): void {
+    monster.moodTicks += 1;
+    switch (monster.mood) {
+      case 'noticed':
+        // Nathan: "Patrols stop once they see the player."
+        return;
+      case 'searching':
+        if (monster.moodTicks >= SEARCH_TICKS) {
+          this.setMood(monster, this.atRest(monster) ? 'calm' : 'returning');
+        }
+        return;
+      case 'returning': {
+        this.walk(monster, monster.home.x, monster.home.y);
+        if (monster.x === monster.home.x && monster.y === monster.home.y) {
+          this.setMood(monster, 'calm');
+        }
+        return;
+      }
+      case 'calm': {
+        if (!monster.route || monster.moodTicks % PATROL_TICKS_PER_STEP !== 0) {
+          return;
+        }
+        let point = monster.route[monster.leg];
+        if (monster.x === point.x && monster.y === point.y) {
+          monster.leg = (monster.leg + 1) % monster.route.length;
+          point = monster.route[monster.leg];
+        }
+        this.walk(monster, point.x, point.y);
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  /** One step of the shortest walk to a cell.  When someone stands in the way, it waits. */
+  private walk(monster: Actor, x: number, y: number): void {
+    if (monster.x === x && monster.y === y) {
+      return;
+    }
+    const goal = (cx: number, cy: number): boolean => cx === x && cy === y;
+    const next = this.search(monster, goal, true) ?? this.search(monster, goal, false);
+    if (next) {
+      this.events.push({ type: 'move', actor: monster.id, fromX: monster.x, fromY: monster.y, toX: next.x, toY: next.y });
+      monster.x = next.x;
+      monster.y = next.y;
+    }
+  }
+
   /** Every cell of the room a hero stands in: the floor up to its closed doors, and the walls around it. */
   private roomAround(x: number, y: number): Uint8Array {
     const { grid } = this;
@@ -638,13 +931,25 @@ export class World {
     return out;
   }
 
-  /** Every awake enemy takes one action: attack if it can, otherwise close in. */
+  /**
+   * One step of a fight.  Every engaged enemy takes one action: attack if it can, otherwise
+   * close in.  The rest spend it as a tick: a patrol that has not joined walks on.
+   */
   private hordeTurn(): void {
     for (const monster of this.actors) {
       if (this.over) {
         return;
       }
-      if (monster.type !== 'monster' || !monster.alive || !monster.awake) {
+      if (monster.type !== 'monster' || !monster.alive) {
+        continue;
+      }
+      if (monster.fresh) {
+        // Going to "!" was its move.
+        monster.fresh = false;
+        continue;
+      }
+      if (monster.mood !== 'engaged') {
+        this.idle(monster);
         continue;
       }
       const def = monster.monster as MonsterDef;
@@ -686,10 +991,11 @@ export class World {
    * It walks around other actors.  When they block every way, it lines up behind them.
    */
   private stepToward(monster: Actor, target: Actor, reach: number): { x: number; y: number } | null {
-    return this.search(monster, target, reach, true) ?? this.search(monster, target, reach, false);
+    const goal = (x: number, y: number): boolean => this.inReach(x, y, target.x, target.y, reach);
+    return this.search(monster, goal, true) ?? this.search(monster, goal, false);
   }
 
-  private search(monster: Actor, target: Actor, reach: number, aroundActors: boolean): { x: number; y: number } | null {
+  private search(monster: Actor, goal: (x: number, y: number) => boolean, aroundActors: boolean): { x: number; y: number } | null {
     const { grid } = this;
     const steps = this.eightWay ? STEPS_8 : STEPS_4;
     const from = new Int32Array(grid.width * grid.height).fill(-1);
@@ -700,7 +1006,7 @@ export class World {
       const cell = queue.shift() as number;
       const cx = grid.xOf(cell);
       const cy = grid.yOf(cell);
-      if (cell !== start && this.inReach(cx, cy, target.x, target.y, reach)) {
+      if (cell !== start && goal(cx, cy)) {
         // Walk back to the first step.
         let step = cell;
         while (from[step] !== start) {
@@ -742,7 +1048,6 @@ export class World {
     const blocks = Math.min(hits, defendRolls.filter((n) => n >= blockOn).length);
     const damage = hits - blocks;
     target.body = Math.max(0, target.body - damage);
-    target.awake = true;
     const killed = target.body === 0;
 
     this.events.push({
@@ -777,8 +1082,21 @@ export class World {
       }
     }
 
+    if (!killed && target.type === 'monster') {
+      // Being attacked is being engaged.  It answers on this same step.
+      this.alert(target, false);
+    }
+
     if (killed) {
       target.alive = false;
+      if (target.type === 'monster') {
+        // A shot that drops one in plain sight of another starts the fight with the other.
+        for (const other of this.actors) {
+          if (other.type === 'monster' && other.alive && other.mood !== 'engaged' && this.monsterSees(other, target.x, target.y)) {
+            this.alert(other, true);
+          }
+        }
+      }
       const kind = target.monster ? target.monster.id : null;
       this.events.push({ type: 'death', actor: target.id, kind, count: kind ? this.kindCount(kind) : 0 });
       this.log(`${t.charAt(0).toUpperCase()}${t.slice(1)} is down.`, 'death');
@@ -811,6 +1129,12 @@ export class World {
   }
 
   private flush(): GameEvent[] {
+    const engaged = !this.over && this.engaged;
+    if (engaged !== this.engagedTold) {
+      this.engagedTold = engaged;
+      this.events.push({ type: 'engaged', on: engaged });
+      this.log(engaged ? 'Engaged.  The fight goes step by step.' : 'No longer engaged.', engaged ? 'bad' : 'good');
+    }
     const out = this.events;
     this.events = [];
     return out;

@@ -34,8 +34,10 @@ export const WEB_TEST: LevelDef = {
     { kind: 'grey-drone', x: 8, y: 5 },
     { kind: 'grey-drone', x: 5, y: 6 },
     { kind: 'grey-drone', x: 9, y: 8 },
-    { kind: 'grey-trooper', x: 12, y: 1 },
-    { kind: 'grey-trooper', x: 14, y: 2 },
+    // The two Troopers walk the corridor as a pair, end to end and back.  The route is a
+    // PLACEHOLDER (WO-002, step 4).  One lap takes 18 ticks.
+    { kind: 'grey-trooper', x: 12, y: 1, patrol: [{ x: 3, y: 2 }, { x: 12, y: 2 }] },
+    { kind: 'grey-trooper', x: 14, y: 2, patrol: [{ x: 5, y: 2 }, { x: 14, y: 2 }] },
   ],
   props: [
     // The tube station the dive starts from.

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { WEB_TEST } from '../data/levels';
 import type { MonsterDef } from '../data/types';
-import { DEFAULT_FOG, World, type FogMode, type GameEvent } from '../game/world';
+import { DEFAULT_FOG, TICK_MS, World, type FogMode, type GameEvent } from '../game/world';
 import { preloadArt } from './art';
 import { Sound, type Spot } from './audio';
 import { BoardView, FLOAT, RAT_TARGET } from './board';
@@ -52,6 +52,10 @@ export class GameScene extends Phaser.Scene {
   /** True while the fog switch plays out, so its reveal is the slow fade. */
   private softFog = false;
   private seed = 0;
+  /** Time since the last tick of the clock outside a fight, in milliseconds. */
+  private tickClock = 0;
+  /** The small "engaged" tag by the hero's card.  Nathan: "We should put a tiny <engaged> near the hero card." */
+  private engagedTag: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super('Game');
@@ -96,7 +100,83 @@ export class GameScene extends Phaser.Scene {
     if (this.started) {
       this.board.update(delta);
       this.hand.update(delta);
+      this.runClock(delta);
     }
+  }
+
+  /**
+   * The universal tick.  Outside a fight it comes about once a second and moves everything but
+   * the hero.  It holds still in a fight, where each of the hero's moves is the tick, and while a
+   * card or the keys screen is open.  A tick that falls due in the middle of a move waits for it.
+   */
+  private runClock(delta: number): void {
+    const { world } = this;
+    if (world.over || world.engaged || this.modal || this.keysPanel) {
+      return;
+    }
+    this.tickClock += delta;
+    if (this.tickClock < TICK_MS || this.busy) {
+      return;
+    }
+    this.tickClock = 0;
+    const events = world.tick();
+    if (events.length === 0) {
+      return;
+    }
+    // A patrol walking on must not hold up the hero's keys.  Only a tick that has something to
+    // show, such as an enemy coming into view, plays out in full.
+    const quiet = events.every((event) => event.type === 'move' || event.type === 'mark' || event.type === 'log');
+    if (quiet) {
+      this.playQuiet(events);
+    } else {
+      void this.play(events);
+    }
+  }
+
+  /** Plays a tick with nothing to stop for.  The hero can keep moving while it shows. */
+  private playQuiet(events: GameEvent[]): void {
+    const { world, board, sfx } = this;
+    for (const event of events) {
+      if (event.type === 'log') {
+        this.side.log(event.text, event.tone);
+      } else if (event.type === 'move') {
+        // Only steps the hero can see make a sound.
+        if (world.visible[world.grid.index(event.toX, event.toY)]) {
+          sfx.step({ x: event.toX, y: event.toY });
+        }
+        void board.moveToken(event.actor, event.toX, event.toY);
+      } else if (event.type === 'mark') {
+        this.showMark(event.actor, event.mark);
+      }
+    }
+    board.syncTokens();
+  }
+
+  private showMark(id: number, mark: '?' | '!' | null): void {
+    const actor = this.world.actors[id];
+    this.board.setMark(id, mark);
+    if (mark === '!') {
+      this.sfx.engaged(actor);
+      this.board.float(actor.x, actor.y - 0.5, '!', FLOAT.hurt);
+    } else if (mark === '?') {
+      this.sfx.noticed(actor);
+    }
+  }
+
+  private setEngaged(on: boolean): void {
+    this.engagedTag?.destroy();
+    this.engagedTag = null;
+    this.tickClock = 0;
+    if (!on) {
+      return;
+    }
+    const x = this.hand.heroCardSpot().x;
+    const y = VIEW_H - HAND_H - 20;
+    const plate = this.add.rectangle(0, 0, 150, 30, 0x1a0508, 0.95).setStrokeStyle(2, COLOR.ruby);
+    const label = this.add.text(0, 0, 'ENGAGED', { fontFamily: FONT_DISPLAY, fontSize: '18px', color: CSS.ruby }).setOrigin(0.5);
+    this.engagedTag = this.add.container(x, y, [plate, label]).setDepth(DEPTH.panels + 3);
+    this.engagedTag.setScale(0.3);
+    this.tweens.add({ targets: this.engagedTag, scale: 1, duration: 180, ease: 'Back.easeOut' });
   }
 
   private freshSeed(): number {
@@ -132,6 +212,9 @@ export class GameScene extends Phaser.Scene {
     this.row?.destroy();
     this.banner?.destroy();
     this.banner = null;
+    this.engagedTag?.destroy();
+    this.engagedTag = null;
+    this.tickClock = 0;
     this.side.clear();
     this.tweens.killAll();
     this.time.removeAllEvents();
@@ -302,7 +385,7 @@ export class GameScene extends Phaser.Scene {
     }
     const action = this.keys.actionFor(event.code);
     const step = action?.step ?? null;
-    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'Digit8', 'Escape'].includes(event.code);
+    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'KeyB', 'Digit8', 'Escape'].includes(event.code);
     if (!known) {
       return;
     }
@@ -342,6 +425,15 @@ export class GameScene extends Phaser.Scene {
     if (event.code === 'KeyR') {
       if (!this.busy) {
         this.newGame(this.freshSeed());
+      }
+      return;
+    }
+    if (event.code === 'KeyB') {
+      // A switch for testing.  It breaks the fight off, the way a teleporter will, so the search
+      // and the walk back can be seen before teleporters exist.  The hero stays where they are.
+      if (!this.busy && this.world.engaged) {
+        this.hand.cancel();
+        void this.play(this.world.breakOff());
       }
       return;
     }
@@ -428,6 +520,7 @@ export class GameScene extends Phaser.Scene {
       'Hold X   show what blocks shots',
       'K   change keys          8   diagonals on or off',
       'F   test switch: fog by whole room',
+      'B   test switch: break off the fight',
       'M   sound on or off          R   restart',
     ]);
   }
@@ -743,6 +836,21 @@ export class GameScene extends Phaser.Scene {
           break;
 
         case 'turn':
+          break;
+
+        case 'mark':
+          this.showMark(event.actor, event.mark);
+          if (event.mark === '!') {
+            await this.pause(160);
+          }
+          break;
+
+        case 'engaged':
+          this.setEngaged(event.on);
+          if (!event.on && !world.over) {
+            sfx.standDown();
+          }
+          this.refreshStatus();
           break;
 
         case 'over':

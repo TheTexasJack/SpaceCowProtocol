@@ -318,6 +318,28 @@ export class Sound {
     this.tone(out, { type: 'square', from: 554, to: 988, dur: 0.11, vol: 0.06, delay: 0.07 });
   }
 
+  /** An enemy has noticed something: a short rising "hm?". */
+  noticed(spot: Spot): void {
+    const out = this.bus(spot, 1);
+    if (!out) return;
+    this.tone(out, { type: 'triangle', from: 420, to: 640, dur: 0.14, vol: 0.07 });
+  }
+
+  /** An enemy goes to "!": a sharp two-note sting. */
+  engaged(spot: Spot): void {
+    const out = this.bus(spot, 1);
+    if (!out) return;
+    this.tone(out, { type: 'square', from: 880, dur: 0.07, vol: 0.07 });
+    this.tone(out, { type: 'square', from: 1320, dur: 0.16, vol: 0.07, delay: 0.08 });
+  }
+
+  /** The fight is over and the clock runs again: a soft falling note. */
+  standDown(): void {
+    const out = this.bus(null, 1);
+    if (!out) return;
+    this.tone(out, { type: 'triangle', from: 520, to: 330, dur: 0.22, vol: 0.05 });
+  }
+
   loot(spot: Spot): void {
     const out = this.bus(spot, 1);
     if (!out) return;

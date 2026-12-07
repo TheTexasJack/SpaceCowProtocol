@@ -1,7 +1,7 @@
 # WO-002: The Rules Spine
 
-**Work order version:** v0.1
-**Status:** DRAFT for Nathan's sign-off.  Nothing here is built.
+**Work order version:** v0.2
+**Status:** Signed off by Nathan on 2026-12-07: "placeholders are fine."  Step 4 was built first, at his ask, in v0.1.13.  Steps 1, 2, 3, 5, and 6 follow in order.
 **Builds on:** the web test at v0.1.12, in `prototype/web-test/`
 **Engine:** the web, Phaser 4 and TypeScript.  Set by Nathan on 2026-12-07.
 

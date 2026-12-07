@@ -17,6 +17,8 @@ export const HEROES: Record<string, HeroDef> = {
     unarmedDice: 1,
     defendDice: 2,
     blockOn: 5,
+    // PLACEHOLDER.  Longer than any Grey's, so a careful hero can watch a patrol from far off.
+    sight: 9,
     startGear: ['power-fist', 'ray-pistol', 'health-canister'],
     flavor: 'Close combat.  Hits hardest up close and soaks damage.',
   },

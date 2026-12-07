@@ -3,6 +3,7 @@ import type { MonsterDef } from './types';
 /*
  * Monsters.  The Grey Drone uses WO-001's PLACEHOLDER numbers.
  * The Grey Trooper's numbers are placeholders picked for this test.
+ * Every `sight` is a PLACEHOLDER for the balance pass (WO-002, step 4).
  */
 export const MONSTERS: Record<string, MonsterDef> = {
   'grey-drone': {
@@ -17,6 +18,7 @@ export const MONSTERS: Record<string, MonsterDef> = {
     reach: 1,
     defendDice: 1,
     blockOn: 6,
+    sight: 4,
     flavor: 'Fast, fragile, everywhere.',
   },
   'grey-trooper': {
@@ -31,6 +33,7 @@ export const MONSTERS: Record<string, MonsterDef> = {
     reach: 5,
     defendDice: 2,
     blockOn: 6,
+    sight: 6,
     flavor: 'Ray-gun line infantry.',
   },
 };

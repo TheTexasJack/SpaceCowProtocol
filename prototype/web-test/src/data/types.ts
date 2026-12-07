@@ -59,6 +59,11 @@ export interface HeroDef {
   defendDice: number;
   /** A defend die blocks on this number or higher. */
   blockOn: number;
+  /**
+   * How far the hero sees, in cells.  Nathan, 2026-12-07: "we need to give each hero a sight
+   * range.  A bonus for scout types.  And for goggles or similar gear."  The number is a PLACEHOLDER.
+   */
+  sight: number;
   /** Gear ids the hero starts with, nearest the hero first. */
   startGear: string[];
   flavor: string;
@@ -78,7 +83,18 @@ export interface MonsterDef {
   defendDice: number;
   /** A defend die blocks on this number or higher. */
   blockOn: number;
+  /** How far it sees, in cells.  A hero inside this range and in its line of sight is noticed.  PLACEHOLDER. */
+  sight: number;
   flavor: string;
+}
+
+/** One enemy on a level.  With a `patrol`, it walks from point to point and around again. */
+export interface MonsterSpawn {
+  kind: string;
+  x: number;
+  y: number;
+  /** The points of its route, in order.  After the last it heads for the first again. */
+  patrol?: { x: number; y: number }[];
 }
 
 /**
@@ -150,7 +166,7 @@ export interface LevelDef {
    */
   map: string[];
   heroStart: { x: number; y: number };
-  monsters: { kind: string; x: number; y: number }[];
+  monsters: MonsterSpawn[];
   props: PropDef[];
   decals: DecalDef[];
   lights: LightDef[];

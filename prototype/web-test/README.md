@@ -1,7 +1,7 @@
 # Web test
 
-**Version:** v0.1.12 (first playable, with eleven rounds of changes)
-**Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
+**Version:** v0.1.13 (first playable, with twelve rounds of changes)
+**Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
 The first real playable.  One room, one door, one corridor, one hero, five Greys.  It exists to answer the work order's question: does a browser deliver the feel of the game, or is it jank.
@@ -58,6 +58,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | Click the hero card | Open the dossier, the same as a right click |
 | 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
 | F | A test switch.  Tries fog by whole room, then goes back to line of sight.  The game carries on. |
+| B | A test switch.  Breaks the fight off, the way a teleporter will, so the search and the walk back can be seen. |
 | M | Sound on or off |
 | R | Restart |
 
@@ -220,6 +221,36 @@ Noted for later and not built:
 * A centering pass on every icon, so they line up.
 * More flavor text on gear cards, for lore.
 * A standalone Power Fist picture for its card.  It waits on the art.
+
+## Changes in v0.1.13: noticed, engaged, and the tick (WO-002, step 4)
+
+Step 4 of WO-002, built first at Nathan's ask: "since step 4 is the trickiest to code.  We could test it now with our current setup.  We have two guys in a hall."
+
+* **The tick.**  Outside a fight, a clock ticks once a second and moves everything but the hero.  The hero moves freely.  A hero's step outside a fight moves no enemy.
+* **The patrol.**  The two corridor Troopers walk the corridor as a pair, end to end and back, one step a tick.  They walk behind the closed door and in the fog.
+* **Noticed.**  An enemy that sees the hero stops and shows a "?".  The hero has one move to get out of its sight.  Out of sight in that move, and it goes back to what it was doing.
+* **Engaged.**  Still in sight after that move, and the enemy shows a "!".  The game goes step by step, as it did before.  An "ENGAGED" tag sits over the hero's card.
+* **No warning with nowhere to go.**  When no cell one step from the hero is out of the enemy's sight, it is a "!" at once.
+* **Sight ranges.**  Ermess sees 9 cells, a Trooper 6, a Drone 4.  The fog now lifts only as far as the hero sees.
+* **Breaking off.**  `B` is a test switch.  It breaks the fight off the way a teleporter will.  The enemies show a "?", look around for 2 ticks, and walk back.  One that still sees the hero picks the fight back up.
+* **Enemies out of view are not drawn**, unless they are in the fight.
+
+Placeholders and picks in this step, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| Sight ranges | Ermess 9, Trooper 6, Drone 4, measured as a circle | `sight` in `src/data/heroes.ts` and `monsters.ts` |
+| Patrol speed | One step a tick | `PATROL_TICKS_PER_STEP` in `world.ts` |
+| The patrol route | The corridor, end to end, 18 ticks a lap | `patrol` in `src/data/levels.ts` |
+| A noticed hero who takes no move | Engaged after 3 ticks | `NOTICE_TICKS` in `world.ts` |
+| "2 squares from any shade" | Read as: is there a cell one step away that none of the watching enemies can see.  Stepping out of an enemy's range counts. | `canSlipAway` in `world.ts` |
+| Who joins a fight | An enemy that sees another go to "!", or sees one drop, goes to "!" too | `alert` and `strike` in `world.ts` |
+| The first move of a fight | Going to "!" is the enemy's move for that step.  An enemy that is attacked answers on the same step. | `fresh` in `world.ts` |
+| An attack from out of sight | It starts the fight with the target | `strike` in `world.ts` |
+| Enemies not in the fight, during a fight | Each of the hero's moves is one tick for them.  A patrol walks on. | `hordeTurn` in `world.ts` |
+| Enemies out of view | Not drawn, unless engaged | `syncTokens` in `board.ts` |
+| The search | 2 ticks, the default | `SEARCH_TICKS` in `world.ts` |
+| The break-off key | `B`, a test switch until teleporters and Sleep exist | `GameScene.onKey` |
 
 ## Not in this build
 

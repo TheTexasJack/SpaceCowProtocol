@@ -1,6 +1,6 @@
 # Notes for the Difficulty Pass
 
-**Document version:** v0.1
+**Document version:** v0.2
 **Status:** A running list.  Nothing in it has been tuned.
 
 Set by Nathan on 2026-12-06: "We'll give everything a difficulty pass once we get more of the enemies in.  unless I find something impassible, going forward, simply note changes like this for a future difficulty pass."
@@ -27,6 +27,7 @@ The web test has a test bot that plays 400 games in about a second (`npm test --
 | v0.1.4 | The fog lifts by line of sight | A Grey wakes when the hero sees it.  The corridor Troopers come into view one after the other, so the hero often shoots first. | The bot wins 92 in 100, against 80 with whole-room fog.  It loses 34 games in 400 in the corridor, against 82. |
 | v0.1.5 | Face-down cards for unseen enemies in the room | The player knows how many enemies are in the room before seeing them.  No rule of the fight changed. | The bot is unchanged.  It does not read the row. |
 | v0.1.10 | Small crates stop no shot.  Nathan's call: tall pieces, like the lockers, block shots, and small crates do not. | The crate stack in the corridor is low now, so the corridor has no cover.  The hero can shoot the Troopers from behind the crates, and the Troopers can shoot the hero there. | The bot is unchanged: 92 in 100 by line of sight and 80 in 100 with whole-room fog.  It never fought from behind the crates, so it says nothing about how the hall feels without them. |
+| v0.1.13 | Noticed, engaged, and the tick (WO-002, step 4).  Enemies no longer wake when seen.  They engage when the hero stays in their sight (Trooper 6 cells, Drone 4), and one going to "!" brings in any other that sees it.  The Troopers patrol the corridor. | The hero can pick the moment a fight starts and can shoot first from outside a Drone's sight.  Once one enemy is engaged its neighbors join at once, so the three Drones come as a group, and so do the two Troopers.  The "!" costs an enemy its move on that step. | The bot wins 53 in 100 under either fog rule, against 92 by line of sight before.  The bot walks straight in and does not use the "?" or the sight ranges, so this measures the group joining in, and says little about a careful player. |
 
 ## Levers noted along the way
 
@@ -34,6 +35,7 @@ These are ideas for the pass.  None is built.
 
 * Wake a whole room when its door opens, and keep its enemies hidden until they are seen.  This would give the corridor fight back the pressure it had with whole-room fog.
 * Cover in the corridor.  Since v0.1.10 nothing there stops a shot.  One tall piece in the corridor would give the hall its cover back.
+* Sight ranges (hero 9, Trooper 6, Drone 4), patrol speed (one step a tick), the 3 ticks a noticed hero has when taking no move, and the 2 tick search.  All placeholders from v0.1.13.
 * Grey Trooper numbers: 3 body, 3 attack dice, reach 5, 2 defend dice.  They were picked for the web test.
 * Rank costs.  Nathan, 2026-12-07: "We can put rank costs in balancing."  Durations and damage over time default to 2 until the pass.
 * Quest rewards.  Nathan, 2026-12-07: "We'll put in the balancing run."

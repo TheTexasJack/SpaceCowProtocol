@@ -240,14 +240,18 @@ export class Grid {
   /**
    * Every cell that can be seen from a spot.  Ground cells are checked by line of sight.
    * A wall, a closed door, or a tall prop is seen when it stands next to a seen ground cell,
-   * and a prop that covers more than one cell is seen whole.
+   * and a prop that covers more than one cell is seen whole.  `range` is how far the eye
+   * reaches, in cells.
    */
-  visibleFrom(x: number, y: number): Uint8Array {
+  visibleFrom(x: number, y: number, range = Infinity): Uint8Array {
     const out = new Uint8Array(this.width * this.height);
     const open: number[] = [];
     for (let cy = 0; cy < this.height; cy += 1) {
       for (let cx = 0; cx < this.width; cx += 1) {
         if (this.tileAt(cx, cy) === 'void') {
+          continue;
+        }
+        if (Math.hypot(cx - x, cy - y) > range + 0.5) {
           continue;
         }
         if (!this.opaque(cx, cy) && this.sees(x, y, cx, cy)) {
