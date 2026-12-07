@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Room Asset List
 
-**Document version:** v0.5
+**Document version:** v0.6
 **Status:** Working list for Nathan's art pass.  Checked against the art on hand on 2026-12-06, including the room art Nathan added that evening.  The look pitches and the new ideas are offers, and none of them are approved.
 **Companion docs:** [monster-asset-list.md](monster-asset-list.md), [lore-spine.md](lore-spine.md), [design-pillars.md](design-pillars.md), [WO-001](work-orders/WO-001-web-test.md)
 
@@ -17,6 +17,7 @@ v0.1 was written from the written art inventory and from file names.  No image h
 | Second pack, 36 files | No rooms and no furniture.  The gear sheets hold a teleporter pad, a crystal, canisters, cases, helmets, armor, and ray guns. | Every file opened. |
 | Room art, 9 sheets and an index | Eighty-one pieces: architecture, markers, furniture, debris, and a set for every room type below.  The index shows twenty more pieces as thumbnails. | Every sheet opened at full size and checked on a dark background. |
 | Rat run loop, 33 files | Thirty frames of a running rat, one sheet of the same frames, a preview, and a timing note. | Every frame opened and measured. |
+| Door lamps, 3 files | A red lamp, a blue lamp, and an unlit white lamp for the door light | Every file opened, along with Nathan's two mockups of the lamps on the bulkhead door. |
 
 Short names used below:
 
@@ -74,7 +75,7 @@ The open door is off this list.  Set by Nathan: no open door gets drawn, and a d
 
 Four more notes:
 
-* **Door light.**  The dual light over the door is still to be made, by shrinking light art that is on hand.
+* **Door light.**  On hand.  Nathan drew three lamp tiles: red, blue, and unlit.  See "Door states" below.
 * **Index only.**  The other seventeen index-only pieces are the modular test room, the two corridors, the tube light pool, and the five floor tiles without frames.
 * **Only in the first drop's style.**  A forklift, a pallet jack, reactor cores, sofas, armchairs, coffee tables, trees, bushes, and corn are not on the room art sheets.
 * **Moving states.**  Every piece on the sheets is one still.  Flicker, glow, pulse, and shimmer can be done in code over a still.  A door needs no drawn open state, because its dual light shows the state.
@@ -86,7 +87,7 @@ Four more notes:
 | Piece | On hand | Use | Size | Moves | Look pitch |
 | --- | --- | --- | --- | --- | --- |
 | Room kit: floor, wall edge, outer corner | Yes.  `room-6.png` is in the repo.  The index shows a kit in the same steel grey: a floor tile, four wall edges, and four outer corners (index only).  The first drop holds nine more room floors in other colors and a sheet of ten small rooms.  All are whole-room pictures that need slicing. | Builds the room at any size. | Tiles | No | Cream molded wall panels with rounded corners and one stripe running the length of the wall, over big square floor tiles. |
-| Door | Yes.  The closed door is in the repo, and the index shows it as "bulkhead."  The atlases and the token sheet hold several more closed doors.  No open door gets drawn.  See "Door states" below. | Opens on the step that moves into it.  Hides the corridor until then. | 1 wide | The dual light over the door flips. | A rounded sliding door in a chrome frame with a light bar across it. |
+| Door | Yes.  The closed door is in the repo, and the index shows it as "bulkhead."  The atlases and the token sheet hold several more closed doors.  No open door gets drawn.  The red, blue, and unlit door lamps are in the repo.  See "Door states" below. | Opens on the step that moves into it.  Hides the corridor until then. | 1 wide | The dual light over the door flips. | A rounded sliding door in a chrome frame with a light bar across it. |
 | Corridor strip | Yes.  The corridor sheet holds straights, corners, a U turn, a T, a cross, a doorway piece, and ten floor tiles.  The index shows a corridor one wide and a corridor two wide, each with a floor stripe (index only). | The short hallway behind the door. | 1 or 2 wide | No | The same wall panels, narrower, with a floor stripe that leads onward. |
 | Light fixture | Yes.  Sheet 9 holds a tube light in a steel housing with one end dimmer than the other.  The index shows a soft pool of light to lay under it (index only).  The interior atlas holds three small wall lights. | Where the fluorescent ting comes from.  Throws its own pool of light. | 1 | Flicker | A long tube light in a chrome housing, with one end dimmer than the other. |
 | Fog of war | Partly.  The index shows a fog edge (index only). | Hides what the hero has not seen. | Overlay | Slow drift | Soft black with a thin haze at the edge.  This one may be done in code. |
@@ -96,24 +97,30 @@ Four more notes:
 
 * No open door gets drawn.  The view is top-down, and most future doors open up, down, or to the side instead of outward.
 * A variation on the same door says that it is open.  Nathan's first thought was the light color.
-* The variation is a dual light over the door: two small lights side by side, `[  ][  ]`, and either can flip.
-* The lights are made by shrinking light art that already exists and placing it on top of the door.
+* The variation is a dual light on the door: two small lamps side by side, `[  ][  ]`.
+* Nathan's call on the lamps: "Two lights.  Blue open, red closed.  two different positions."
+* **Closed:** the red lamp is lit, and the blue lamp's place shows the unlit white lamp.
+* **Open:** the blue lamp is lit, and the red lamp's place shows the unlit white lamp.
+* **Positions,** from his two mockups on the bulkhead door: both lamps sit on the wall strip to the left of the door.  The red lamp is the outer one, farther from the door.  The blue lamp is the inner one, next to the door frame.
+
+The lamp art, in `art/source/`:
+
+| File | Lamp |
+| --- | --- |
+| `Vintage ruby indicator lamp tile-1.png` | Red, lit.  Closed. |
+| `Sapphire blue square signal light-2.png` | Blue, lit.  Open. |
+| `Powerless frosted white board-game fixture.png` | Unlit white.  Fills whichever place is not lit. |
 
 Facts on hand:
 
-* Light art to shrink: the tube light on sheet 9.  The interior atlas holds three small wall lights in the first drop's style.
+* The three tiles are 1254 px square with the same steel frame in the same place, so one can be swapped for another without a shift.
+* Sizes measured from the mockups against `door-bulkhead.png`, which is 2172 px wide.  Each lamp is about 78 px square and sits on the center line of the strip.  The red lamp's center is about 640 px left of the door's center.  The blue lamp's center is about 545 px left of it.  These numbers are approximate.
 * The closed door stills carry their own lights: a cyan bar on the bulkhead door, two amber lights on the boss door, and a red beacon on the exit hatch.
-* Two lights show the state by position as well as by color.  A player who has trouble telling colors apart can still read it.
+* Two lamps show the state by position as well as by color.  A player who has trouble telling colors apart can still read it.
 
 Open, and Nathan's to set:
 
-* What each light means, and which one is lit for open and for closed
-* The colors of the two lights
-
-Offers from Claudia for what the two lights say.  Neither is approved.
-
-* **One lit at a time.**  One side lit means closed.  The other side lit means open.
-* **Two signals.**  One light shows open or closed.  The other shows locked or unlocked, which would serve the boss doors that tube stations unlock in front of.
+* Whether the boss door and the exit hatch carry the same two lamps.  The mockups show the bulkhead door only.
 
 ---
 
@@ -205,6 +212,7 @@ The art inventory's other gaps are not room dressing: dice faces, card faces, th
 
 ## Change log
 
+* **v0.6, 2026-12-06.**  Nathan's call on the door lamps: two lamps in two positions, blue lit for open and red lit for closed.  His three lamp tiles are in the repo.  The questions about what the lamps mean and their colors are closed.
 * **v0.5, 2026-12-06.**  Nathan's call on doors: no open door gets drawn, and a dual light over the door shows its state.  The open door comes off the missing list.  Added "Door states."
 * **v0.4, 2026-12-06.**  Checked against Nathan's room art: nine sheets, a visual index, and a rat run loop.  The "On hand" column now names the sheet for each piece.  The missing list drops from 39 entries to three.  Added "index only" for the twenty pieces the index shows without a file.
 * **v0.3, 2026-12-06.**  Dr. Zenthraxa is never revealed, set by Nathan.  Noted under her rooms.

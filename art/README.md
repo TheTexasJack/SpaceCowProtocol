@@ -129,6 +129,20 @@ In `art/source/`, unchanged, under Nathan's file name.  The name has spaces in i
 
 With this file, every monster in the prototype set of [monster-asset-list.md](../docs/monster-asset-list.md) has art.
 
+## Door lamps (3 files, added 2026-12-06)
+
+In `art/source/`, unchanged, under Nathan's file names.  The names have spaces in them.
+
+Two lamps sit side by side on the wall strip next to a door and show whether it is open.  Set by Nathan: blue lit means open, and red lit means closed.  The place that is not lit shows the unlit white lamp.  [room-asset-list.md](../docs/room-asset-list.md) has the positions under "Door states."
+
+| File | What it shows |
+| --- | --- |
+| `Vintage ruby indicator lamp tile-1.png` | A square red lamp, lit, with a ribbed lens in a steel frame with four screws.  Closed. |
+| `Sapphire blue square signal light-2.png` | The same lamp in blue, lit.  Open. |
+| `Powerless frosted white board-game fixture.png` | The same lamp unlit, with a frosted white lens. |
+
+Each is 1254 by 1254 px on a transparent background.  The frame sits in the same place on all three, so one can be swapped for another without a shift.
+
 ## Policy
 
 AI-generated art is fine.  The art policy is whatever Nathan approves.
