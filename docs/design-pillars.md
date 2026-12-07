@@ -118,6 +118,7 @@ No game master.  The PC runs every enemy through enemy AI.
 * A second death: "Dies nearby, another gear pile."
 * A death while carrying a recovered pile: "Step on a gear pile and die, a gear pile is picked up, and now a new gear pile is made with all your new gear and your old gear."
 * The same pick-up serves loose loot.  "This means we could throw some items which are auto pickups throughout the dungeon too.  Quick items that don't need opening a chest."
+* With a full inventory, what does not fit stays on the floor.  "Yup.  Stays on the floor.  If a full inventory, you can press R to switch stuff out."
 * Not said by him: whether the skeleton is the thing that guards the pile, and whether it fights.
 * Credits do not drop when the hero dies.  The base gear stays with the hero too.  Set on 2026-12-07: see "The book, translated."
 * The tube does not carry livestock.  Once the hero has a cow, they walk it out.
