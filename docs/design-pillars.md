@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.35
+**Document version:** v0.36
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.36 | 2026-12-07 | Nathan's call on doors, added to "Doors": an interact key, R, for chests and doors, R next to a door opens and closes it, running into a door opens it, and doors can be locked and trapped like chests. |
 | v0.35 | 2026-12-07 | Nathan's call on being noticed, added to "Patrols and being engaged": stepping into view makes the enemies go "?", the hero gets one turn to back out of view, and after that it is "!" and engaged.  Each hero gets a sight range. |
 | v0.34 | 2026-12-07 | Nathan's call on the clock outside a fight, added to "Patrols and being engaged": a universal tick, about once a second, drives everything outside combat, recharges and effects count the player's steps, and patrols stop once they see the player.  It replaces the earlier clock that moved when the hero acted.  His lean on stealth, vision distance over directional, is recorded as a lean. |
 | v0.33 | 2026-12-07 | Nathan's idea for far vision, added to "The book, translated": some way to look into a room, by terminals and cameras, by mind powers, or by both. |
@@ -269,6 +270,10 @@ Powers:
 Doors:
 
 * In the book every door starts closed and stays open once it is opened.  Here there is a way to close a door.
+* There is an interact key.  "We already need an interact key for chests and stuff, how about R, since E is directional."
+* "R next to a door opens and closes it.  Running into a door opens it."
+* "Let's add that doors can be locked and trapped like chests.  A useful need for those keys you find."
+* In the web test today R restarts the game, so the restart needs another key.
 * "Once spotted, enemies who have a mind of 2 or more can open them.  Which suggests some enemies have a mind of 1."
 * Monsters grouped in certain areas, like bathrooms and game rooms, might prefer their doors closed.  "If you open a door and do not disturb them for whatever reason, someone will come over to close the door."
 
@@ -489,6 +494,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Quests: who gives them, and which ones there are
 * Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
 * The trap and unlock mini game, and the tool kit
+* Which key restarts the game, now that R is the interact key
 * Each hero's movement skill
 * Each hero's sight range, and each monster's
 * Who gets stealth, and from what
