@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.32
+**Document version:** v0.33
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.33 | 2026-12-07 | Nathan's idea for far vision, added to "The book, translated": some way to look into a room, by terminals and cameras, by mind powers, or by both. |
 | v0.32 | 2026-12-07 | Nathan's call on the engine: the game stays on the web, on Phaser 4 and TypeScript.  The end goal is friends and family. |
 | v0.31 | 2026-12-07 | Nathan's words on the engine, added to "Engine": the web test felt good, no desire for Steam and itch.io maybe, a low-end test machine, ElevenLabs for voices, sounds, and music, and optimization and clean up passes.  The engine for the real build is recommended and not yet confirmed. |
 | v0.30 | 2026-12-07 | Nathan's answers, added to "The book, translated": the cow tally is the zone marker and rescuing all the cows is the goal, what engaged means and what breaks it, rooms reset and floors repopulate, vendor stock and buying back, and what treasure cards are.  Quest rewards and the repopulation time go to the balance pass.  Six open items are answered. |
@@ -378,6 +379,12 @@ He called these "some hazards," so the list is not closed.  "Going forward the d
 | Mental Wipe | "Mind power is lost.  Gear unaffected, only affects psion or those with mental powers." |
 | Inspection! | "Summons a commander and some minions to do an inspection in the triggered area." |
 
+Far vision:
+
+* Nathan, as a sudden thought: "We need some type of far vision, some way to look into a room."
+* "We can either do terminals and cameras, mind powers, or both."
+* Which of these, and what a look shows, are not set.
+
 Hazards and active effects:
 
 * Hazards are events that occasionally happen.  The book's Chaos-style spells live here as random events.
@@ -469,6 +476,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * The trap and unlock mini game, and the tool kit
 * Each hero's movement skill
 * Who gets stealth, and from what
+* Far vision: terminals and cameras, mind powers, or both, and what a look into a room shows
 * How the active effects cards work
 * The art for each new kind of card.  What is on hand and what is needed for the abilities and hazards is in [card-art-list.md](card-art-list.md).  Traps and active effects wait until they are named.
 * The Mind or Body level each power and piece of gear needs
