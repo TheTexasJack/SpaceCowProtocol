@@ -242,6 +242,7 @@ Patrols and being engaged:
 * Patrols move on their own until they are engaged with the hero.  "I think, for patrols, they move on their own until engaged with the hero, then they shift to the strategic movement default."
 * What it opens up later: "moving troops around, allowing for some more stealth or timed actions."
 * The handoff between the two is crisp.  "Handoff is crisp, agreed."
+* Patrols move on their own in the fog and in the shaded areas, which is out of the hero's sight.  Asked whether that is where it happens, Nathan answered: "Fog shade."
 * "Once engaged, everything is timed.  A hero needs to not be engaged for this to occur."  Claudia's reading: "timed" here means the step-based turns in "Turns," and patrols only move on their own while the hero is not engaged.
 * The player is told.  "We should put a tiny <engaged> near the hero card to show active combat so they will know."
 * More lively mechanics can be built on this: "troops get inspections from commanders, monsters go to a messhall to eat, wandering monstrosities terrorizing everyone."
