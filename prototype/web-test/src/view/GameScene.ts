@@ -1086,6 +1086,15 @@ export class GameScene extends Phaser.Scene {
           break;
         }
 
+        case 'hidden': {
+          board.setGhost(event.actor, event.on);
+          if (event.on) {
+            const at = board.tokenCell(event.actor) ?? world.actors[event.actor];
+            board.float(at.x, at.y - 0.4, 'UNSEEN', FLOAT.block);
+          }
+          break;
+        }
+
         case 'card-lost':
           this.hand.consume(event.card);
           break;

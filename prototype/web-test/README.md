@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.20 (first playable, with nineteen rounds of changes)
+**Version:** v0.1.21 (first playable, with twenty rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -395,6 +395,20 @@ Picks in this change, none of them Nathan's:
 | "Out of LOS" | A clear line at any distance, not the enemy's sight range.  Running in the open shakes nobody. | `hordeTurn` in `world.ts` |
 | The count | Per enemy, ten ticks in a row.  One look at the hero sets it back to nothing. | `LOSE_TICKS` in `world.ts` |
 | What giving up looks like | The same as a fight that breaks off: "?", a 2 tick search, the walk back | `hordeTurn` in `world.ts` |
+
+## Changes in v0.1.21: unseen out of the tube
+
+* **A hero fresh out of the tube is unseen.**  Nathan, after a death loop at the tube: "Lets make a person invisible as soon as they spawn, and taking their first step breaks it.  Pressing space is fine.  That should help monsters path back to their respective areas."  No enemy sees an unseen hero.  Waiting keeps it, for as long as the player likes, while the enemies search and walk home.  The first move ends it.
+* **The token shows faint** while the hero is unseen, and UNSEEN floats up when it starts.
+
+Picks in this change, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| When it applies | Every time a hero steps out of the tube: after a death, and at the start of a game | `start` and `fall` in `world.ts` |
+| What ends it | Any turn that is not a wait: a step, a bump, a card, R, a switch.  Walking into a wall is no turn and does not end it. | `endTurn` in `world.ts` |
+| An unseen hero and an enemy next to it | The enemy does nothing.  It cannot walk through the hero's cell. | `perceive` in `world.ts` |
+| The look | The token at 45 in 100 strength | `GHOST_ALPHA` in `board.ts` |
 
 ## Not in this build
 

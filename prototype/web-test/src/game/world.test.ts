@@ -1181,6 +1181,8 @@ describe('the web test level', () => {
     near.route = null;
     near.x = 12;
     near.y = 2;
+    // The hero has moved since the tube, so nothing hides them.
+    world.hero.hidden = false;
     world.wait(world.hero);
     expect(near.mood).toBe('calm');
     near.x = 8;
@@ -1289,6 +1291,63 @@ describe('the web test level', () => {
     expect(types(events)).toEqual(expect.arrayContaining(['death', 'card-lost', 'pile', 'respawn']));
   });
 
+  test('a fresh clone is unseen: waiting keeps it so, and the first move ends it', () => {
+    const world = afterlife();
+    const hero = world.hero;
+    // A new game starts the same way.
+    expect(hero.hidden).toBe(true);
+    // Dies two cells from the tube, in plain view of it.
+    hero.x = 4;
+    hero.y = 9;
+    hero.hidden = false;
+    const events = die(world);
+    expect(events).toContainEqual({ type: 'hidden', actor: hero.id, on: true });
+    expect(hero.hidden).toBe(true);
+    const skeleton = world.actors.find((a) => a.monster?.id === 'skeleton')!;
+    // Waiting, and the clock, give nothing away.  The skeleton stays where it is.
+    for (let i = 0; i < 5; i += 1) {
+      world.wait(hero);
+      world.tick();
+    }
+    expect(hero.hidden).toBe(true);
+    expect(skeleton.mood).toBe('calm');
+    expect(world.engaged).toBe(false);
+    // The first step ends it, and now the skeleton sees.
+    const step = world.step(hero, 1, 0);
+    expect(step).toContainEqual({ type: 'hidden', actor: hero.id, on: false });
+    expect(hero.hidden).toBe(false);
+    expect(skeleton.mood).not.toBe('calm');
+  });
+
+  test('enemies that killed the hero at the tube go home while the clone waits', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    const [drone] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    world.actors.filter((a) => a.type === 'monster' && a !== drone).forEach((a) => (a.alive = false));
+    // A Drone has the hero cornered right at the tube.
+    drone.x = 3;
+    drone.y = 10;
+    drone.discovered = true;
+    drone.mood = 'engaged';
+    hero.hidden = false;
+    hero.body = 1;
+    for (let i = 0; i < 40 && world.deaths === 0; i += 1) {
+      world.wait(hero);
+    }
+    expect(world.deaths).toBe(1);
+    expect(hero.hidden).toBe(true);
+    // The clone stands still.  Nobody attacks, and the Drone ends up back where it lives.
+    for (let i = 0; i < 30; i += 1) {
+      world.wait(hero);
+      world.tick();
+    }
+    expect(hero.body).toBe(hero.maxBody);
+    expect(world.deaths).toBe(1);
+    expect(drone.mood).toBe('calm');
+    expect([drone.x, drone.y]).toEqual([drone.home.x, drone.home.y]);
+  });
+
   test('credits are kept through a death', () => {
     const world = afterlife();
     const hero = world.hero;
@@ -1310,9 +1369,10 @@ describe('the web test level', () => {
     hero.y = 9;
     die(world);
     const skeleton = world.actors.find((a) => a.monster?.id === 'skeleton')!;
-    // It comes for the hero like any enemy.
+    // It comes for the hero like any enemy, once the clone has moved.
     hero.x = 4;
     hero.y = 11;
+    hero.hidden = false;
     world.wait(hero);
     world.wait(hero);
     expect(skeleton.mood).toBe('engaged');

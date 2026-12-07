@@ -160,6 +160,12 @@ export interface Actor {
   mood: Mood;
   /** Ticks spent in the mood it is in.  Counts toward the end of a notice or a search. */
   moodTicks: number;
+  /**
+   * A hero who has just stepped out of the tube.  Nathan, 2026-12-07: "Lets make a person
+   * invisible as soon as they spawn, and taking their first step breaks it.  Pressing space is
+   * fine."  No enemy sees a hidden hero.  Always false for a monster.
+   */
+  hidden: boolean;
   /** Ticks in a row an engaged enemy has had no line of sight to the hero.  See LOSE_TICKS. */
   unseenTicks: number;
   /** True on the tick it went to "!".  That is its move for the tick. */
@@ -234,6 +240,8 @@ export type GameEvent =
   | { type: 'card-lost'; actor: number; card: number }
   /** The clone steps out of the tube.  `deaths` counts this one. */
   | { type: 'respawn'; actor: number; x: number; y: number; body: number; deaths: number }
+  /** A hero fresh out of the tube goes unseen, or stops being unseen. */
+  | { type: 'hidden'; actor: number; on: boolean }
   /** A trap is found.  It goes off, or the right gear disarms it. */
   | { type: 'trap'; kind: TrapKind; x: number; y: number; disarmed: boolean }
   | { type: 'teleport'; actor: number; fromX: number; fromY: number; toX: number; toY: number }
@@ -294,6 +302,8 @@ export class World {
   over: 'won' | null = null;
   /** How many times the hero has died and been cloned. */
   deaths = 0;
+  /** True from a death until the end of the turn it happened in. */
+  private fellThisTurn = false;
   /** Diagonal steps are on, for the hero and for every enemy.  Four-way is a switch for testing. */
   eightWay = true;
 
@@ -335,6 +345,7 @@ export class World {
         mood: 'calm',
         moodTicks: 0,
       unseenTicks: 0,
+      hidden: false,
         fresh: false,
         spotted: false,
         home: { x: level.heroStart.x + i, y: level.heroStart.y },
@@ -385,6 +396,7 @@ export class World {
       mood: 'calm',
       moodTicks: 0,
       unseenTicks: 0,
+      hidden: false,
       fresh: false,
       spotted: false,
       home: { x, y },
@@ -598,6 +610,9 @@ export class World {
   /** The first look around when the game starts. */
   start(): GameEvent[] {
     this.events = [];
+    for (const hero of this.heroes) {
+      this.hide(hero);
+    }
     this.look();
     this.perceive(false);
     return this.flush();
@@ -1073,7 +1088,8 @@ export class World {
       return [];
     }
     this.events.push({ type: 'wait', actor: hero.id });
-    return this.endTurn();
+    // Waiting does not give a hidden hero away.
+    return this.endTurn(1, true);
   }
 
   /** Use a gear card on a target.  Using a card is a turn. */
@@ -1135,7 +1151,12 @@ export class World {
    * says more.  In a fight the enemies answer, step by step.  Out of one, nobody answers: the
    * tick moves the enemies, and the hero's step only decides who has seen whom.
    */
-  private endTurn(moves = 1): GameEvent[] {
+  private endTurn(moves = 1, stoodStill = false): GameEvent[] {
+    // A hero who died on this very action is a fresh clone, and stays unseen.
+    if (!stoodStill && !this.fellThisTurn) {
+      this.unhide(this.hero);
+    }
+    this.fellThisTurn = false;
     for (let i = 0; i < moves && !this.over; i += 1) {
       this.countStep();
       this.look();
@@ -1155,6 +1176,7 @@ export class World {
       this.turn += 1;
       this.events.push({ type: 'turn', turn: this.turn });
     }
+    this.fellThisTurn = false;
     return this.flush();
   }
 
@@ -1327,7 +1349,7 @@ export class World {
       return;
     }
     const monsters = this.actors.filter((a) => a.type === 'monster' && a.alive);
-    const watchers = monsters.filter((monster) => this.monsterSees(monster, hero.x, hero.y));
+    const watchers = hero.hidden ? [] : monsters.filter((monster) => this.monsterSees(monster, hero.x, hero.y));
     const cornered = watchers.length > 0 && !this.canSlipAway(hero, watchers);
     for (const monster of monsters) {
       const sees = watchers.includes(monster);
@@ -1816,7 +1838,27 @@ export class World {
     }
     this.events.push({ type: 'respawn', actor: hero.id, x: hero.x, y: hero.y, body: hero.body, deaths: this.deaths });
     this.log(`A new ${hero.name} steps out of the tube.`, 'system');
+    this.hide(hero);
+    this.fellThisTurn = true;
 
+  }
+
+  /** Fresh out of the tube: nobody sees the hero until they do something other than wait. */
+  private hide(hero: Actor): void {
+    if (hero.hidden) {
+      return;
+    }
+    hero.hidden = true;
+    this.events.push({ type: 'hidden', actor: hero.id, on: true });
+    this.log(`Nobody has seen ${hero.name} yet.  The first move ends that.  Waiting does not.`, 'system');
+  }
+
+  private unhide(hero: Actor): void {
+    if (!hero.hidden) {
+      return;
+    }
+    hero.hidden = false;
+    this.events.push({ type: 'hidden', actor: hero.id, on: false });
   }
 
   /** Where a clone appears: the level's start, or the open cell nearest to it. */

@@ -92,6 +92,9 @@ const SHADE_MS = 280;
  */
 const SHADE_HOLD_MS = 360;
 
+/** How faint an unseen hero's token is. */
+const GHOST_ALPHA = 0.45;
+
 export class BoardView {
   readonly root: Phaser.GameObjects.Container;
   private readonly layers: Record<
@@ -401,6 +404,15 @@ export class BoardView {
       this.layers.decals.add(view);
       this.pileViews.set(id, view);
     }
+  }
+
+  /** A hero nobody has seen yet shows faint.  PLACEHOLDER look for the unseen clone. */
+  setGhost(id: number, on: boolean): void {
+    const token = this.tokens.get(id);
+    if (!token) {
+      return;
+    }
+    this.scene.tweens.add({ targets: token.root, alpha: on ? GHOST_ALPHA : 1, duration: 260, ease: 'Sine.easeInOut' });
   }
 
   /** A token is somewhere else all at once: it fades out where it was and fades in where it is. */
@@ -777,7 +789,7 @@ export class BoardView {
       if (token) {
         const at = this.cellCenter(actor.x, actor.y);
         this.scene.tweens.killTweensOf(token.root);
-        token.root.setPosition(at.x, at.y).setScale(1).setAlpha(1);
+        token.root.setPosition(at.x, at.y).setScale(1).setAlpha(actor.hidden ? GHOST_ALPHA : 1);
         token.shown = true;
         token.cx = actor.x;
         token.cy = actor.y;

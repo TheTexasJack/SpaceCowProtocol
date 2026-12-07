@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.41
+**Document version:** v0.42
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.42 | 2026-12-07 | Nathan's call after a death loop at the tube in the web test, added to "Death and cloning": a hero is invisible as soon as they spawn, the first step breaks it, and waiting does not. |
 | v0.41 | 2026-12-07 | Nathan's call on losing engagement, added to "Patrols and being engaged": enemies shut behind a door that cannot reach the hero lose engagement, and 10 ticks out of line of sight resets it. |
 | v0.40 | 2026-12-07 | Nathan's call: the skeleton that spawns in a dead hero's place is hostile.  The rules spine is written up as WO-002. |
 | v0.39 | 2026-12-07 | Nathan's call on death, added to "Death and cloning": a skeleton spawns in the hero's place, the gear is a pile that is picked up by stepping over it, each death leaves its own pile, and quick items can be picked up the same way.  The second death open item is answered. |
@@ -123,6 +124,7 @@ No game master.  The PC runs every enemy through enemy AI.
 * With a full inventory, what does not fit stays on the floor.  "Yup.  Stays on the floor.  If a full inventory, you can press R to switch stuff out."
 * "The skeleton is hostile.  It's an enemy."
 * "The skeleton doesn't hold any of your gear, it'll be on the ground.  So you can lead it away and then step on your gear to get it."
+* Fresh out of the tube, set on 2026-12-07 after Nathan's play-test: "I found myself in a deathloop at the teleporter.  Lets make a person invisible as soon as they spawn, and taking their first step breaks it.  Pressing space is fine.  That should help monsters path back to their respective areas."
 * Credits do not drop when the hero dies.  The base gear stays with the hero too.  Set on 2026-12-07: see "The book, translated."
 * The tube does not carry livestock.  Once the hero has a cow, they walk it out.
 * Basic starter gear is free and has no resale value, so a hero is never stuck without equipment.
