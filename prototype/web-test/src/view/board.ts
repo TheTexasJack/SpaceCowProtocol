@@ -57,15 +57,20 @@ interface DoorView {
 
 interface LightView {
   def: LightDef;
-  tube: Phaser.GameObjects.Image;
+  tube: Phaser.GameObjects.Image | null;
   pool: Phaser.GameObjects.Image;
-  nextTing: number;
+  nextFlicker: number;
 }
 
 const POOL_ALPHA = 0.26;
 
+/** The id a card's target takes when the target is the rat on the wall.  No actor has it. */
+export const RAT_TARGET = -100;
+
 /** Enemies this close to the hero are kept on the board.  One more than the longest reach in the gear table. */
 const FRAME_REACH = 7;
+/** How long the fog takes to fade in or out when the fog switch is pressed. */
+const FOG_SWITCH_MS = 520;
 
 export class BoardView {
   readonly root: Phaser.GameObjects.Container;
@@ -87,6 +92,9 @@ export class BoardView {
   private scrollTween: Phaser.Tweens.Tween | null = null;
   private nextRat = 3500;
   private ratBusy = false;
+  private ratSkitter: Phaser.Time.TimerEvent | null = null;
+  private ratPause: Phaser.Time.TimerEvent | null = null;
+  private ratRing: Phaser.GameObjects.Arc | null = null;
   private clock = 0;
 
   constructor(
@@ -184,10 +192,12 @@ export class BoardView {
         if (tile !== 'wall') {
           continue;
         }
-        const n = ground(x, y - 1);
-        const s = ground(x, y + 1);
-        const e = ground(x + 1, y);
-        const w = ground(x - 1, y);
+        // A doorway is floor to the walls beside it, so those walls run all the way to the door.
+        const open = (cx: number, cy: number): boolean => ground(cx, cy) || grid.tileAt(cx, cy) === 'door';
+        const n = open(x, y - 1);
+        const s = open(x, y + 1);
+        const e = open(x + 1, y);
+        const w = open(x - 1, y);
         // A wall strip hugs each side that faces floor.
         if (s) add(this.layers.walls, this.pick('wall-n', x, y, 3), left, top + CELL - FRAME.n * KIT_SCALE);
         if (n) add(this.layers.walls, this.pick('wall-s', x, y, 3), left, top);
@@ -237,7 +247,10 @@ export class BoardView {
       let cover: Phaser.GameObjects.Rectangle | null = null;
       if (!sideways) {
         const behind = CELL - FRAME.n * KIT_SCALE;
-        cover = scene.add.rectangle(minX * CELL, minY * CELL, span * CELL, behind + 2, COLOR.hull).setOrigin(0);
+        // The cover also hides the ends of the walls that flank the doorway.
+        const west = FRAME.w * KIT_SCALE;
+        const east = FRAME.e * KIT_SCALE;
+        cover = scene.add.rectangle(minX * CELL - west, minY * CELL, span * CELL + west + east, behind + 2, COLOR.hull).setOrigin(0);
         this.layers.walls.add(cover);
       }
 
@@ -276,10 +289,14 @@ export class BoardView {
       const pool = this.scene.add.image(def.poolX * CELL, def.poolY * CELL, 'light-pool');
       pool.setDisplaySize(def.poolW * CELL, def.poolH * CELL);
       pool.setBlendMode(Phaser.BlendModes.ADD).setTint(0xbdf3f0).setAlpha(POOL_ALPHA);
-      const tube = this.scene.add.image(def.x * CELL, def.y * CELL, def.art);
-      tube.setScale((def.w * CELL) / tube.width);
-      this.layers.lights.add([pool, tube]);
-      this.lightViews.push({ def, tube, pool, nextTing: 2500 + Math.random() * 6000 });
+      this.layers.lights.add(pool);
+      let tube: Phaser.GameObjects.Image | null = null;
+      if (def.art) {
+        tube = this.scene.add.image(def.x * CELL, def.y * CELL, def.art);
+        tube.setScale(((def.w ?? 1) * CELL) / tube.width);
+        this.layers.lights.add(tube);
+      }
+      this.lightViews.push({ def, tube, pool, nextFlicker: 2500 + Math.random() * 6000 });
     }
   }
 
@@ -622,8 +639,11 @@ export class BoardView {
 
   // --- Fog, doors, and props ----------------------------------------------------------------
 
-  /** Lifts the fog from cells, rippling outward from the hero. */
-  reveal(cells: number[], instant = false): void {
+  /**
+   * Lifts the fog from cells, rippling outward from the hero.  `soft` is the slower fade the fog
+   * switch uses, so the change reads as the area clearing and never as a flash.
+   */
+  reveal(cells: number[], instant = false, soft = false): void {
     const { grid, hero } = this.world;
     for (const cell of cells) {
       const tile = this.fog[cell];
@@ -640,8 +660,31 @@ export class BoardView {
         targets: tile,
         alpha: 0,
         delay: distance * 22,
-        duration: 260,
+        duration: soft ? FOG_SWITCH_MS : 260,
+        ease: soft ? 'Sine.easeInOut' : 'Linear',
         onComplete: () => tile.destroy(),
+      });
+    }
+  }
+
+  /** Lays the fog back over cells, fading it in.  The fog switch is the only thing that asks. */
+  shroud(cells: number[]): void {
+    const { grid, hero } = this.world;
+    for (const cell of cells) {
+      if (this.fog[cell]) {
+        continue;
+      }
+      const x = grid.xOf(cell);
+      const y = grid.yOf(cell);
+      const tile = this.scene.add.image((x + 0.5) * CELL, (y + 0.5) * CELL, 'fog').setAlpha(0);
+      this.layers.fog.add(tile);
+      this.fog[cell] = tile;
+      this.scene.tweens.add({
+        targets: tile,
+        alpha: 1,
+        delay: Math.hypot(x - hero.x, y - hero.y) * 22,
+        duration: FOG_SWITCH_MS,
+        ease: 'Sine.easeInOut',
       });
     }
   }
@@ -687,6 +730,11 @@ export class BoardView {
   /** Rings the tokens a held card can be used on.  PROVISIONAL way to show valid targets. */
   showTargets(ids: number[], color: number): void {
     this.clearTargets();
+    if (ids.includes(RAT_TARGET)) {
+      // The rat's ring rides along with it.
+      this.ratRing = this.scene.add.circle(this.rat.x, this.rat.y - 12, CELL * 0.34).setStrokeStyle(4, color, 0.95);
+      this.layers.marks.add(this.ratRing);
+    }
     for (const id of ids) {
       const token = this.tokens.get(id);
       if (!token) {
@@ -704,6 +752,7 @@ export class BoardView {
     for (const [markId, ring] of this.marks) {
       ring.setStrokeStyle(markId === id ? 8 : 4, ring.strokeColor, 0.95);
     }
+    this.ratRing?.setStrokeStyle(id === RAT_TARGET ? 8 : 4, this.ratRing.strokeColor, 0.95);
   }
 
   clearTargets(): void {
@@ -712,6 +761,8 @@ export class BoardView {
       ring.destroy();
     }
     this.marks.clear();
+    this.ratRing?.destroy();
+    this.ratRing = null;
   }
 
   // --- Things that move by themselves ---------------------------------------------------------
@@ -719,29 +770,126 @@ export class BoardView {
   update(delta: number): void {
     this.clock += delta;
     for (const light of this.lightViews) {
-      if (this.clock >= light.nextTing) {
-        light.nextTing = this.clock + 4500 + Math.random() * 8000;
+      if (this.clock >= light.nextFlicker) {
+        light.nextFlicker = this.clock + 4500 + Math.random() * 8000;
         this.flicker(light);
       }
     }
     if (!this.ratBusy && this.clock >= this.nextRat) {
       this.runRat();
     }
+    if (this.ratRing) {
+      // The ring goes when the rat does.
+      this.ratRing.setPosition(this.rat.x, this.rat.y - 12).setVisible(this.ratScreen() !== null);
+    }
   }
 
   /** The tube light blinks, and its ting comes from where the fixture hangs. */
+  /**
+   * The tube drops out and fights its way back on: dark, a weak catch, dark again.  Each catch
+   * is a snap in the sound, on the same beat.
+   *
+   * The flicker is slow on purpose.  Nothing in this game flashes more than three times in a
+   * second, which is the common safety line for flashing light.  Keep new effects under it.
+   */
   private flicker(light: LightView): void {
-    this.sound.ting({ x: light.def.x - 0.5, y: light.def.y - 0.5 });
-    const steps = [0.05, 0.3, 0.1, POOL_ALPHA];
-    steps.forEach((alpha, i) => {
-      this.scene.time.delayedCall(i * 55, () => {
+    const strikes: { at: number; buzz: number }[] = [];
+    const catches = 2 + Math.floor(Math.random() * 2);
+    let at = 0;
+    const set = (when: number, alpha: number): void => {
+      this.scene.time.delayedCall(when, () => {
         light.pool.setAlpha(alpha);
-        light.tube.setTint(alpha < 0.2 ? 0x8a9099 : 0xffffff);
+        light.tube?.setTint(alpha < 0.1 ? 0x7d848e : 0xffffff);
       });
-    });
+    };
+    for (let i = 0; i < catches; i += 1) {
+      set(at, 0.08);
+      at += 230 + Math.random() * 120;
+      const hold = 120 + Math.random() * 60;
+      set(at, 0.15 + Math.random() * 0.06);
+      strikes.push({ at: at / 1000, buzz: hold / 1000 });
+      at += hold;
+    }
+    set(at, POOL_ALPHA);
+    this.sound.crackle({ x: light.def.x - 0.5, y: light.def.y - 0.5 }, strikes);
   }
 
   /** The rat runs along a wall base.  Its skitter follows it. */
+  // --- The rat as a target ------------------------------------------------------------------
+
+  /** Where the rat is on screen, or null when no rat is out where the hero can see it. */
+  ratScreen(): { x: number; y: number } | null {
+    if (!this.ratBusy || !this.rat.visible || this.rat.alpha < 0.5) {
+      return null;
+    }
+    const { grid } = this.world;
+    const cx = Math.floor(this.rat.x / CELL);
+    const cy = Math.floor((this.rat.y - 6) / CELL);
+    if (!grid.inside(cx, cy) || !this.world.seen[grid.index(cx, cy)]) {
+      return null;
+    }
+    const at = { x: this.root.x + this.rat.x, y: this.root.y + this.rat.y - 12 };
+    return this.inView(at.x, at.y) ? at : null;
+  }
+
+  /** Can a card with this reach be used on the rat right now? */
+  ratInReach(reach: number): boolean {
+    if (!this.ratScreen()) {
+      return false;
+    }
+    const hero = this.world.hero;
+    return Math.max(Math.abs(this.rat.x / CELL - 0.5 - hero.x), Math.abs(this.rat.y / CELL - 0.5 - hero.y)) <= reach + 0.5;
+  }
+
+  /** Is this point on the screen on the rat? */
+  ratAt(screenX: number, screenY: number): boolean {
+    const at = this.ratScreen();
+    return at !== null && Math.hypot(at.x - screenX, at.y - screenY) < CELL * 0.6;
+  }
+
+  /** A shot at the rat.  A hit ends its run. */
+  shootRat(fromId: number, hit: boolean, color: number): void {
+    const from = this.tokens.get(fromId);
+    if (!from) {
+      return;
+    }
+    // A miss lands just behind it.
+    const to = { x: this.rat.x + (hit ? 0 : this.rat.flipX ? 34 : -34), y: this.rat.y - 12 };
+    const g = this.scene.add.graphics();
+    g.lineStyle(9, color, 0.35);
+    g.lineBetween(from.root.x, from.root.y, to.x, to.y);
+    g.lineStyle(3, 0xffffff, 0.95);
+    g.lineBetween(from.root.x, from.root.y, to.x, to.y);
+    g.setBlendMode(Phaser.BlendModes.ADD);
+    this.layers.fx.add(g);
+    this.scene.tweens.add({ targets: g, alpha: 0, duration: 190, onComplete: () => g.destroy() });
+    const cell = { x: this.rat.x / CELL - 0.5, y: this.rat.y / CELL - 0.5 };
+    if (!hit) {
+      this.float(cell.x, cell.y - 0.3, 'MISS', FLOAT.miss);
+      return;
+    }
+    this.float(cell.x, cell.y - 0.3, 'ZAP', FLOAT.hit);
+    this.sound.squeak(cell);
+    this.ratSkitter?.remove();
+    this.ratSkitter = null;
+    this.ratPause?.remove();
+    this.ratPause = null;
+    this.scene.tweens.killTweensOf(this.rat);
+    const puff = this.scene.add.circle(this.rat.x, this.rat.y - 12, 10).setStrokeStyle(4, COLOR.mustard);
+    this.layers.fx.add(puff);
+    this.scene.tweens.add({ targets: puff, scale: 2.4, alpha: 0, duration: 300, onComplete: () => puff.destroy() });
+    this.scene.tweens.add({
+      targets: this.rat,
+      alpha: 0,
+      duration: 160,
+      onComplete: () => {
+        this.rat.setVisible(false).stop();
+        this.ratBusy = false;
+        this.nextRat = this.clock + 9000 + Math.random() * 9000;
+      },
+    });
+  }
+
   private runRat(): void {
     const runs = this.world.level.ratRuns;
     if (runs.length === 0) {
@@ -757,23 +905,34 @@ export class BoardView {
     // The art faces right.
     this.rat.setFlipX(!leftToRight).setPosition(from * CELL, y).setAlpha(0).setVisible(true);
     this.rat.play('rat-run');
-    const duration = (Math.abs(to - from) / 6.5) * 1000;
+    const speed = 6.5;
     const skitter = this.scene.time.addEvent({
       delay: 130,
       loop: true,
       callback: () => this.sound.skitter({ x: this.rat.x / CELL - 0.5, y: this.rat.y / CELL - 0.5 }),
     });
+    this.ratSkitter = skitter;
+    // Partway along, the rat freezes for a moment, the way rats do, and then runs on.
+    const stop = from + (to - from) * (0.35 + Math.random() * 0.3);
+    const leg = (toX: number, onComplete: () => void): void => {
+      this.scene.tweens.add({ targets: this.rat, x: toX * CELL, duration: (Math.abs(toX * CELL - this.rat.x) / CELL / speed) * 1000, onComplete });
+    };
     this.scene.tweens.add({ targets: this.rat, alpha: 1, duration: 120 });
-    this.scene.tweens.add({
-      targets: this.rat,
-      x: to * CELL,
-      duration,
-      onComplete: () => {
-        skitter.remove();
-        this.scene.tweens.add({ targets: this.rat, alpha: 0, duration: 120, onComplete: () => this.rat.setVisible(false).stop() });
-        this.ratBusy = false;
-        this.nextRat = this.clock + 7000 + Math.random() * 9000;
-      },
+    leg(stop, () => {
+      this.rat.anims.pause();
+      skitter.paused = true;
+      this.ratPause = this.scene.time.delayedCall(1400 + Math.random() * 900, () => {
+        this.ratPause = null;
+        this.rat.anims.resume();
+        skitter.paused = false;
+        leg(to, () => {
+          skitter.remove();
+          this.ratSkitter = null;
+          this.scene.tweens.add({ targets: this.rat, alpha: 0, duration: 120, onComplete: () => this.rat.setVisible(false).stop() });
+          this.ratBusy = false;
+          this.nextRat = this.clock + 7000 + Math.random() * 9000;
+        });
+      });
     });
   }
 

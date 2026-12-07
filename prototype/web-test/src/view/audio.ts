@@ -41,7 +41,6 @@ export class Sound {
 
   private master: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
-  private humStarted = false;
   private isMuted = false;
 
   constructor(private readonly ctx: AudioContext | null) {
@@ -123,6 +122,9 @@ export class Sound {
     if (o.to !== undefined) {
       osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.to), t0 + o.dur);
     }
+    // Start closed.  A gain is fully open until its first scheduled value, and a sound that starts
+    // a hair before that value lands would leak one loud sample: a click.
+    env.gain.value = 0.0001;
     env.gain.setValueAtTime(0.0001, t0);
     env.gain.linearRampToValueAtTime(o.vol, t0 + (o.attack ?? 0.004));
     env.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
@@ -145,6 +147,9 @@ export class Sound {
       filter.frequency.exponentialRampToValueAtTime(Math.max(1, o.to), t0 + o.dur);
     }
     const env = ctx.createGain();
+    // Start closed.  A gain is fully open until its first scheduled value, and a sound that starts
+    // a hair before that value lands would leak one loud sample: a click.
+    env.gain.value = 0.0001;
     env.gain.setValueAtTime(0.0001, t0);
     env.gain.linearRampToValueAtTime(o.vol, t0 + 0.004);
     env.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
@@ -155,59 +160,67 @@ export class Sound {
 
   // --- The room ------------------------------------------------------------------------------
 
-  /** A low hum bed.  It runs for the whole game. */
-  startHum(): void {
-    if (!this.ready || this.humStarted) {
-      return;
-    }
-    this.humStarted = true;
-    const ctx = this.ctx as AudioContext;
-    const bed = ctx.createGain();
-    bed.gain.value = 0.05;
-    bed.connect(this.master as GainNode);
-    for (const [freq, level] of [
-      [55, 1],
-      [82.4, 0.35],
-      [110.6, 0.18],
-    ]) {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      g.gain.value = level;
-      osc.connect(g).connect(bed);
-      osc.start();
-    }
-    // A slow swell, so the hum breathes.
-    const lfo = ctx.createOscillator();
-    const depth = ctx.createGain();
-    lfo.frequency.value = 0.11;
-    depth.gain.value = 0.018;
-    lfo.connect(depth).connect(bed.gain);
-    lfo.start();
-    // Air moving through vents.
-    const air = ctx.createBufferSource();
-    air.buffer = this.noiseBuffer;
-    air.loop = true;
-    const band = ctx.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = 240;
-    band.Q.value = 0.6;
-    const airGain = ctx.createGain();
-    airGain.gain.value = 0.35;
-    air.connect(band).connect(airGain).connect(bed);
-    air.start();
-  }
+  /*
+   * There is no background bed.  Nathan cut the hum after the first play-test: the
+   * room's quiet is filled later by long 70s tones.  Until then the room is silent
+   * between its own small sounds.
+   */
 
-  /** The ting of a fluorescent tube. */
-  ting(spot: Spot): void {
+  /**
+   * A failing fluorescent tube: a run of dry electric snaps with a short buzz behind each.
+   * `strikes` are the moments the tube catches, in seconds from now, and `buzz` is how long
+   * it holds each time.  The board flickers the light on the same beats.
+   */
+  crackle(spot: Spot, strikes: { at: number; buzz: number }[]): void {
     const out = this.bus(spot, 0.9);
     if (!out) return;
-    this.tone(out, { from: 3140, dur: 0.5, vol: 0.05 });
-    this.tone(out, { from: 4712, dur: 0.32, vol: 0.03 });
-    this.tone(out, { from: 6283, dur: 0.2, vol: 0.02 });
-    this.noise(out, { filter: 'highpass', from: 5000, dur: 0.02, vol: 0.05 });
-    this.noise(out, { filter: 'bandpass', from: 120, q: 8, dur: 0.25, vol: 0.2, delay: 0.02 });
+    for (const strike of strikes) {
+      // The snap as the arc jumps: a hard click with no pitch to it.
+      this.noise(out, { filter: 'highpass', from: 2600 + Math.random() * 1800, dur: 0.012 + Math.random() * 0.01, vol: 0.24, delay: strike.at });
+      this.noise(out, { filter: 'bandpass', from: 1500 + Math.random() * 900, q: 0.8, dur: 0.02, vol: 0.15, delay: strike.at });
+      // Now and then a second, smaller snap right behind it.
+      if (Math.random() < 0.6) {
+        this.noise(out, { filter: 'highpass', from: 4200, dur: 0.008, vol: 0.12, delay: strike.at + 0.012 + Math.random() * 0.02 });
+      }
+      this.buzz(out, strike.at + 0.004, strike.buzz, 0.065);
+      // Fine static while the tube holds.
+      const grains = Math.floor(strike.buzz * 70);
+      for (let i = 0; i < grains; i += 1) {
+        this.noise(out, { filter: 'highpass', from: 5200, dur: 0.005, vol: 0.045 + Math.random() * 0.045, delay: strike.at + Math.random() * strike.buzz });
+      }
+    }
+  }
+
+  /** The rasp of mains power through a bad ballast.  Only the harsh top of the wave is kept, so it never hums. */
+  private buzz(out: GainNode, delay: number, dur: number, vol: number): void {
+    const ctx = this.ctx as AudioContext;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 120;
+    const high = ctx.createBiquadFilter();
+    high.type = 'highpass';
+    high.frequency.value = 1400;
+    high.Q.value = 0.7;
+    const env = ctx.createGain();
+    // Start closed.  A gain is fully open until its first scheduled value, and a sound that starts
+    // a hair before that value lands would leak one loud sample: a click.
+    env.gain.value = 0.0001;
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(vol, t0 + 0.003);
+    env.gain.setValueAtTime(vol, t0 + Math.max(0.004, dur - 0.01));
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(high).connect(env).connect(out);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  /** The rat's last word. */
+  squeak(spot: Spot): void {
+    const out = this.bus(spot, 1);
+    if (!out) return;
+    this.tone(out, { type: 'triangle', from: 2300, to: 3900, dur: 0.07, vol: 0.12 });
+    this.tone(out, { type: 'triangle', from: 3600, to: 1900, dur: 0.11, vol: 0.1, delay: 0.07 });
   }
 
   /** One burst of small feet. */

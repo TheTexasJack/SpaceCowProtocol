@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import type { Actor, Card } from '../game/world';
+import { TargetArrow } from './arrow';
 import type { Sound } from './audio';
 import { CARD_H, CARD_W, CardView, gearSpec, heroSpec, heroStats } from './cards';
 import { BOARD, COLOR, CSS, DEPTH, FONT_DISPLAY, HAND_H, VIEW_H } from './theme';
@@ -10,8 +11,10 @@ import { BOARD, COLOR, CSS, DEPTH, FONT_DISPLAY, HAND_H, VIEW_H } from './theme'
  * The hand is the hero.  The hero's card sits at the left, and the stack of gear
  * trails off it to the right.  There is no deck.
  *
- * To use a card, drag it onto a target.  The backup is to click the card and then
- * click the target.  Both end in the same call to the game.
+ * To use a card, drag it onto a target.  The card itself stays by the hand, and an
+ * arrow runs from it to the pointer: the arrow's tip is the placement point.  The
+ * backup is to click the card and then click the target.  Both end in the same call
+ * to the game.
  */
 
 /** What the hand needs from the game. */
@@ -31,11 +34,14 @@ export interface HandHost {
 
 const REST = 0.6;
 const HOVER = 0.84;
-const DRAG = 0.4;
+/** A held card: lifted clear of the stack, and small enough to leave the board in view. */
+const ARMED = 0.66;
 const STEP_X = 188;
 const LEFT = 28;
-const REST_Y = VIEW_H - HAND_H + 16 + (CARD_H * REST) / 2;
+/** A card at rest sits whole inside the hand strip: 22 px under the stripe, 10 px off the bottom edge. */
+const REST_Y = VIEW_H - HAND_H + 22 + (CARD_H * REST) / 2;
 const HOVER_Y = VIEW_H - (CARD_H * HOVER) / 2 - 10;
+const ARMED_Y = VIEW_H - HAND_H - 34 + (CARD_H * ARMED) / 2;
 /** A press that moves this far becomes a drag. */
 const DRAG_START = 12;
 
@@ -54,7 +60,10 @@ export class HandView {
   private selected: Entry | null = null;
   private dragging: Entry | null = null;
   private press: { entry: Entry; x: number; y: number } | null = null;
-  private readonly reticle: Phaser.GameObjects.Arc;
+  private readonly arrow: TargetArrow;
+  /** The targets the held card can be used on. */
+  private valid: number[] = [];
+  private validColor: number = COLOR.mustard;
   private readonly onMove: (pointer: Phaser.Input.Pointer) => void;
   private readonly onUp: (pointer: Phaser.Input.Pointer) => void;
   private readonly onDown: (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => void;
@@ -68,7 +77,7 @@ export class HandView {
     const heroView = new CardView(scene, heroSpec(hero.hero!, hero.body));
     this.entries.push(this.makeEntry(-1, null, heroView));
     hero.hand.forEach((card) => this.entries.push(this.makeEntry(card.uid, card, new CardView(scene, gearSpec(card.gear)))));
-    this.reticle = scene.add.circle(0, 0, 13).setStrokeStyle(3, COLOR.cream).setDepth(DEPTH.drag + 1).setVisible(false);
+    this.arrow = new TargetArrow(scene);
 
     this.onMove = (pointer) => this.pointerMove(pointer);
     this.onUp = (pointer) => this.pointerUp(pointer);
@@ -121,13 +130,11 @@ export class HandView {
   /** Sends every card to its place in the stack. */
   layout(animate: boolean): void {
     this.entries.forEach((entry, index) => {
-      if (entry === this.dragging) {
-        return;
-      }
-      const raised = entry === this.hovered || entry === this.selected;
+      const armed = entry === this.dragging || entry === this.selected;
+      const raised = armed || entry === this.hovered;
       const x = this.slotX(index);
-      const y = raised ? HOVER_Y : REST_Y;
-      const scale = raised ? HOVER : REST;
+      const y = armed ? ARMED_Y : raised ? HOVER_Y : REST_Y;
+      const scale = armed ? ARMED : raised ? HOVER : REST;
       entry.view.setDepth(DEPTH.hand + index + (raised ? 60 : 0));
       entry.view.setAlpha(1).setAngle(0);
       this.scene.tweens.killTweensOf(entry.view);
@@ -225,15 +232,16 @@ export class HandView {
         this.startDrag(this.press.entry);
       }
     }
-    if (this.dragging) {
-      const view = this.dragging.view;
-      // The card floats above the pointer, so the target under it stays in sight.
-      view.setPosition(pointer.x, pointer.y - (CARD_H * DRAG) / 2 - 20);
-      this.reticle.setPosition(pointer.x, pointer.y);
-      this.host.hoverTarget(this.targetUnder(pointer));
-    } else if (this.selected) {
-      this.host.hoverTarget(this.targetUnder(pointer));
+    if (this.dragging || this.selected) {
+      this.aim(pointer);
     }
+  }
+
+  /** Points the arrow at the pointer and lights up the target under it. */
+  private aim(pointer: Phaser.Input.Pointer): void {
+    const target = this.targetUnder(pointer);
+    this.host.hoverTarget(target);
+    this.arrow.aim(pointer, target !== null && this.valid.includes(target));
   }
 
   private targetUnder(pointer: Phaser.Input.Pointer): number | null {
@@ -245,9 +253,7 @@ export class HandView {
     this.hovered = null;
     this.dragging = entry;
     this.sound.cardPick();
-    this.scene.tweens.killTweensOf(entry.view);
-    entry.view.setDepth(DEPTH.drag).setScale(DRAG).setAlpha(0.94);
-    this.reticle.setVisible(true);
+    entry.outline.setVisible(true);
     this.showTargets(entry);
     this.layout(true);
   }
@@ -258,7 +264,9 @@ export class HandView {
     if (this.dragging) {
       const entry = this.dragging;
       this.dragging = null;
-      this.reticle.setVisible(false);
+      this.arrow.hide();
+      entry.outline.setVisible(false);
+      this.entries[0].outline.setVisible(false);
       this.host.clearTargets();
       this.host.hint(null);
       const target = this.targetUnder(pointer);
@@ -287,14 +295,21 @@ export class HandView {
   private showTargets(entry: Entry): void {
     const heal = entry.card?.gear.effect.type === 'heal';
     const targets = this.host.validTargets(entry.uid);
-    this.host.showTargets(targets, heal ? COLOR.green : COLOR.mustard);
+    const color = heal ? COLOR.green : COLOR.mustard;
+    this.valid = targets;
+    this.validColor = color;
+    this.host.showTargets(targets, color);
+    // The arrow starts at the top edge of the card's held place.
+    const index = this.entries.indexOf(entry);
+    this.arrow.show({ x: this.slotX(index), y: ARMED_Y - (CARD_H * ARMED) / 2 + 6 }, color);
+    this.aim(this.scene.input.activePointer);
     // The hero's card glows too when the held card can land on the hero.
     this.entries[0].outline.setVisible(targets.includes(this.hero.id));
     this.host.hint(
       targets.length === 0
         ? 'Nothing in reach for that card.'
         : this.dragging
-          ? 'Drop it on a ringed target.'
+          ? 'Point the arrow at a ringed target and let go.'
           : 'Click a ringed target.  Esc cancels.',
     );
   }
@@ -310,6 +325,7 @@ export class HandView {
       this.hovered = null;
       this.showTargets(entry);
     } else {
+      this.arrow.hide();
       this.host.clearTargets();
       this.host.hint(null);
     }
@@ -330,8 +346,9 @@ export class HandView {
   cancel(): void {
     this.press = null;
     if (this.dragging) {
+      this.dragging.outline.setVisible(false);
       this.dragging = null;
-      this.reticle.setVisible(false);
+      this.arrow.hide();
       this.host.clearTargets();
       this.host.hint(null);
       this.layout(true);
@@ -430,12 +447,27 @@ export class HandView {
     }
   }
 
+  /** Called every frame.  Keeps the arrow walking. */
+  update(delta: number): void {
+    this.arrow.update(delta);
+    // Targets can come and go while a card is held: the rat runs in and out.
+    const held = this.dragging ?? this.selected;
+    if (held) {
+      const now = this.host.validTargets(held.uid);
+      if (now.length !== this.valid.length || now.some((id, index) => id !== this.valid[index])) {
+        this.valid = now;
+        this.host.showTargets(now, this.validColor);
+        this.aim(this.scene.input.activePointer);
+      }
+    }
+  }
+
   destroy(): void {
     this.scene.input.off('pointermove', this.onMove);
     this.scene.input.off('pointerup', this.onUp);
     this.scene.input.off('pointerupoutside', this.onUp);
     this.scene.input.off('pointerdown', this.onDown);
-    this.reticle.destroy();
+    this.arrow.destroy();
     this.entries.forEach((entry) => entry.view.destroy());
     this.entries.length = 0;
   }

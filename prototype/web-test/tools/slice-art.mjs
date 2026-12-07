@@ -86,10 +86,9 @@ const PIECES = {
   'lamp-off': { src: 'Powerless frosted white board-game fixture.png', box: [75, 75, 1103, 1103], exact: [64, 64] },
 
   // --- Room dressing, from Nathan's room art sheets (cream, burnt orange, brushed steel) -----
-  'tube-light': { ...sheet(9, 0, 0), fit: [220, 220] },
-  'window-wall': { ...sheet(9, 0, 1), fit: [150, 150] },
-  'vent-wall': { ...sheet(9, 1, 1), fit: [150, 150] },
-  'damaged-wall': { ...sheet(9, 2, 1), fit: [170, 170] },
+  // Not cut: the tube light, porthole, vent and cracked panel on sheet 9, and the poster on
+  // sheet 6.  They are drawn face-on, and anything on a wall needs top-down art (Nathan,
+  // 2026-12-06).  Add them back here when the top-down versions arrive.
   'column': { ...sheet(9, 0, 2), fit: [200, 200] },
   'exit-hatch': { ...sheet(9, 2, 2), fit: [200, 200] },
   'lockers': { ...sheet(5, 2, 2), fit: [440, 440] },
@@ -100,7 +99,6 @@ const PIECES = {
   'canisters': { ...sheet(6, 0, 1), fit: [220, 220] },
   'generator': { ...sheet(6, 1, 2), fit: [280, 280] },
   'floor-arrows': { ...sheet(6, 0, 2), fit: [260, 260] },
-  'wall-poster': { ...sheet(6, 0, 0), fit: [150, 150] },
   'tube-station': { ...sheet(3, 1, 0), fit: [240, 240] },
   'fallen-gear': { ...sheet(3, 2, 0), fit: [220, 220] },
 

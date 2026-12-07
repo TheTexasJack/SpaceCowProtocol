@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Room Asset List
 
-**Document version:** v0.6
+**Document version:** v0.7
 **Status:** Working list for Nathan's art pass.  Checked against the art on hand on 2026-12-06, including the room art Nathan added that evening.  The look pitches and the new ideas are offers, and none of them are approved.
 **Companion docs:** [monster-asset-list.md](monster-asset-list.md), [lore-spine.md](lore-spine.md), [design-pillars.md](design-pillars.md), [WO-001](work-orders/WO-001-web-test.md)
 
@@ -55,6 +55,7 @@ Four facts for reading the "On hand" column:
 * A transparent background.
 * A footprint in whole floor cells.
 * For a piece that moves: a short loop of two to four frames, or an on state and an off state.
+* A piece that goes on a wall is drawn top-down.  Set by Nathan, 2026-12-06.  See "Wall pieces" below.
 
 ## The count
 
@@ -73,8 +74,9 @@ The room art sheets cover every piece that v0.3 listed as missing, except these 
 
 The open door is off this list.  Set by Nathan: no open door gets drawn, and a dual light over the door shows its state.  See "Door states" below.
 
-Four more notes:
+Five more notes:
 
+* **Wall pieces.**  Set by Nathan: anything on a wall needs top-down art.  The wall pieces on the sheets are drawn face-on.  The list is under "Wall pieces" below.
 * **Door light.**  On hand.  Nathan drew three lamp tiles: red, blue, and unlit.  See "Door states" below.
 * **Index only.**  The other seventeen index-only pieces are the modular test room, the two corridors, the tube light pool, and the five floor tiles without frames.
 * **Only in the first drop's style.**  A forklift, a pallet jack, reactor cores, sofas, armchairs, coffee tables, trees, bushes, and corn are not on the room art sheets.
@@ -89,7 +91,7 @@ Four more notes:
 | Room kit: floor, wall edge, outer corner | Yes.  `room-6.png` is in the repo.  The index shows a kit in the same steel grey: a floor tile, four wall edges, and four outer corners (index only).  The first drop holds nine more room floors in other colors and a sheet of ten small rooms.  All are whole-room pictures that need slicing. | Builds the room at any size. | Tiles | No | Cream molded wall panels with rounded corners and one stripe running the length of the wall, over big square floor tiles. |
 | Door | Yes.  The closed door is in the repo, and the index shows it as "bulkhead."  The atlases and the token sheet hold several more closed doors.  No open door gets drawn.  The red, blue, and unlit door lamps are in the repo.  See "Door states" below. | Opens on the step that moves into it.  Hides the corridor until then. | 1 wide | The dual light over the door flips. | A rounded sliding door in a chrome frame with a light bar across it. |
 | Corridor strip | Yes.  The corridor sheet holds straights, corners, a U turn, a T, a cross, a doorway piece, and ten floor tiles.  The index shows a corridor one wide and a corridor two wide, each with a floor stripe (index only). | The short hallway behind the door. | 1 or 2 wide | No | The same wall panels, narrower, with a floor stripe that leads onward. |
-| Light fixture | Yes.  Sheet 9 holds a tube light in a steel housing with one end dimmer than the other.  The index shows a soft pool of light to lay under it (index only).  The interior atlas holds three small wall lights. | Where the fluorescent ting comes from.  Throws its own pool of light. | 1 | Flicker | A long tube light in a chrome housing, with one end dimmer than the other. |
+| Light fixture | Yes.  Sheet 9 holds a tube light in a steel housing with one end dimmer than the other.  It is drawn face-on, so it waits on a top-down version.  See "Wall pieces" below this table.  The index shows a soft pool of light to lay under it (index only).  The interior atlas holds three small wall lights. | Where the light's crackle comes from.  Throws its own pool of light. | 1 | Flicker | A long tube light in a chrome housing, with one end dimmer than the other. |
 | Fog of war | Partly.  The index shows a fog edge (index only). | Hides what the hero has not seen. | Overlay | Slow drift | Soft black with a thin haze at the edge.  This one may be done in code. |
 | Tiny rat | Yes.  The rat run is a thirty frame run loop, seen from the side and facing right.  Sheet 9 holds a running pose and a sitting pose. | The background critter that skitters along a wall. | Under 1 | Two or three frame scurry | A small space rodent seen from above, with a long tail and oversized ears. |
 
@@ -122,6 +124,51 @@ Open, and Nathan's to set:
 
 * Whether the boss door and the exit hatch carry the same two lamps.  The mockups show the bulkhead door only.
 
+### Wall pieces (set by Nathan, 2026-12-06)
+
+* Nathan's call after his first play of the web test: "we'll need a top down for anything on the wall."
+* What he saw: the porthole on the corridor wall read wrong.  It is drawn face-on, the way a person standing in the room would see it.  The board is seen from above.
+* Web test v0.1 used four wall pieces.  All four are drawn face-on, and v0.1.1 pulled them.  A wall piece goes back in when its top-down version exists.
+* His idea for the lights, not built: "we can use some other method to suggest lighting, like a moving sun outside or something."
+
+Checked for this list on 2026-12-06: all nine room art sheets were opened again and each piece was looked at for its angle.
+
+**Pulled from the web test.**  These four need a top-down version first:
+
+| Piece | Sheet | What the face-on art shows |
+| --- | --- | --- |
+| Tube light | 9 | A long tube in a steel housing, seen from the front |
+| Window wall | 9 | A round porthole onto a galaxy, seen from the front |
+| Vent wall | 9 | A louvered vent in a cream panel, seen from the front |
+| Damaged wall | 9 | A cracked cream panel with cable hanging out, seen from the front |
+
+**Drawn at the same face-on angle, and in no build yet.**  The same call covers these when a room needs them:
+
+| Piece | Sheet |
+| --- | --- |
+| Wall poster | 6 |
+| Wall chart | 4 |
+| Diplomas | 1 |
+| Recording window | 1 |
+| Observation window | 8 |
+| Secret door | 3 |
+| Exit hatch | 9 |
+
+**Flat-fronted pieces that could hang on a wall or stand on the floor.**  Whether the call covers them is Nathan's to say: the viewscreen, fuse panel, and monitors on sheet 7, the theory board and dome window on sheet 1, and the ray rack on sheet 2.
+
+Facts on hand for the drawing:
+
+* The bulkhead door is drawn from above as a strip.  It is the wall piece the build keeps.
+* The wall strip in the room kit is thin.  On the kit's 74 px cell, the frame is 45 px deep on the north and south sides, 51 px on the west, and 56 px on the east.  The lit steel rim along its floor edge is about 15 px.
+* The three door lamps sit on the bulkhead's strip, where Nathan's mockups put them.  They stay in.
+* The web test lights its room with two pools on the floor and no fixture picture for now.  That is Claudia's stand-in until a fixture or another way of showing light is chosen.
+
+Offers from Claudia.  None of these are approved:
+
+* A flat thing on an upright wall shows only its top edge from straight above.  A poster, a chart, or a diploma may need another home to be seen at all: a floor stand, a tilted board, or a tabletop.
+* A window from above could be a gap in the wall strip with a pane seen edge-on.  That pairs with the moving sun idea, with light crossing the floor from the pane.
+* A wall light from above could be a slim housing lying along the strip with its glow spilling onto the floor side.
+
 ---
 
 ## 2. Core kit for full floors
@@ -131,7 +178,7 @@ Open, and Nathan's to set:
 | Piece | On hand | Use | Size | Moves | Look pitch |
 | --- | --- | --- | --- | --- | --- |
 | Mitered inner corner | Partly.  The index shows one (index only).  The corridor sheet has corridor corners. | Lets rooms take any shape. | Tile | No | Matches the room kit. |
-| Wall variants: window, vent, damaged | Yes.  Sheet 9 holds a round window onto a galaxy, a louvered vent, and a cracked panel with cable hanging out.  The atlases hold more windows and vents. | Variety along long walls. | 1 wide | Stars drift in the window.  The vent puffs steam. | A porthole with a chrome rim, a louvered vent, and a cracked panel with cable hanging out. |
+| Wall variants: window, vent, damaged | Yes.  Sheet 9 holds a round window onto a galaxy, a louvered vent, and a cracked panel with cable hanging out.  All three are drawn face-on, so they wait on top-down versions.  See "Wall pieces" in section 1.  The atlases hold more windows and vents. | Variety along long walls. | 1 wide | Stars drift in the window.  The vent puffs steam. | A porthole with a chrome rim, a louvered vent, and a cracked panel with cable hanging out. |
 | Column | Yes.  Sheet 9 holds a steel column with a ring of cyan panels. | Blocks movement and line of sight. | 1x1 | Panel glow | A fat chrome column with a ring of backlit panels. |
 | Boss door | Yes.  Sheet 9 holds a wide double door under a gold bar, with two amber lights.  Both atlases hold a double blast door with hazard stripes. | Tube stations unlock in front of these. | 2 wide | Chaser lights | Double width, with gold trim and a row of lights that run around the frame. |
 | Exit hatch | Yes.  Sheet 9 holds a round striped hatch with a red beacon.  The station atlas holds an eight-sided vault hatch. | The way out with a cow. | 1 or 2 wide | Warning light | A heavy round airlock hatch with hazard stripes and a beacon. |
@@ -212,6 +259,7 @@ The art inventory's other gaps are not room dressing: dice faces, card faces, th
 
 ## Change log
 
+* **v0.7, 2026-12-06.**  Nathan's call after the web test: anything on a wall needs top-down art.  Added "Wall pieces" with the four pieces pulled from the web test, seven more drawn at the same angle, and six that are his to rule on.  His moving sun idea for lighting is recorded.
 * **v0.6, 2026-12-06.**  Nathan's call on the door lamps: two lamps in two positions, blue lit for open and red lit for closed.  His three lamp tiles are in the repo.  The questions about what the lamps mean and their colors are closed.
 * **v0.5, 2026-12-06.**  Nathan's call on doors: no open door gets drawn, and a dual light over the door shows its state.  The open door comes off the missing list.  Added "Door states."
 * **v0.4, 2026-12-06.**  Checked against Nathan's room art: nine sheets, a visual index, and a rat run loop.  The "On hand" column now names the sheet for each piece.  The missing list drops from 39 entries to three.  Added "index only" for the twenty pieces the index shows without a file.

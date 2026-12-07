@@ -1,8 +1,8 @@
 # WO-001: Web Test, One Room
 
-**Work order version:** v0.2
+**Work order version:** v0.3
 **Status:** DRAFT for Nathan's review
-**Build:** v0.1 is playable at https://thetexasjack.github.io/SpaceCowProtocol/.  The report is in [prototype/web-test/README.md](../../prototype/web-test/README.md).
+**Build:** v0.1.1 is playable at https://thetexasjack.github.io/SpaceCowProtocol/.  The report is in [prototype/web-test/README.md](../../prototype/web-test/README.md).
 **Decides:** the engine.  If the result feels good, the project stays on web.  If it is still jank, the project targets another engine.
 
 ---
@@ -100,6 +100,8 @@ The order above is unchanged.  These notes record where the v0.1 build differs f
 * **Art.**  Tokens and cards are cut from the pack 2 art.  The two old sheets in the Assets table are no longer used.
 * **The door.**  It follows "Door states" in the room asset list: no open-door picture, two lamps, red for closed and blue for open.
 * **Enemies.**  Five Greys in place of three: three Drones in the room and two Troopers with ray rifles in the corridor, so ranged fire can be tested from both sides.
+* **The hum bed.**  Must-have 7 lists a low hum for the room.  Nathan cut it after his first play-test (2026-12-06): long 70s background tones take its place later.  The light's ting became a crackle at the same time.
+* **Wall pieces.**  Set by Nathan after the play-test (2026-12-06): anything on a wall needs top-down art.  The face-on tube light, porthole, vent and cracked panel are out of v0.1.1 until top-down versions exist.  The lights show as pools on the floor in the meantime.
 * **Sound.**  The hero is the listener.  A sound pans and fades by where it sits from the hero.  This is Claudia's reading of Nathan's play-test note that the toolchain check panned by the room.  The sounds are synthesized, since the open choice above was not decided.
 * **"Opens from a single page."**  The build opens from one link and makes no network calls once loaded.  It is one page plus its script, font and art files.
 * **Bonus items.**  The wall critter is in, using the rat run loop.  The darkness and light radius are not.

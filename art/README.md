@@ -143,7 +143,7 @@ Two lamps sit side by side on the wall strip next to a door and show whether it 
 
 Each is 1254 by 1254 px on a transparent background.  The frame sits in the same place on all three, so one can be swapped for another without a shift.
 
-## What the web test uses (v0.1)
+## What the web test uses (v0.1.1)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
 
@@ -155,8 +155,10 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 | `hero_Gunnery_sgt_Ermess.png` | Ermess's head icon, card picture and the Power Fist card picture |
 | `m_grey_drone.png`, `m_grey_trooper.png` | Head icons and card pictures |
 | `g_gun.png`, `g_various.png` | The Ray Pistol and Health Canister card pictures |
-| `room-art/Untitled3.png`, `5`, `6` and `9` | The tube station, lockers, console, cargo case, crates, canisters, generator, floor arrows, column, tube light, window, vent and damaged wall |
+| `room-art/Untitled3.png`, `5`, `6` and `9` | The tube station, lockers, console, cargo case, crates, canisters, generator, floor arrows and column.  The fallen gear, tape library and exit hatch are cut too and are not placed in the level yet. |
 | `SpaceCow-Rat-Run-30/rat-run-sheet.png` | The rat's run loop |
+
+The tube light, window, vent and damaged wall on `Untitled9.png` were in v0.1 and are out of v0.1.1.  Set by Nathan on 2026-12-06: anything on a wall needs top-down art.  The list of wall pieces is in [room-asset-list.md](../docs/room-asset-list.md) under "Wall pieces."
 
 ## Policy
 

@@ -51,16 +51,17 @@ export const WEB_TEST: LevelDef = {
     { art: 'generator', x: 15, y: 1, w: 1, h: 1, drawW: 0.98, blocksMove: true, blocksSight: false, name: 'generator' },
   ],
   decals: [
-    // Wall pieces on the north walls.
-    { art: 'window-wall', x: 4.5, y: 0.62, w: 0.8 },
-    { art: 'vent-wall', x: 8.5, y: 0.67, w: 0.62 },
-    { art: 'damaged-wall', x: 13.5, y: 0.7, w: 0.72 },
+    // No wall pieces.  Nathan's call after the play-test: anything on a wall needs top-down
+    // art.  The porthole, vent, cracked panel and tube light fixture were drawn face-on, so
+    // they are out until top-down versions exist.
     // Floor arrows that lead from the door down the corridor.
     { art: 'floor-arrows', x: 9.0, y: 2.5, w: 1.3, alpha: 0.85 },
   ],
   lights: [
-    { art: 'tube-light', x: 1.95, y: 4.69, w: 1.2, poolX: 1.95, poolY: 5.9, poolW: 3.6, poolH: 2.8 },
-    { art: 'tube-light', x: 6.5, y: 0.69, w: 1.2, poolX: 6.5, poolY: 1.9, poolW: 3.6, poolH: 2.8 },
+    // Overhead tubes.  From above, a tube shows as the pool of light it throws.  There is no
+    // fixture picture until a top-down one exists.  PROVISIONAL: Claudia's pick for this build.
+    { x: 1.95, y: 5.4, poolX: 1.95, poolY: 5.9, poolW: 3.6, poolH: 2.8 },
+    { x: 6.5, y: 1.4, poolX: 6.5, poolY: 1.9, poolW: 3.6, poolH: 2.8 },
   ],
   ratRuns: [
     { y: 11.86, x0: 2.3, x1: 9.8 },

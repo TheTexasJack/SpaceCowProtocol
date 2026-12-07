@@ -19,7 +19,8 @@ export const KIT_SCALE = CELL / KIT_CELL;
 /** Screen regions.  Enemy cards along the top, the hand along the bottom, the log down the right. */
 export const SIDE_W = 384;
 export const TOP_H = 172;
-export const HAND_H = 226;
+/** Tall enough to show a whole card at rest.  See REST in hand.ts. */
+export const HAND_H = 284;
 export const BOARD = {
   x: 0,
   y: TOP_H,

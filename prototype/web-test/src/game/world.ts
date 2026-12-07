@@ -61,6 +61,8 @@ export type GameEvent =
   | { type: 'move'; actor: number; fromX: number; fromY: number; toX: number; toY: number }
   | { type: 'door'; door: number }
   | { type: 'reveal'; cells: number[] }
+  /** Fog settles back over cells.  Only the fog switch does this. */
+  | { type: 'shroud'; cells: number[] }
   | { type: 'discover'; actor: number; kind: string; x: number; y: number; newKind: boolean; count: number }
   | {
       type: 'attack';
@@ -87,6 +89,7 @@ export type GameEvent =
   | { type: 'card-gained'; actor: number; card: Card; prop: number }
   | { type: 'prop-opened'; prop: number }
   | { type: 'turn'; turn: number }
+  | { type: 'pot-shot'; actor: number; card: number; via: string; what: string; attackRolls: number[]; hitOn: number; hits: number }
   | { type: 'over'; result: 'won' | 'lost' };
 
 export class World {
@@ -94,7 +97,11 @@ export class World {
   readonly rng: Rng;
   readonly actors: Actor[] = [];
   /** Cells a hero has seen at any time. */
-  readonly seen: Uint8Array;
+  /**
+   * What each fog rule would have lifted so far.  Both are kept up on every look, so the fog
+   * switch can change rule in the middle of a game and show the true picture for each.
+   */
+  private readonly seenBy: Record<FogMode, Uint8Array>;
   /** Cells a hero can see right now. */
   visible: Uint8Array;
   turn = 0;
@@ -109,11 +116,14 @@ export class World {
     readonly level: LevelDef,
     heroIds: string[],
     seed: number,
-    readonly fog: FogMode = 'room',
+    public fog: FogMode = 'room',
   ) {
     this.grid = new Grid(level);
     this.rng = new Rng(seed);
-    this.seen = new Uint8Array(this.grid.width * this.grid.height);
+    this.seenBy = {
+      room: new Uint8Array(this.grid.width * this.grid.height),
+      sight: new Uint8Array(this.grid.width * this.grid.height),
+    };
     this.visible = new Uint8Array(this.grid.width * this.grid.height);
 
     heroIds.forEach((heroId, i) => {
@@ -168,6 +178,11 @@ export class World {
   }
 
   // --- Reading the world --------------------------------------------------------------------
+
+  /** Every cell the crew has seen so far, under the fog rule in use. */
+  get seen(): Uint8Array {
+    return this.seenBy[this.fog];
+  }
 
   get heroes(): Actor[] {
     return this.actors.filter((actor) => actor.type === 'hero');
@@ -240,6 +255,45 @@ export class World {
   /** The first look around when the game starts. */
   start(): GameEvent[] {
     this.events = [];
+    this.look();
+    return this.flush();
+  }
+
+  /**
+   * Changes how the fog lifts, in the middle of a game.  A switch for testing: it costs no turn
+   * and the game carries on.  The fog moves to where the other rule would have left it.  Anything
+   * the crew has already found stays found, so no enemy is counted twice.
+   */
+  setFog(mode: FogMode): GameEvent[] {
+    this.events = [];
+    if (mode === this.fog) {
+      return [];
+    }
+    const before = this.seen;
+    this.fog = mode;
+    const after = this.seen;
+    // An enemy the crew has found stays in the open, whatever the new rule says.
+    for (const actor of this.actors) {
+      if (actor.alive && (actor.type === 'hero' || actor.discovered)) {
+        after[this.grid.index(actor.x, actor.y)] = 1;
+      }
+    }
+    const lifted: number[] = [];
+    const settled: number[] = [];
+    for (let i = 0; i < after.length; i += 1) {
+      if (after[i] && !before[i]) {
+        lifted.push(i);
+      } else if (!after[i] && before[i]) {
+        settled.push(i);
+      }
+    }
+    if (settled.length > 0) {
+      this.events.push({ type: 'shroud', cells: settled });
+    }
+    if (lifted.length > 0) {
+      this.events.push({ type: 'reveal', cells: lifted });
+    }
+    // A look under the new rule finds anything it shows that the old rule kept hidden.
     this.look();
     return this.flush();
   }
@@ -320,6 +374,34 @@ export class World {
   }
 
   /** Use a gear card on a target.  Using a card is a turn. */
+  /**
+   * A shot at something that is no part of the fight, such as the rat on the wall.  It costs a
+   * turn like any other card, and the dice decide whether it lands.  PROVISIONAL: a tester
+   * wanted to shoot the rat, so the rat can be shot.
+   */
+  potShot(hero: Actor, cardUid: number, what: string): GameEvent[] {
+    this.events = [];
+    const card = hero.hand.find((c) => c.uid === cardUid);
+    if (this.over || !hero.alive || !card || card.gear.effect.type !== 'attack' || card.gear.effect.reach <= 1) {
+      return [];
+    }
+    const kept = card.gear.uses === 'keep';
+    if (!kept) {
+      hero.hand.splice(hero.hand.indexOf(card), 1);
+    }
+    this.events.push({ type: 'card-used', actor: hero.id, card: card.uid, kept });
+    const attackRolls = this.roll(card.gear.effect.dice);
+    const hits = attackRolls.filter((n) => n >= HIT_ON).length;
+    this.events.push({ type: 'pot-shot', actor: hero.id, card: card.uid, via: card.gear.name, what, attackRolls, hitOn: HIT_ON, hits });
+    const rolled = `Attack ${attackRolls.join(' ')}: ${plural(hits, 'hit')}.`;
+    if (hits > 0) {
+      this.log(`${hero.name} zaps the ${what} with the ${card.gear.name}.  ${rolled}`, 'hit');
+    } else {
+      this.log(`${hero.name} misses the ${what} with the ${card.gear.name}.  ${rolled}`, 'miss');
+    }
+    return this.endTurn();
+  }
+
   useCard(hero: Actor, cardUid: number, targetId: number): GameEvent[] {
     this.events = [];
     const card = hero.hand.find((c) => c.uid === cardUid);
@@ -377,19 +459,29 @@ export class World {
       if (!hero.alive) {
         continue;
       }
-      const sight = this.fog === 'room' ? this.roomAround(hero.x, hero.y) : this.grid.visibleFrom(hero.x, hero.y);
+      const views: Record<FogMode, Uint8Array> = {
+        room: this.roomAround(hero.x, hero.y),
+        sight: this.grid.visibleFrom(hero.x, hero.y),
+      };
+      const sight = views[this.fog];
+      const other: FogMode = this.fog === 'room' ? 'sight' : 'room';
       for (let i = 0; i < sight.length; i += 1) {
         if (sight[i]) {
           visible[i] = 1;
+        }
+        // The rule that is switched off keeps its own record, ready for the fog switch.
+        if (views[other][i]) {
+          this.seenBy[other][i] = 1;
         }
       }
     }
     this.visible = visible;
 
+    const seen = this.seenBy[this.fog];
     const fresh: number[] = [];
     for (let i = 0; i < visible.length; i += 1) {
-      if (visible[i] && !this.seen[i]) {
-        this.seen[i] = 1;
+      if (visible[i] && !seen[i]) {
+        seen[i] = 1;
         fresh.push(i);
       }
     }

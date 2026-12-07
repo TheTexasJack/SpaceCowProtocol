@@ -108,14 +108,18 @@ export interface DecalDef {
   alpha?: number;
 }
 
-/** A light fixture.  It tings now and then, and throws a pool of light. */
+/** A light fixture.  It flickers and crackles now and then, and throws a pool of light. */
 export interface LightDef {
-  art: string;
-  /** Center of the fixture, in cells. */
+  /**
+   * The fixture's picture, if it has one.  Wall fixtures need top-down art, so for now the
+   * lights are overhead tubes with no picture: only their pool shows.
+   */
+  art?: string;
+  /** Where the fixture is, in cells.  Its crackle comes from here. */
   x: number;
   y: number;
-  /** Width of the fixture on screen, in cells. */
-  w: number;
+  /** Width of the fixture's picture on screen, in cells. */
+  w?: number;
   /** Center of the pool it throws, in cells, and the pool's size. */
   poolX: number;
   poolY: number;

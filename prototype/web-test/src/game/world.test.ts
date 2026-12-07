@@ -115,6 +115,39 @@ describe('the web test level', () => {
     expect(world.actors.filter((a) => a.type === 'monster' && a.awake)).toHaveLength(2);
   });
 
+  test('the fog switch changes rule mid-game, costs no turn, and counts no enemy twice', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    // To line of sight: fog settles behind the furniture, and the three Drones stay found.
+    const toSight = world.setFog('sight');
+    expect(types(toSight)).toEqual(['shroud']);
+    expect(world.fog).toBe('sight');
+    expect(world.turn).toBe(0);
+    expect(world.actors.filter((a) => a.type === 'monster' && a.discovered)).toHaveLength(3);
+    for (const actor of world.actors.filter((a) => a.discovered)) {
+      expect(world.seen[world.grid.index(actor.x, actor.y)]).toBe(1);
+    }
+
+    // Back to whole rooms: the same cells clear again and nothing is found a second time.
+    const settled = toSight[0].type === 'shroud' ? toSight[0].cells : [];
+    const toRoom = world.setFog('room');
+    expect(types(toRoom)).toEqual(['reveal']);
+    expect(toRoom[0].type === 'reveal' ? [...toRoom[0].cells].sort() : []).toEqual([...settled].sort());
+    expect(world.turn).toBe(0);
+    expect(world.setFog('room')).toEqual([]);
+  });
+
+  test('switching to whole rooms finds the Drone that line of sight kept hidden', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1, 'sight');
+    world.start();
+    expect(world.actors.filter((a) => a.type === 'monster' && a.discovered)).toHaveLength(2);
+    const events = world.setFog('room');
+    const found = events.filter((event) => event.type === 'discover');
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 3 });
+    expect(world.turn).toBe(0);
+  });
+
   test('a wall stops a step and costs no turn', () => {
     const world = new World(WEB_TEST, ['ermess'], 1);
     world.start();
@@ -172,6 +205,20 @@ describe('the web test level', () => {
     const events = world.useCard(hero, pistol.uid, world.validTargets(hero, pistol.uid)[0]);
     expect(types(events)).toContain('attack');
     expect(world.turn).toBe(1);
+  });
+
+  test('a pot shot costs a turn, keeps the card, and needs a ranged card', () => {
+    const world = new World(WEB_TEST, ['ermess'], 3);
+    world.start();
+    const hero = world.hero;
+    const fist = hero.hand.find((card) => card.gear.id === 'power-fist')!;
+    const pistol = hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
+    expect(world.potShot(hero, fist.uid, 'rat')).toEqual([]);
+    expect(world.turn).toBe(0);
+    const events = world.potShot(hero, pistol.uid, 'rat');
+    expect(types(events)).toContain('pot-shot');
+    expect(world.turn).toBe(1);
+    expect(hero.hand).toContain(pistol);
   });
 
   test('a bot can play 400 games to the end', () => {

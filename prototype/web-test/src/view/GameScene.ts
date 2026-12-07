@@ -4,7 +4,7 @@ import type { MonsterDef } from '../data/types';
 import { World, type FogMode, type GameEvent } from '../game/world';
 import { preloadArt } from './art';
 import { Sound, type Spot } from './audio';
-import { BoardView, FLOAT } from './board';
+import { BoardView, FLOAT, RAT_TARGET } from './board';
 import { CardView, type CardSpec, heroSpec, makeDrawnTextures, monsterSpec } from './cards';
 import { EnemyRow } from './enemyRow';
 import { HandView } from './hand';
@@ -62,6 +62,8 @@ export class GameScene extends Phaser.Scene {
   private earshot: Uint8Array = new Uint8Array(0);
   private eightWay = false;
   private fog: FogMode = 'room';
+  /** True while the fog switch plays out, so its reveal is the slow fade. */
+  private softFog = false;
   private seed = 0;
 
   constructor() {
@@ -98,6 +100,7 @@ export class GameScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     if (this.started) {
       this.board.update(delta);
+      this.hand.update(delta);
     }
   }
 
@@ -148,8 +151,8 @@ export class GameScene extends Phaser.Scene {
       this.world.hero,
       {
         locked: () => this.busy || !this.started || this.modal !== null || this.world.over !== null,
-        validTargets: (uid) => this.world.validTargets(this.world.hero, uid),
-        targetAt: (x, y) => this.board.actorAt(x, y),
+        validTargets: (uid) => this.targetsFor(uid),
+        targetAt: (x, y) => this.board.actorAt(x, y) ?? (this.board.ratAt(x, y) ? RAT_TARGET : null),
         use: (uid, target) => void this.useCard(uid, target),
         showTargets: (ids, color) => this.board.showTargets(ids, color),
         hoverTarget: (id) => this.board.hoverTarget(id),
@@ -218,8 +221,6 @@ export class GameScene extends Phaser.Scene {
       this.tweens.killTweensOf(go);
       curtain.destroy();
       this.started = true;
-      // The audio context needs a beat to wake before the hum can start.
-      this.time.delayedCall(60, () => this.sfx.startHum());
       const first = this.pending;
       this.pending = [];
       void this.play(first);
@@ -293,14 +294,21 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     if (event.code === 'KeyF') {
-      // A switch for testing: try the other way of lifting the fog, on the same seed.
+      // A switch for testing: try the other way of lifting the fog.  The game carries on where
+      // it is.  Only the fog moves, and it fades.  No card is dealt again.
       if (!this.busy) {
         this.fog = this.fog === 'room' ? 'sight' : 'room';
-        this.newGame(this.seed);
+        this.hand.cancel();
         this.side.log(
           this.fog === 'room' ? 'Fog now lifts a whole room at a time.' : 'Fog now lifts by line of sight.  Furniture hides what is behind it.',
           'system',
         );
+        this.softFog = true;
+        void this.play(this.world.setFog(this.fog)).then(() => {
+          this.softFog = false;
+          this.refreshStatus();
+        });
+        this.refreshStatus();
       }
       return;
     }
@@ -323,9 +331,32 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Everything a card can be used on right now.  A ranged card can also take a shot at the rat. */
+  private targetsFor(uid: number): number[] {
+    const hero = this.world.hero;
+    const targets = this.world.validTargets(hero, uid);
+    const effect = hero.hand.find((c) => c.uid === uid)?.gear.effect;
+    if (effect?.type === 'attack' && effect.reach > 1 && this.board.ratInReach(effect.reach)) {
+      targets.push(RAT_TARGET);
+    }
+    return targets;
+  }
+
   private async useCard(uid: number, targetId: number): Promise<void> {
     const hero = this.world.hero;
     const card = hero.hand.find((c) => c.uid === uid);
+    if (targetId === RAT_TARGET) {
+      const spot = this.board.ratScreen();
+      if (this.busy || !card || !spot) {
+        this.hand.layout(true);
+        return;
+      }
+      this.busy = true;
+      this.sfx.cardPlay();
+      await this.hand.flyTo(uid, spot);
+      await this.play(this.world.potShot(hero, uid, 'rat'));
+      return;
+    }
     const target = this.world.actors[targetId];
     if (this.busy || !card || !target || !this.world.canUse(hero, card, target)) {
       this.hand.layout(true);
@@ -431,7 +462,11 @@ export class GameScene extends Phaser.Scene {
           break;
 
         case 'reveal':
-          board.reveal(event.cells);
+          board.reveal(event.cells, false, this.softFog);
+          break;
+
+        case 'shroud':
+          board.shroud(event.cells);
           break;
 
         case 'discover': {
@@ -499,6 +534,27 @@ export class GameScene extends Phaser.Scene {
             tone: event.hits === 0 ? 'miss' : event.damage === 0 ? 'block' : hurtHero ? 'bad' : 'hit',
           });
           await this.pause(event.ranged ? 150 : 110);
+          break;
+        }
+
+        case 'pot-shot': {
+          // The rat may have slipped away while the card flew.  Then the shot just misses.
+          const hit = event.hits > 0 && board.ratScreen() !== null;
+          this.hand.pulse(event.card);
+          sfx.ray(board.tokenCell(event.actor) ?? hero);
+          board.shootRat(event.actor, hit, COLOR.orange);
+          this.side.showRoll({
+            attacker: world.actors[event.actor].name,
+            via: event.via,
+            attackRolls: event.attackRolls,
+            hitOn: event.hitOn,
+            defender: event.what,
+            defendRolls: [],
+            blockOn: 6,
+            result: hit ? 'Zap' : 'Miss',
+            tone: hit ? 'hit' : 'miss',
+          });
+          await this.pause(220);
           break;
         }
 
