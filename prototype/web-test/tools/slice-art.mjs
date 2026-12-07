@@ -121,6 +121,9 @@ const PIECES = {
   // That piece ends near x 1304 and the canister starts near x 1342.
   // PLACEHOLDER picture for the recharge test card (WO-002, step 1): the lightning orb.
   'gear-electrical-discharge': { src: 'g_various_2.png', box: [14, 828, 146, 164], trim: true, fit: [360, 360] },
+  // PLACEHOLDER pictures for the two effect cards (WO-002, step 2): the hex shield and the emitter.
+  'gear-personal-shield': { src: 'g_various_2.png', box: [1322, 210, 206, 226], trim: true, fit: [360, 360] },
+  'gear-zeta-waves': { src: 'g_various_2.png', box: [892, 822, 148, 172], trim: true, fit: [360, 360] },
   'gear-health-canister': { src: 'g_various.png', box: [1324, 610, 212, 414], trim: true, fit: [360, 360] },
 
   // --- Card backs ----------------------------------------------------------------------------

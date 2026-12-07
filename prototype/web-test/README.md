@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.14 (first playable, with thirteen rounds of changes)
+**Version:** v0.1.15 (first playable, with fourteen rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -269,6 +269,28 @@ Placeholders and picks in this step, none of them Nathan's:
 | What counts as a step | Every turn the hero takes: a step, a wait, a bump, a card.  The use that starts a recharge does not count toward it. | `countStep` in `world.ts` |
 | The Body level | Read as the hero's full body points | `meetsNeeds` in `world.ts` |
 | The look of a recharging card | A dark veil with the steps to go.  A card with more than one use left shows a count. | `setCharge` in `src/view/hand.ts` |
+
+## Changes in v0.1.15: active effects (WO-002, step 2)
+
+* **Active effects are cards that stack near the hero.**  Each one on the hero is a small card over the hero's card, with the steps it has left.  A click opens it.
+* **An effect counts the player's steps.**  The clock never runs one down.  An effect that hurts goes off once for each step, and never on the tick.
+* **One timed effect on the hero:** Personal Shield.  2 more Defend dice for 2 steps.
+* **One timed effect on a monster:** Zeta Waves puts one enemy within 4 cells to sleep for 2 steps.  It wears a "z".  Asleep, it does nothing and sees nothing.
+* **Sleep and engaged.**  Sleeping the only enemy in the fight ends the fight, and the clock runs again.  When it wakes it looks around with a "?".  If the hero is still in its sight, it notices all over again.  This is Nathan's "Sleep an enemy and run resets an engage."
+* An effect with no timer, like a cloud, is in the rules and tested (`burning` in `src/data/effects.ts`).  Nothing in the room gives it.
+
+Placeholders and picks in this step, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| The two effects | Personal Shield (2 Defend dice) and Zeta Waves (sleep), both from his ability list, both 2 steps, both back after 8 steps | `src/data/effects.ts`, `src/data/gear.ts` |
+| Their pictures | The hex shield and the emitter from `g_various_2.png` | `tools/slice-art.mjs` |
+| When a timer starts | The step an effect lands on does not count toward it | `stepEffects` in `world.ts` |
+| A hit on a sleeper | Wakes it, and it is in the fight | `strike` in `world.ts` |
+| The same effect twice | Does not stack.  The longer count stands. | `applyEffect` in `world.ts` |
+| The "z" over a sleeper | A mark drawn in code, like "?" and "!" | `setMark` in `board.ts` |
+| Where the effect cards sit | Small cards on the top edge of the hand strip, over the hero's card.  An enemy's effects show as its mark and in the log, with no card yet. | `src/view/effects.ts` |
+| The hand with seven cards | The stack tightens to leave the hint line clear | `HINT_ROOM` in `hand.ts` |
 
 ## Not in this build
 

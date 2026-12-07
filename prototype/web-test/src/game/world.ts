@@ -1,7 +1,8 @@
+import { EFFECTS } from '../data/effects';
 import { GEAR } from '../data/gear';
 import { HEROES } from '../data/heroes';
 import { MONSTERS } from '../data/monsters';
-import type { GearDef, HeroDef, LevelDef, MonsterDef, Side } from '../data/types';
+import type { EffectDef, GearDef, HeroDef, LevelDef, MonsterDef, Side } from '../data/types';
 import { Grid, STEPS_4, STEPS_8 } from './grid';
 import { Rng } from './rng';
 
@@ -74,10 +75,24 @@ export const SEARCH_TICKS = 2;
  *   'engaged'    It is seeking and attacking the hero.  It shows a "!".
  *   'searching'  The fight broke off.  It looks around for a moment and shows a "?".
  *   'returning'  It walks back to its spot.
+ *   'asleep'     An effect has put it to sleep.  It shows a "z".
  */
-export type Mood = 'calm' | 'noticed' | 'engaged' | 'searching' | 'returning';
+export type Mood = 'calm' | 'noticed' | 'engaged' | 'searching' | 'returning' | 'asleep';
 
-export type Mark = '?' | '!' | null;
+/** "z" is an enemy asleep.  PLACEHOLDER mark, drawn in code. */
+export type Mark = '?' | '!' | 'z' | null;
+
+/**
+ * An active effect on someone.  Nathan: "Active effects are cards that stack near the hero."
+ * `stepsLeft` counts the player's steps.  Null is one with no timer, such as an environmental one.
+ */
+export interface ActiveEffect {
+  uid: number;
+  def: EffectDef;
+  stepsLeft: number | null;
+  /** True on the step it was put on.  Its count starts on the next one. */
+  fresh: boolean;
+}
 
 /** One gear card in a hero's stack. */
 export interface Card {
@@ -122,6 +137,8 @@ export interface Actor {
   unknown: boolean;
   /** The stack of gear cards.  The card nearest the hero comes first.  Monsters hold none. */
   hand: Card[];
+  /** The active effects on this actor, oldest first. */
+  effects: ActiveEffect[];
 }
 
 export type Tone = 'info' | 'hit' | 'block' | 'miss' | 'death' | 'good' | 'bad' | 'system';
@@ -167,6 +184,12 @@ export type GameEvent =
   | { type: 'card-charge'; actor: number; card: number; wait: number; usesLeft: number | null }
   | { type: 'card-gained'; actor: number; card: Card; prop: number }
   | { type: 'prop-opened'; prop: number }
+  /** An active effect lands on someone, counts down, or ends. */
+  | { type: 'effect-on'; actor: number; uid: number; effect: string; stepsLeft: number | null }
+  | { type: 'effect-steps'; actor: number; uid: number; stepsLeft: number }
+  | { type: 'effect-off'; actor: number; uid: number; effect: string }
+  /** An effect hurts whoever it is on.  No dice are rolled. */
+  | { type: 'effect-damage'; actor: number; effect: string; amount: number; body: number }
   | { type: 'turn'; turn: number }
   /** An enemy's mark changes: "?" noticed or searching, "!" engaged, null for none. */
   | { type: 'mark'; actor: number; mark: Mark }
@@ -244,6 +267,7 @@ export class World {
         discovered: true,
         unknown: false,
         hand: def.startGear.map((gearId) => this.makeCard(gearId)),
+        effects: [],
       });
     });
 
@@ -276,6 +300,7 @@ export class World {
         discovered: false,
         unknown: false,
         hand: [],
+        effects: [],
       });
     });
   }
@@ -324,11 +349,14 @@ export class World {
 
   /** The mark an enemy wears. */
   markOf(actor: Actor): Mark {
-    return actor.mood === 'engaged' ? '!' : actor.mood === 'noticed' || actor.mood === 'searching' ? '?' : null;
+    return actor.mood === 'engaged' ? '!' : actor.mood === 'noticed' || actor.mood === 'searching' ? '?' : actor.mood === 'asleep' ? 'z' : null;
   }
 
   /** True when this monster can see a cell from where it stands: inside its sight range, with a clear line. */
   private monsterSees(monster: Actor, x: number, y: number): boolean {
+    if (monster.mood === 'asleep') {
+      return false;
+    }
     const sight = (monster.monster as MonsterDef).sight;
     return Math.hypot(monster.x - x, monster.y - y) <= sight + 0.5 && this.grid.sees(monster.x, monster.y, x, y);
   }
@@ -392,6 +420,12 @@ export class World {
     if (effect.type === 'attack') {
       return target.side !== user.side && this.inReach(user.x, user.y, target.x, target.y, effect.reach);
     }
+    if (effect.type === 'effect') {
+      if (effect.on === 'self') {
+        return target === user;
+      }
+      return target.side !== user.side && this.inReach(user.x, user.y, target.x, target.y, Math.max(1, effect.reach));
+    }
     // Healing lands on the user, or on anyone close enough, friend or not.
     const distance = Math.max(Math.abs(user.x - target.x), Math.abs(user.y - target.y));
     return distance <= effect.reach && (distance === 0 || this.grid.sees(user.x, user.y, target.x, target.y));
@@ -404,7 +438,8 @@ export class World {
   whyNot(user: Actor, cardUid: number, targetId: number): { text: string; at: { x: number; y: number } | null } | null {
     const card = user.hand.find((c) => c.uid === cardUid);
     const target = this.actors[targetId];
-    if (!card || !target || card.gear.effect.type !== 'attack') {
+    const effect = card?.gear.effect;
+    if (!card || !target || !effect || effect.type === 'heal' || (effect.type === 'effect' && effect.on === 'self')) {
       return null;
     }
     if (this.over || !target.alive || !target.discovered || target.side === user.side || this.canUse(user, card, target)) {
@@ -414,7 +449,7 @@ export class World {
     if (wait) {
       return { text: wait, at: null };
     }
-    const { reach } = card.gear.effect;
+    const { reach } = effect;
     if (reach <= 1) {
       return { text: `The ${card.gear.name} needs the enemy in the next cell.`, at: null };
     }
@@ -649,6 +684,10 @@ export class World {
 
     if (effect.type === 'attack') {
       this.strike(hero, target, card.gear.name, effect.dice, card, effect.reach > 1);
+    } else if (effect.type === 'effect') {
+      const who = target === hero ? hero.name : `the ${target.name}`;
+      this.log(`${hero.name} uses the ${card.gear.name} on ${who}.`, 'good');
+      this.applyEffect(target, effect.effect, effect.steps);
     } else {
       const before = target.body;
       target.body = Math.min(target.maxBody, target.body + effect.amount);
@@ -888,6 +927,98 @@ export class World {
     }
   }
 
+  // --- Active effects -----------------------------------------------------------------------
+
+  hasEffect(actor: Actor, kind: EffectDef['kind']): boolean {
+    return actor.effects.some((effect) => effect.def.kind === kind);
+  }
+
+  /**
+   * Puts an active effect on someone for a number of the player's steps.  Null steps is an effect
+   * with no timer.  The same effect twice does not stack: the longer count stands.
+   */
+  applyEffect(target: Actor, effectId: string, steps: number | null): void {
+    const def = EFFECTS[effectId];
+    if (!def) {
+      throw new Error(`No effect called "${effectId}"`);
+    }
+    if (!target.alive) {
+      return;
+    }
+    const held = target.effects.find((effect) => effect.def === def);
+    if (held) {
+      if (held.stepsLeft !== null && (steps === null || steps > held.stepsLeft)) {
+        held.stepsLeft = steps;
+      }
+      held.fresh = true;
+      if (held.stepsLeft !== null) {
+        this.events.push({ type: 'effect-steps', actor: target.id, uid: held.uid, stepsLeft: held.stepsLeft });
+      }
+      return;
+    }
+    const effect: ActiveEffect = { uid: this.nextCardUid, def, stepsLeft: steps, fresh: true };
+    this.nextCardUid += 1;
+    target.effects.push(effect);
+    this.events.push({ type: 'effect-on', actor: target.id, uid: effect.uid, effect: def.id, stepsLeft: steps });
+    if (def.kind === 'sleep' && target.type === 'monster') {
+      // Nathan: "Sleep ends it (if only one)."  A sleeping enemy is not seeking anybody.
+      target.fresh = false;
+      this.setMood(target, 'asleep');
+      this.log(`The ${target.name} falls asleep.`, 'good');
+    }
+  }
+
+  private removeEffect(target: Actor, effect: ActiveEffect): void {
+    const at = target.effects.indexOf(effect);
+    if (at < 0) {
+      return;
+    }
+    target.effects.splice(at, 1);
+    this.events.push({ type: 'effect-off', actor: target.id, uid: effect.uid, effect: effect.def.id });
+    if (effect.def.kind === 'sleep' && target.type === 'monster' && target.alive && target.mood === 'asleep') {
+      // It wakes and looks around.  If the hero is still in its sight, it notices all over again.
+      this.setMood(target, 'searching');
+      this.log(`The ${target.name} wakes up.`, 'info');
+      // One that wakes in sight of a fight joins it.
+      if (this.actors.some((other) => other.alive && other.mood === 'engaged' && this.monsterSees(target, other.x, other.y))) {
+        this.alert(target, true);
+      }
+    }
+  }
+
+  /** The effects answer one step by the player: one that hurts goes off, and every timer runs down. */
+  private stepEffects(): void {
+    for (const actor of this.actors) {
+      for (const effect of [...actor.effects]) {
+        if (!actor.alive) {
+          break;
+        }
+        if (effect.fresh) {
+          effect.fresh = false;
+          continue;
+        }
+        if (effect.def.kind === 'burn') {
+          actor.body = Math.max(0, actor.body - effect.def.amount);
+          this.events.push({ type: 'effect-damage', actor: actor.id, effect: effect.def.id, amount: effect.def.amount, body: actor.body });
+          const who = actor.type === 'hero' ? actor.name : `The ${actor.name}`;
+          this.log(`${who} takes ${effect.def.amount} from ${effect.def.name}.`, actor.type === 'hero' ? 'bad' : 'hit');
+          if (actor.body === 0) {
+            this.kill(actor);
+            break;
+          }
+        }
+        if (effect.stepsLeft !== null) {
+          effect.stepsLeft -= 1;
+          if (effect.stepsLeft <= 0) {
+            this.removeEffect(actor, effect);
+          } else {
+            this.events.push({ type: 'effect-steps', actor: actor.id, uid: effect.uid, stepsLeft: effect.stepsLeft });
+          }
+        }
+      }
+    }
+  }
+
   /** True when a calm monster has nowhere to walk back to: it has a route, or it is on its spot. */
   private atRest(monster: Actor): boolean {
     return monster.route !== null || (monster.x === monster.home.x && monster.y === monster.home.y);
@@ -897,6 +1028,8 @@ export class World {
   private idle(monster: Actor): void {
     monster.moodTicks += 1;
     switch (monster.mood) {
+      case 'asleep':
+        return;
       case 'noticed':
         // Nathan: "Patrols stop once they see the player."
         return;
@@ -1073,7 +1206,8 @@ export class World {
   private strike(attacker: Actor, target: Actor, via: string, dice: number, card: Card | null, ranged: boolean): void {
     const attackRolls = this.roll(dice);
     const hits = attackRolls.filter((n) => n >= HIT_ON).length;
-    const defendDice = target.hero ? target.hero.defendDice : (target.monster as MonsterDef).defendDice;
+    const shield = target.effects.reduce((sum, effect) => sum + (effect.def.kind === 'shield' ? effect.def.amount : 0), 0);
+    const defendDice = (target.hero ? target.hero.defendDice : (target.monster as MonsterDef).defendDice) + shield;
     const blockOn = target.hero ? target.hero.blockOn : (target.monster as MonsterDef).blockOn;
     // The defender only rolls when there is something to block.
     const defendRolls = hits > 0 ? this.roll(defendDice) : [];
@@ -1115,26 +1249,40 @@ export class World {
     }
 
     if (!killed && target.type === 'monster') {
+      // A hit wakes a sleeper.  PLACEHOLDER, Claudia's pick.
+      const sleep = target.effects.find((effect) => effect.def.kind === 'sleep');
+      if (sleep) {
+        this.removeEffect(target, sleep);
+      }
       // Being attacked is being engaged.  It answers on this same step.
       this.alert(target, false);
     }
 
     if (killed) {
-      target.alive = false;
-      if (target.type === 'monster') {
-        // A shot that drops one in plain sight of another starts the fight with the other.
-        for (const other of this.actors) {
-          if (other.type === 'monster' && other.alive && other.mood !== 'engaged' && this.monsterSees(other, target.x, target.y)) {
-            this.alert(other, true);
-          }
+      this.kill(target);
+    }
+  }
+
+  /** Someone drops. */
+  private kill(target: Actor): void {
+    target.alive = false;
+    for (const effect of [...target.effects]) {
+      this.removeEffect(target, effect);
+    }
+    if (target.type === 'monster') {
+      // One that drops in plain sight of another starts the fight with the other.
+      for (const other of this.actors) {
+        if (other.type === 'monster' && other.alive && other.mood !== 'engaged' && this.monsterSees(other, target.x, target.y)) {
+          this.alert(other, true);
         }
       }
-      const kind = target.monster ? target.monster.id : null;
-      this.events.push({ type: 'death', actor: target.id, kind, count: kind ? this.kindCount(kind) : 0 });
-      this.log(`${t.charAt(0).toUpperCase()}${t.slice(1)} is down.`, 'death');
-      if (target.type === 'hero' && this.heroes.every((hero) => !hero.alive)) {
-        this.finish('lost');
-      }
+    }
+    const kind = target.monster ? target.monster.id : null;
+    this.events.push({ type: 'death', actor: target.id, kind, count: kind ? this.kindCount(kind) : 0 });
+    const t = target.type === 'hero' ? target.name : `The ${target.name}`;
+    this.log(`${t} is down.`, 'death');
+    if (target.type === 'hero' && this.heroes.every((hero) => !hero.alive)) {
+      this.finish('lost');
     }
   }
 
@@ -1189,6 +1337,7 @@ export class World {
       }
     }
     this.spentNow = -1;
+    this.stepEffects();
   }
 
   private makeCard(gearId: string): Card {

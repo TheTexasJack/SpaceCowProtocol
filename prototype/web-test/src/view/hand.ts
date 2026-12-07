@@ -49,6 +49,8 @@ const HOVER = 0.84;
 /** A held card: lifted clear of the stack, and small enough to leave the board in view. */
 const ARMED = 0.66;
 const STEP_X = 188;
+/** Room kept at the right end of the hand strip for the hint line. */
+export const HINT_ROOM = 330;
 const LEFT = 28;
 /** A card at rest sits whole inside the hand strip: 22 px under the stripe, 10 px off the bottom edge. */
 const REST_Y = VIEW_H - HAND_H + 22 + (CARD_H * REST) / 2;
@@ -142,7 +144,8 @@ export class HandView {
 
   private slotX(index: number): number {
     // The stack tightens when it would run off the board's width.
-    const room = BOARD.w - LEFT * 2 - CARD_W * REST;
+    // The right end of the strip is kept clear for the hint line.
+    const room = BOARD.w - LEFT * 2 - CARD_W * REST - HINT_ROOM;
     const step = Math.min(STEP_X, room / Math.max(1, this.entries.length - 1));
     return LEFT + (CARD_W * REST) / 2 + index * step;
   }
@@ -340,7 +343,8 @@ export class HandView {
   }
 
   private showTargets(entry: Entry): void {
-    const heal = entry.card?.gear.effect.type === 'heal';
+    const effect = entry.card?.gear.effect;
+    const heal = effect?.type === 'heal' || (effect?.type === 'effect' && effect.on === 'self');
     const targets = this.host.validTargets(entry.uid);
     const blocked = this.host.blockedTargets(entry.uid);
     const color = heal ? COLOR.green : COLOR.mustard;

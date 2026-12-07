@@ -545,7 +545,7 @@ export class BoardView {
         .text(CELL * 0.3, -CELL * 0.42, mark, {
           fontFamily: FONT_DISPLAY,
           fontSize: '40px',
-          color: mark === '!' ? CSS.ruby : CSS.mustard,
+          color: mark === '!' ? CSS.ruby : mark === 'z' ? CSS.cyan : CSS.mustard,
           stroke: '#05070c',
           strokeThickness: 7,
         })

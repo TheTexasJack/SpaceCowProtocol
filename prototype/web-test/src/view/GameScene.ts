@@ -1,15 +1,17 @@
 import * as Phaser from 'phaser';
 import { WEB_TEST } from '../data/levels';
 import type { MonsterDef } from '../data/types';
-import { DEFAULT_FOG, TICK_MS, World, type FogMode, type GameEvent } from '../game/world';
+import { EFFECTS } from '../data/effects';
+import { DEFAULT_FOG, TICK_MS, World, type FogMode, type GameEvent, type Mark } from '../game/world';
 import { preloadArt } from './art';
 import { Sound, type Spot } from './audio';
 import { BoardView, FLOAT, RAT_TARGET } from './board';
 import { type CardSpec, gearSpec, makeDrawnTextures, monsterSpec } from './cards';
 import { makeDossier } from './dossier';
+import { EffectStack, effectSpec } from './effects';
 import { makeOpenCard } from './expanded';
 import { EnemyRow } from './enemyRow';
-import { HandView } from './hand';
+import { HINT_ROOM, HandView } from './hand';
 import { KeyMap } from './keys';
 import { KeysPanel } from './keysPanel';
 import { SidePanel } from './sidePanel';
@@ -56,6 +58,8 @@ export class GameScene extends Phaser.Scene {
   private tickClock = 0;
   /** The small "engaged" tag by the hero's card.  Nathan: "We should put a tiny <engaged> near the hero card." */
   private engagedTag: Phaser.GameObjects.Container | null = null;
+  /** The hero's active effects, as small cards over the hero's card. */
+  private effects: EffectStack | null = null;
 
   constructor() {
     super('Game');
@@ -75,7 +79,13 @@ export class GameScene extends Phaser.Scene {
     this.side = new SidePanel(this, () => this.openKeys());
     this.showControls();
     this.hint = this.add
-      .text(BOARD.w - 20, VIEW_H - HAND_H + 12, '', { fontFamily: FONT_BODY, fontSize: '16px', color: CSS.dim, align: 'right' })
+      .text(BOARD.w - 20, VIEW_H - HAND_H + 12, '', {
+        fontFamily: FONT_BODY,
+        fontSize: '16px',
+        color: CSS.dim,
+        align: 'right',
+        wordWrap: { width: HINT_ROOM - 30 },
+      })
       .setOrigin(1, 0)
       .setDepth(DEPTH.panels + 2);
 
@@ -152,7 +162,7 @@ export class GameScene extends Phaser.Scene {
     board.syncTokens();
   }
 
-  private showMark(id: number, mark: '?' | '!' | null): void {
+  private showMark(id: number, mark: Mark): void {
     const actor = this.world.actors[id];
     this.board.setMark(id, mark);
     if (mark === '!') {
@@ -215,6 +225,12 @@ export class GameScene extends Phaser.Scene {
     this.engagedTag?.destroy();
     this.engagedTag = null;
     this.tickClock = 0;
+    this.effects?.destroy();
+    this.effects = new EffectStack(this, (def, stepsLeft) => {
+      if (!this.busy && this.started && !this.hand.holding) {
+        this.showInfo(effectSpec(def, stepsLeft));
+      }
+    });
     this.side.clear();
     this.tweens.killAll();
     this.time.removeAllEvents();
@@ -826,6 +842,43 @@ export class GameScene extends Phaser.Scene {
             this.hand.consume(event.card);
           }
           break;
+
+        case 'effect-on': {
+          const actor = world.actors[event.actor];
+          const def = EFFECTS[event.effect];
+          const at = board.tokenCell(event.actor) ?? actor;
+          board.float(at.x, at.y - 0.4, def.name.toUpperCase(), def.kind === 'burn' ? FLOAT.hurt : FLOAT.block);
+          if (actor.type === 'hero') {
+            sfx.heal(at);
+            this.effects?.add(event.uid, event.effect, event.stepsLeft);
+          } else {
+            sfx.noticed(at);
+          }
+          await this.pause(180);
+          break;
+        }
+
+        case 'effect-steps':
+          this.effects?.setSteps(event.uid, event.stepsLeft);
+          break;
+
+        case 'effect-off':
+          this.effects?.remove(event.uid);
+          break;
+
+        case 'effect-damage': {
+          const actor = world.actors[event.actor];
+          const at = board.tokenCell(event.actor) ?? actor;
+          sfx.hit(at);
+          board.float(at.x, at.y, `-${event.amount}`, actor.type === 'hero' ? FLOAT.hurt : FLOAT.hit);
+          board.struck(event.actor, true);
+          board.setPips(event.actor, event.body);
+          if (actor.type === 'hero') {
+            this.hand.setHeroBody(event.body, true);
+          }
+          await this.pause(120);
+          break;
+        }
 
         case 'card-charge':
           this.hand.setCharge(event.card, event.wait, event.usesLeft);

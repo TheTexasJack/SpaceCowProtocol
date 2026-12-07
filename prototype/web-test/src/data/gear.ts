@@ -38,6 +38,28 @@ export const GEAR: Record<string, GearDef> = {
     text: 'Ranged, 4 cells.  4 attack dice.  Recharges in 6 steps.',
     flavor: 'Stand clear.  Clearer than that.',
   },
+  // WO-002, step 2: two cards that put an active effect on someone, to prove the rule.  Both are
+  // from Nathan's ability list.  The numbers and the pictures are PLACEHOLDERS.
+  'personal-shield': {
+    id: 'personal-shield',
+    name: 'Personal Shield',
+    kind: 'trigger',
+    art: 'gear-personal-shield',
+    effect: { type: 'effect', effect: 'personal-shield', steps: 2, on: 'self', reach: 0 },
+    charge: { type: 'recharge', steps: 8 },
+    text: '2 more Defend dice for 2 steps.  Recharges in 8 steps.',
+    flavor: 'Basically rock skin.',
+  },
+  'zeta-waves': {
+    id: 'zeta-waves',
+    name: 'Zeta Waves',
+    kind: 'trigger',
+    art: 'gear-zeta-waves',
+    effect: { type: 'effect', effect: 'zeta-sleep', steps: 2, on: 'enemy', reach: 4 },
+    charge: { type: 'recharge', steps: 8 },
+    text: 'One enemy within 4 cells sleeps for 2 steps.  Recharges in 8 steps.',
+    flavor: 'Lullaby on a carrier wave.',
+  },
   'health-canister': {
     id: 'health-canister',
     name: 'Health Canister',

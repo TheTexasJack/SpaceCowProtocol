@@ -445,6 +445,8 @@ describe('the web test level', () => {
       'power-fist': ['gear', 'none'],
       'ray-pistol': ['gear', 'none'],
       'electrical-discharge': ['trigger', 'recharge'],
+      'personal-shield': ['trigger', 'recharge'],
+      'zeta-waves': ['trigger', 'recharge'],
       'health-canister': ['trigger', 'uses'],
     });
   });
@@ -520,6 +522,136 @@ describe('the web test level', () => {
     expect(world.notReady(hero, canister)).toBe('The Health Canister needs Mind 3.');
     canister.gear = { ...canister.gear, needs: { mind: 2, body: 8 } };
     expect(world.canUse(hero, canister, hero)).toBe(true);
+  });
+
+  // --- WO-002, step 2: active effects ---------------------------------------------------------
+
+  test('a timed effect on the hero lasts for the player\'s steps, and then it is gone', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    const shield = hero.hand.find((card) => card.gear.id === 'personal-shield')!;
+    // It is used on the hero and on nobody else.
+    expect(world.validTargets(hero, shield.uid)).toEqual([hero.id]);
+    const on = world.useCard(hero, shield.uid, hero.id);
+    expect(on.filter((event) => event.type === 'effect-on')).toMatchObject([{ actor: hero.id, effect: 'personal-shield', stepsLeft: 2 }]);
+    expect(world.hasEffect(hero, 'shield')).toBe(true);
+    expect(hero.effects[0].stepsLeft).toBe(2);
+    // The clock does not run it down.  Only the player's steps do.
+    world.tick();
+    world.tick();
+    world.tick();
+    expect(hero.effects[0].stepsLeft).toBe(2);
+    const one = world.wait(hero);
+    expect(one.filter((event) => event.type === 'effect-steps')).toMatchObject([{ actor: hero.id, stepsLeft: 1 }]);
+    const two = world.step(hero, 0, -1);
+    expect(two.filter((event) => event.type === 'effect-off')).toMatchObject([{ actor: hero.id, effect: 'personal-shield' }]);
+    expect(hero.effects).toEqual([]);
+  });
+
+  test('the shield adds Defend dice while it lasts', () => {
+    const world = new World(WEB_TEST, ['ermess'], 5);
+    world.start();
+    const hero = world.hero;
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    others.forEach((a) => (a.alive = false));
+    drone.x = hero.x + 1;
+    drone.y = hero.y;
+    drone.discovered = true;
+    drone.mood = 'engaged';
+    hero.body = hero.maxBody = 500;
+    world.applyEffect(hero, 'personal-shield', null);
+    let rolled = 0;
+    for (let i = 0; i < 40 && rolled === 0; i += 1) {
+      for (const event of world.wait(hero)) {
+        if (event.type === 'attack' && event.target === hero.id && event.hits > 0) {
+          // Two of his own and two from the shield.
+          expect(event.defendRolls).toHaveLength(4);
+          rolled += 1;
+        }
+      }
+    }
+    expect(rolled).toBeGreaterThan(0);
+  });
+
+  test('sleep the only enemy and the fight is off; it wakes after two steps and looks around', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    others.forEach((a) => (a.alive = false));
+    drone.x = hero.x + 3;
+    drone.y = hero.y;
+    drone.discovered = true;
+    drone.mood = 'engaged';
+    world.wait(hero);
+    expect(world.engaged).toBe(true);
+    const spot = [drone.x, drone.y];
+
+    const waves = hero.hand.find((card) => card.gear.id === 'zeta-waves')!;
+    const slept = world.useCard(hero, waves.uid, drone.id);
+    expect(slept.filter((event) => event.type === 'mark')).toEqual([{ type: 'mark', actor: drone.id, mark: 'z' }]);
+    expect(slept.filter((event) => event.type === 'engaged')).toEqual([{ type: 'engaged', on: false }]);
+    expect(drone.mood).toBe('asleep');
+    expect(world.engaged).toBe(false);
+    // Asleep, it neither moves nor attacks, on a step or on a tick.
+    world.tick();
+    const walk = world.step(hero, 0, -1);
+    expect(walk.some((event) => event.type === 'attack')).toBe(false);
+    expect([drone.x, drone.y]).toEqual(spot);
+    expect(drone.mood as string).toBe('asleep');
+    // The second step ends it.  The hero is out of its sight by now, so it only looks around.
+    hero.x = 10;
+    hero.y = 6;
+    const woke = world.wait(hero);
+    expect(woke.filter((event) => event.type === 'effect-off')).toMatchObject([{ actor: drone.id, effect: 'zeta-sleep' }]);
+    expect(woke.filter((event) => event.type === 'mark')).toEqual([{ type: 'mark', actor: drone.id, mark: '?' }]);
+    expect(drone.mood as string).toBe('searching');
+    expect(world.engaged).toBe(false);
+  });
+
+  test('a hit wakes a sleeper, and it is back in the fight', () => {
+    const world = new World(WEB_TEST, ['ermess'], 2);
+    world.start();
+    const hero = world.hero;
+    const [drone, ...others] = world.actors.filter((a) => a.monster?.id === 'grey-drone');
+    others.forEach((a) => (a.alive = false));
+    drone.body = drone.maxBody = 80;
+    drone.x = hero.x + 1;
+    drone.y = hero.y;
+    drone.discovered = true;
+    world.applyEffect(drone, 'zeta-sleep', null);
+    expect(drone.mood).toBe('asleep');
+    for (let i = 0; i < 30 && (drone.mood as string) === 'asleep'; i += 1) {
+      world.step(hero, 1, 0);
+    }
+    expect(drone.mood as string).toBe('engaged');
+    expect(drone.effects).toEqual([]);
+  });
+
+  test('an effect that hurts goes off once for each step the player takes, and never on the tick', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    const hero = world.hero;
+    world.actors.filter((a) => a.type === 'monster').forEach((a) => (a.mood = 'asleep'));
+    // No timer, like standing in a cloud.
+    world.applyEffect(hero, 'burning', null);
+    const before = hero.body;
+    // The step it lands on is free.
+    world.wait(hero);
+    expect(hero.body).toBe(before);
+    world.tick();
+    world.tick();
+    expect(hero.body).toBe(before);
+    const hurt = world.step(hero, 0, -1);
+    expect(hurt.filter((event) => event.type === 'effect-damage')).toEqual([{ type: 'effect-damage', actor: hero.id, effect: 'burning', amount: 2, body: before - 2 }]);
+    world.wait(hero);
+    expect(hero.body).toBe(before - 4);
+    // It can kill.
+    hero.body = 2;
+    const last = world.wait(hero);
+    expect(hero.alive).toBe(false);
+    expect(last.some((event) => event.type === 'over' && event.result === 'lost')).toBe(true);
   });
 
   // --- WO-002, step 4: noticed, engaged, and the tick -----------------------------------------

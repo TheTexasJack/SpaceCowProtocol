@@ -24,7 +24,35 @@ export type GearEffect =
       amount: number;
       /** How far it reaches, in cells.  1 covers the user and anyone next to them. */
       reach: number;
+    }
+  | {
+      /** Puts an active effect on the target. */
+      type: 'effect';
+      /** Id of the effect in src/data/effects.ts. */
+      effect: string;
+      /** How many of the player's steps it lasts. */
+      steps: number;
+      /** Who it can be used on. */
+      on: 'self' | 'enemy';
+      /** How far it reaches, in cells.  0 for one used on the user. */
+      reach: number;
     };
+
+/**
+ * An active effect.  It is a card that stacks near whoever it is on.
+ *   'shield'  `amount` more Defend dice.
+ *   'sleep'   A monster does nothing and sees nothing.
+ *   'burn'    `amount` damage on every step the player takes.
+ */
+export interface EffectDef {
+  id: string;
+  name: string;
+  art: string;
+  kind: 'shield' | 'sleep' | 'burn';
+  amount: number;
+  text: string;
+  flavor: string;
+}
 
 /**
  * How a card is paid for.  Nathan, 2026-12-07: "Gear is perm, everything else charge."  "We'll

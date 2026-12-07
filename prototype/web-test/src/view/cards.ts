@@ -256,8 +256,9 @@ export function heroSpec(hero: Actor): CardSpec {
 
 export function gearSpec(def: GearDef): CardSpec {
   const effect = def.effect;
-  const face: CardFace = effect.type === 'heal' ? 'heal' : effect.reach > 1 ? 'ranged' : 'melee';
-  const range = effect.type === 'heal' ? '' : effect.reach > 1 ? 'RANGED' : 'MELEE';
+  const onSelf = effect.type === 'heal' || (effect.type === 'effect' && effect.on === 'self');
+  const face: CardFace = onSelf ? 'heal' : effect.reach > 1 ? 'ranged' : 'melee';
+  const range = onSelf ? '' : effect.reach > 1 ? 'RANGED' : 'MELEE';
   const { charge } = def;
   // Gear is permanent.  Everything else says how it is paid for.
   const paid = charge.type === 'uses' ? (charge.uses === 1 ? 'ONE USE' : `${charge.uses} USES`) : charge.type === 'recharge' ? `RECHARGE ${charge.steps}` : '';
@@ -265,6 +266,13 @@ export function gearSpec(def: GearDef): CardSpec {
   const blocks: StatBlock[] =
     effect.type === 'heal'
       ? [{ label: 'HEAL', value: String(effect.amount) }]
+      : effect.type === 'effect'
+        ? effect.reach > 1
+          ? [
+              { label: 'STEPS', value: String(effect.steps) },
+              { label: 'REACH', value: String(effect.reach) },
+            ]
+          : [{ label: 'STEPS', value: String(effect.steps) }]
       : effect.reach > 1
         ? [
             { label: 'ATK', value: String(effect.dice) },
