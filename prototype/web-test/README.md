@@ -12,7 +12,7 @@ https://thetexasjack.github.io/SpaceCowProtocol/
 
 Every push to `main` that touches this folder or `art/source/` rebuilds and republishes that page through the [Web test workflow](../../.github/workflows/web-test.yml).
 
-Add `?seed=7` (any whole number) to the link to replay the same dice.
+Add `?seed=7` (any whole number) to the link to replay the same dice.  Add `?notitle` to skip the title screen and land on the old "Click to start" screen.
 
 ## What is playable
 
@@ -477,9 +477,30 @@ Picks in this change, none of them Nathan's:
 | The look | A plus and a wash drawn in code | `buildFountains` in `board.ts` |
 | An enemy healing out of view | Heals, with nothing shown and no log line | `GameScene.ts`, `radiate` in `world.ts` |
 
+## Changes in v0.1.28: the intro and the title screen
+
+* **The game opens on Nathan's poster and logo.**  Nathan: "Here comes a treat for us.  Got us an intro."  And: "I left the left side open for our menu."  The poster ("Retro Space Heroes Against the Void") fades in and fills the screen.  The logo arrives in the open sky on the left and plays his scan once.  Then the menu comes up under it.
+* **The logo keeps moving a little.**  Once the title has settled it plays his twinkle twice and his scan once, about five seconds apart, and round again.  A few soft star glints swell and fade in the open sky.  The poster itself never moves.
+* **Any key or a click starts the game.**  A key or click during the intro jumps to the finished title first.  That same key or click is what unlocks the browser's sound, so the old "Click to start" screen is gone from the normal path.
+* **The art.**  The fifteen scan frames and fifteen twinkle frames are in `art/source/SpaceCow-Logo-Frames/` and the poster is in `art/source/`, all under Nathan's names.  The build packs the logo frames onto one sheet (`logoSheet` in `tools/slice-art.mjs`).
+* **Less motion.**  If the player's system asks for reduced motion, the finished title shows at once with no logo effects.
+* **No sound yet.**  The title is silent.  Music and a start sound are later work.
+
+Picks in this change, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| Where the logo sits | Left side, under the galaxy, 680 wide | `LOGO` in `src/view/TitleScene.ts` |
+| Speed | Scan at 14 frames a second, twinkle at 10 | `SCAN_FPS`, `TWINKLE_FPS` |
+| The idle loop | Twinkle, twinkle, scan, 5.2 seconds apart | `IDLE_GAP_MS`, `idleEffect` |
+| The menu words | START GAME, and a dim "CHOOSE A HERO (later)" that does nothing | `buildMenu` |
+| The prompt | "Press any key or click", breathing once every 1.6 seconds | `buildMenu`, `settle` |
+| The star glints | Seven, drawn in code | `GLINTS` |
+| The how-to-play lines | Kept from the old start screen, small, under the menu | `buildMenu` |
+
 ## Not in this build
 
-The cow, a second hero, the Shop, saving, floor generation, a title screen, character select, the landing page, music and background tones.
+The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, music and background tones.
 
 ## Known limits
 

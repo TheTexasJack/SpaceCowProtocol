@@ -105,6 +105,9 @@ const PIECES = {
   // --- The tiny rat: thirty frames, six columns by five rows ---------------------------------
   'rat-run': { src: 'SpaceCow-Rat-Run-30/rat-run-sheet.png', exact: [768, 330], format: 'png' },
 
+  // --- The title screen: Nathan's poster, whole.  The logo sheet is built by logoSheet below. ---
+  'title-poster': { src: 'Retro Space Heroes Against the Void.png' },
+
   // --- Head tokens (round) and card art (whole figure) ---------------------------------------
   'head-ermess': head('hero_Gunnery_sgt_Ermess.png', 1388, 128, 200),
   'head-grey-drone': head('m_grey_drone_straight.png', 543, 215, 430),
@@ -286,8 +289,40 @@ async function cut(name, piece) {
   }
 }
 
+/*
+ * The title logo: Nathan's two fifteen-frame sets (a scan and a twinkle), on one sheet.
+ * Frames 01 and 15 of both sets are the same resting logo, so the sheet holds it once:
+ * cell 0 is the resting logo, cells 1 to 13 are Scan-02 to Scan-14, and cells 14 to 26 are
+ * Twinkle-02 to Twinkle-14.  The numbers are repeated in LOGO_FRAME in src/view/art.ts.
+ * Five cells across keeps the sheet under 4096 px wide, for older graphics cards.
+ */
+const LOGO = { w: 816, h: 272, cols: 5 };
+async function logoSheet() {
+  const two = (n) => String(n).padStart(2, '0');
+  const files = ['Scan/Scan-01.png'];
+  for (let n = 2; n <= 14; n++) files.push(`Scan/Scan-${two(n)}.png`);
+  for (let n = 2; n <= 14; n++) files.push(`Twinkle/Twinkle-${two(n)}.png`);
+  const cells = await Promise.all(
+    files.map((file) =>
+      sharp(path.join(SOURCE, 'SpaceCow-Logo-Frames', file))
+        .ensureAlpha()
+        .resize(LOGO.w, LOGO.h, { fit: 'fill' })
+        .png()
+        .toBuffer(),
+    ),
+  );
+  const rows = Math.ceil(cells.length / LOGO.cols);
+  await sharp({
+    create: { width: LOGO.w * LOGO.cols, height: LOGO.h * rows, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite(cells.map((input, i) => ({ input, left: (i % LOGO.cols) * LOGO.w, top: Math.floor(i / LOGO.cols) * LOGO.h })))
+    .webp({ quality: 90, alphaQuality: 95 })
+    .toFile(path.join(OUT, 'title-logo.webp'));
+}
+
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 const names = Object.keys(PIECES);
 await Promise.all(names.map((name) => cut(name, PIECES[name])));
+await logoSheet();
 console.log(`slice-art: cut ${names.length} pieces from art/source into src/generated`);

@@ -103,7 +103,17 @@ export class GameScene extends Phaser.Scene {
     const asked = Number(new URLSearchParams(window.location.search).get('seed'));
     this.newGame(Number.isFinite(asked) && asked > 0 ? Math.floor(asked) : this.freshSeed());
 
-    this.showCurtain();
+    if (this.registry.get('fromTitle')) {
+      // The title screen took the first key or click, so sound is already unlocked.
+      this.sfx.resume();
+      this.cameras.main.fadeIn(380, 6, 8, 15);
+      this.started = true;
+      const first = this.pending;
+      this.pending = [];
+      void this.play(first);
+    } else {
+      this.showCurtain();
+    }
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => this.onKey(event));
     // The cover view lasts for as long as X is down.  It also ends when the window loses the keys.
     this.input.keyboard?.on('keyup', (event: KeyboardEvent) => {
@@ -386,7 +396,10 @@ export class GameScene extends Phaser.Scene {
     this.side.setStatus(`credits ${this.world.credits}   turn ${this.world.turn}\n${fog}   seed ${this.seed}${mode}${sound}`);
   }
 
-  /** Browsers hold audio until the first click, so the game starts behind one. */
+  /**
+   * Browsers hold audio until the first click, so the game starts behind one.
+   * Only seen with `?notitle`: the title screen (TitleScene.ts) does this job otherwise.
+   */
   private showCurtain(): void {
     const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x04060b, 0.8).setOrigin(0).setInteractive();
     const title = this.add

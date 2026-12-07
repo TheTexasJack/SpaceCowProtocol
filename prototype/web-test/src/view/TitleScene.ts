@@ -1,0 +1,264 @@
+import * as Phaser from 'phaser';
+import { LOGO_FRAME, preloadArt } from './art';
+import { KeyMap } from './keys';
+import { CSS, FONT_BODY, FONT_DISPLAY, VIEW_H, VIEW_W } from './theme';
+
+/*
+ * The intro and the title screen.
+ *
+ * Nathan's poster fills the screen and stays still.  His logo arrives in the open sky on the
+ * left, which he left clear for the menu, and plays his two frame sets: the scan once on the
+ * way in, then a twinkle now and then.  The first key or click also unlocks the browser's
+ * sound, so the game no longer needs its own "Click to start" screen after this one.
+ *
+ * Rules kept here: the poster's people and monsters do not move, nothing blinks faster than
+ * three times a second, and there is no sound bed.
+ *
+ * Everything laid out below (where the logo sits, the menu words, the timing) is a
+ * PLACEHOLDER pick, not Nathan's call.  The art is his.
+ */
+
+/** Where the logo sits and how wide it is drawn, in screen units.  The galaxy stays clear above it. */
+const LOGO = { x: 385, y: 335, w: 680 };
+/** The menu's center line, under the logo. */
+const MENU_X = 320;
+/** Frames a second.  The scan crosses in about a second; the twinkle takes a second and a half. */
+const SCAN_FPS = 14;
+const TWINKLE_FPS = 10;
+/** The wait between two logo effects once the title has settled, in milliseconds. */
+const IDLE_GAP_MS = 5200;
+/** Small glints in the open sky: x, y, size, and the time of one slow swell in milliseconds. */
+const GLINTS: [number, number, number, number][] = [
+  [82, 452, 1.0, 3400],
+  [508, 96, 0.7, 4300],
+  [148, 742, 0.6, 3900],
+  [690, 520, 0.5, 4700],
+  [44, 168, 0.55, 5200],
+  [318, 968, 0.7, 4100],
+  [612, 216, 0.45, 3600],
+];
+/** Keys that belong to the browser or mean nothing alone.  They do not start the game. */
+const QUIET_KEYS = /^(Shift|Control|Alt|Meta|OS|Tab|CapsLock|NumLock|ScrollLock|ContextMenu|PrintScreen|F\d+)/;
+
+export class TitleScene extends Phaser.Scene {
+  private logo!: Phaser.GameObjects.Sprite;
+  private poster!: Phaser.GameObjects.Image;
+  private menu!: Phaser.GameObjects.Container;
+  private prompt!: Phaser.GameObjects.Text;
+  private glints: Phaser.GameObjects.Image[] = [];
+  /** True once the intro has played out and the menu is up. */
+  settled = false;
+  private leaving = false;
+  private idleCount = 0;
+  private idleTimer: Phaser.Time.TimerEvent | null = null;
+
+  constructor() {
+    super('Title');
+  }
+
+  preload(): void {
+    // A plain bar while the art comes in.  The whole game loads here, so Start is instant.
+    const bar = this.add.rectangle(VIEW_W / 2 - 240, VIEW_H / 2, 0, 6, 0xe9a52b).setOrigin(0, 0.5);
+    const rail = this.add.rectangle(VIEW_W / 2, VIEW_H / 2, 480, 6, 0x283044);
+    rail.setDepth(-1);
+    this.load.on('progress', (value: number) => {
+      bar.width = 480 * value;
+    });
+    this.load.once('complete', () => {
+      bar.destroy();
+      rail.destroy();
+    });
+    preloadArt(this);
+  }
+
+  create(): void {
+    this.settled = false;
+    this.leaving = false;
+    this.idleCount = 0;
+    this.glints = [];
+    this.makeGlintTexture();
+    this.makeAnimations();
+
+    this.poster = this.add.image(0, 0, 'title-poster').setOrigin(0).setDisplaySize(VIEW_W, VIEW_H).setAlpha(0);
+    for (const [x, y, size] of GLINTS) {
+      this.glints.push(this.add.image(x, y, 'title-glint').setScale(size).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD));
+    }
+
+    this.logo = this.add.sprite(LOGO.x, LOGO.y, 'title-logo', LOGO_FRAME.rest).setAlpha(0);
+    this.logo.setScale(LOGO.w / LOGO_FRAME.w);
+    this.menu = this.buildMenu().setAlpha(0);
+
+    this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
+      if (QUIET_KEYS.test(event.key) || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      this.advance();
+    });
+    this.input.on('pointerdown', () => this.advance());
+    this.input.mouse?.disableContextMenu();
+    // A handle for automated checks in a headless browser.  The game does not use it.
+    (window as unknown as { spacecowTitle?: TitleScene }).spacecowTitle = this;
+
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (calm) {
+      // The player's system asks for less motion: show the finished title, with no logo effects.
+      this.settle(false);
+    } else {
+      this.playIntro();
+    }
+  }
+
+  // --- The intro ----------------------------------------------------------------------------
+
+  private playIntro(): void {
+    const rest = LOGO.w / LOGO_FRAME.w;
+    this.tweens.add({ targets: this.poster, alpha: 1, duration: 1400, ease: 'Sine.easeOut' });
+    this.logo.setScale(rest * 0.9);
+    this.tweens.add({
+      targets: this.logo,
+      alpha: 1,
+      scale: rest,
+      delay: 1200,
+      duration: 750,
+      ease: 'Cubic.easeOut',
+      onComplete: () => {
+        this.logo.play('title-scan');
+        this.logo.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+          if (!this.settled) {
+            this.settle(true);
+          }
+        });
+      },
+    });
+  }
+
+  /** Puts the finished title on screen, from wherever the intro had got to. */
+  private settle(lively: boolean): void {
+    this.settled = true;
+    this.tweens.killTweensOf([this.poster, this.logo]);
+    this.logo.anims.stop();
+    this.logo.setFrame(LOGO_FRAME.rest).setScale(LOGO.w / LOGO_FRAME.w);
+    this.tweens.add({ targets: [this.poster, this.logo, this.menu], alpha: 1, duration: 450, ease: 'Sine.easeOut' });
+    // One slow breath every 1.6 seconds, far under the flash limit.
+    this.tweens.add({ targets: this.prompt, alpha: 0.5, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!lively) {
+      return;
+    }
+    this.glints.forEach((glint, i) => {
+      const swell = GLINTS[i][3];
+      this.tweens.add({ targets: glint, alpha: 0.85, duration: swell, delay: i * 620, yoyo: true, repeat: -1, hold: 300, repeatDelay: swell * 0.6, ease: 'Sine.easeInOut' });
+    });
+    this.idleTimer = this.time.addEvent({ delay: IDLE_GAP_MS, loop: true, callback: () => this.idleEffect() });
+  }
+
+  /** Two twinkles, then a scan, and round again. */
+  private idleEffect(): void {
+    if (this.leaving || this.logo.anims.isPlaying) {
+      return;
+    }
+    this.idleCount += 1;
+    this.logo.play(this.idleCount % 3 === 0 ? 'title-scan' : 'title-twinkle');
+  }
+
+  // --- The menu -----------------------------------------------------------------------------
+
+  private buildMenu(): Phaser.GameObjects.Container {
+    const keys = new KeyMap();
+    const shadow = (text: Phaser.GameObjects.Text): Phaser.GameObjects.Text => text.setShadow(0, 3, '#05030c', 10, true, true);
+    const start = shadow(
+      this.add.text(MENU_X, 560, 'START GAME', { fontFamily: FONT_DISPLAY, fontSize: '58px', color: CSS.cream }).setOrigin(0.5),
+    );
+    // Character select is later work.  The line marks its place in the menu and does nothing yet.
+    const heroes = shadow(
+      this.add.text(MENU_X, 636, 'CHOOSE A HERO  (later)', { fontFamily: FONT_DISPLAY, fontSize: '30px', color: '#8f86ad' }).setOrigin(0.5),
+    );
+    this.prompt = shadow(
+      this.add.text(MENU_X, 728, 'Press any key or click', { fontFamily: FONT_DISPLAY, fontSize: '34px', color: CSS.mustard }).setOrigin(0.5),
+    );
+    const how = shadow(
+      this.add
+        .text(
+          MENU_X,
+          860,
+          `${keys.stepKeys()} to step.\n${keys.diagonalKeys()} step on the diagonals.\nBump an enemy to hit it.\nDrag a card onto a target to use it.\nK changes the keys.`,
+          { fontFamily: FONT_BODY, fontSize: '21px', color: '#cfc8e6', align: 'center', lineSpacing: 7 },
+        )
+        .setOrigin(0.5),
+    );
+    const version = shadow(
+      this.add.text(24, VIEW_H - 20, `Web test  v${__APP_VERSION__}`, { fontFamily: FONT_DISPLAY, fontSize: '22px', color: CSS.orange }).setOrigin(0, 1),
+    );
+    return this.add.container(0, 0, [start, heroes, this.prompt, how, version]);
+  }
+
+  // --- Input --------------------------------------------------------------------------------
+
+  /** The first key or click during the intro jumps to the finished title.  After that, it starts the game. */
+  private advance(): void {
+    // Any key or click counts as the gesture the browser wants before it will play sound.
+    if (this.sound instanceof Phaser.Sound.WebAudioSoundManager) {
+      void this.sound.context.resume();
+    }
+    if (this.leaving) {
+      return;
+    }
+    if (!this.settled) {
+      this.settle(true);
+      return;
+    }
+    this.leaving = true;
+    this.idleTimer?.remove();
+    this.registry.set('fromTitle', true);
+    this.cameras.main.fadeOut(380, 6, 8, 15);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Game'));
+  }
+
+  // --- Drawn pieces -------------------------------------------------------------------------
+
+  private makeAnimations(): void {
+    const { rest, scan, twinkle } = LOGO_FRAME;
+    const run = ([from, to]: readonly [number, number]): number[] => {
+      const frames: number[] = [rest];
+      for (let n = from; n <= to; n++) {
+        frames.push(n);
+      }
+      frames.push(rest);
+      return frames;
+    };
+    if (!this.anims.exists('title-scan')) {
+      this.anims.create({ key: 'title-scan', frames: this.anims.generateFrameNumbers('title-logo', { frames: run(scan) }), frameRate: SCAN_FPS });
+    }
+    if (!this.anims.exists('title-twinkle')) {
+      this.anims.create({ key: 'title-twinkle', frames: this.anims.generateFrameNumbers('title-logo', { frames: run(twinkle) }), frameRate: TWINKLE_FPS });
+    }
+  }
+
+  /** A soft four-point star, drawn once.  Light only: it is added over the poster's sky. */
+  private makeGlintTexture(): void {
+    if (this.textures.exists('title-glint')) {
+      return;
+    }
+    const size = 96;
+    const half = size / 2;
+    const canvas = this.textures.createCanvas('title-glint', size, size);
+    if (!canvas) {
+      return;
+    }
+    const ctx = canvas.getContext();
+    const glow = ctx.createRadialGradient(half, half, 0, half, half, half * 0.5);
+    glow.addColorStop(0, 'rgba(255,255,255,0.95)');
+    glow.addColorStop(0.25, 'rgba(210,225,255,0.45)');
+    glow.addColorStop(1, 'rgba(160,180,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, size, size);
+    for (const [w, h] of [[size, 3], [3, size]]) {
+      const ray = ctx.createRadialGradient(half, half, 0, half, half, half);
+      ray.addColorStop(0, 'rgba(255,255,255,0.9)');
+      ray.addColorStop(1, 'rgba(200,215,255,0)');
+      ctx.fillStyle = ray;
+      ctx.fillRect(half - w / 2, half - h / 2, w, h);
+    }
+    canvas.refresh();
+  }
+}
