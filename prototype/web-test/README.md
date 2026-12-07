@@ -618,6 +618,29 @@ Nathan, on v0.1.35: "lets drop them just a bit more,  They are really high pitch
 
 - The "?" ping and the "!" double ping play another 5 dB lower (levels 0.12 and 0.11, from 0.21 and 0.2).  That is 17 dB under v0.1.34.  The death cue is unchanged.
 
+## Changes in v0.1.37: Ermess talks, grunts and dies out loud, and a new ray gun
+
+Nathan: "a welcome message for when our hero spawns, a few lines that vary would be good, and some different ones on death respawns, like 'well, that wasn't good'  'Hmmm, not again.' no shouting, he's talking to himself.  , a death voice and several Ugh Arg and various getting hit sounds."  And: "a better laser gun noise."  On the death clip: "The death message is long.  It may still be playing on a respawn."
+
+- **Spawn lines.**  Stepping out of the tube at the start of a run (and after a restart), Ermess mutters one of seven lines.  The log shows the words: `Ermess: "Knees still work.  Good enough."`
+- **Respawn lines.**  Each clone mutters one of eight, Nathan's two among them.
+- **Hit grunts.**  Seven, one each time he loses Body, from a blow or from an effect.  The blow that kills him gets a death sound instead: one of two short ones, about two seconds each.
+- **The death sound never runs into the respawn line.**  The respawn line waits until the death sound has ended, and any spoken line cuts off the one before it.
+- **Ray gun.**  Two recorded shots in place of the one made in code, for the hero and the Greys alike, each play shifted in pitch by up to 5% so a run of shots is not one sound.
+- **No repeats.**  Every bank plays its takes in a shuffled order, each once before any comes round again, and never the same take twice running.
+
+The voice is the ElevenLabs stock voice "Russel - Old Man Hoarse Voice", directed soft, tired and deep.  The takes are files in `src/audio/` (`ermess-spawn-1` and up, `ermess-respawn-`, `ermess-hurt-`, `ermess-die-`, `ray-`); adding a take is adding the next numbered file, and for a spoken line its words in `src/data/voice.ts`.  The files are cut from Nathan's downloads at the pauses and normalized to one loudness (about -20 dB mean, peaks under -1.5 dB); the script and the uncut downloads are in the project's `audio/ermess-voice/` folder.
+
+| Pick in v0.1.37 | Whose |
+| --- | --- |
+| The voice (Russel), and every line but "Well, that wasn't good." and "Hmmm.  Not again." | Claudia's, his to cut |
+| Levels: spoken lines 0.6, grunts 0.55, death 0.6, ray gun 0.35 (`BANK` in `src/view/audio.ts`).  The lines sit near the music's own level: a mutter, not a bark | Claudia's first guess, unheard |
+| Which stretches of each clip became takes.  Cut by pause length and loudness, not by ear: the five quietest bursts in the grunt clip were taken for breaths and left out, and of the death clip only the opening groan and the closing words are used (the quiet middle, 4.6 s, is kept in the project folder) | Claudia's |
+| The Greys fire the same two shots as the hero | Claudia's |
+| A spoken line shows in the log in cream; grunts and deaths show no words | Claudia's |
+
+Checked in a headless browser: the takes load, a new run logs a spawn line, a hit grunts, a death plays a death take and then a respawn line after it has ended, twenty shots gave no take twice running.  Sound itself cannot be heard from here.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.

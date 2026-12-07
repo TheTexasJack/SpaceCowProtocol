@@ -1227,7 +1227,9 @@ export class GameScene extends Phaser.Scene {
           board.syncShade();
           sfx.doorHiss({ x: event.x, y: event.y });
           board.float(event.x, event.y - 0.4, `CLONE ${event.deaths}`, FLOAT.block);
-          this.speak('respawn', 0.7);
+          // Nathan: the death sound "may still be playing on a respawn."  The new line waits for
+          // it to end, and a spoken line always cuts off the one before it, so the two never overlap.
+          this.speak('respawn', Math.max(0.7, sfx.speechLeft + 0.35));
           this.refreshStatus();
           await this.pause(300);
           break;

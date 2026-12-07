@@ -42,11 +42,12 @@ const STING: Record<Sting, { file: string; level: number }> = {
 export type Bank = 'spawn' | 'respawn' | 'hurt' | 'die' | 'ray';
 
 const BANK: Record<Bank, { file: string; level: number; gap: number; spoken?: boolean; wobble?: number }> = {
-  spawn: { file: 'ermess-spawn', level: 0.5, gap: 1, spoken: true },
-  respawn: { file: 'ermess-respawn', level: 0.5, gap: 1, spoken: true },
-  hurt: { file: 'ermess-hurt', level: 0.5, gap: 0.25, spoken: true },
-  die: { file: 'ermess-die', level: 0.55, gap: 1, spoken: true },
-  ray: { file: 'ray', level: 0.4, gap: 0.04, wobble: 0.05 },
+  spawn: { file: 'ermess-spawn', level: 0.6, gap: 1, spoken: true },
+  respawn: { file: 'ermess-respawn', level: 0.6, gap: 1, spoken: true },
+  hurt: { file: 'ermess-hurt', level: 0.55, gap: 0.25, spoken: true },
+  die: { file: 'ermess-die', level: 0.6, gap: 1, spoken: true },
+  // The shots have a bright top end, and bright sounds cut through, so they sit low.
+  ray: { file: 'ray', level: 0.35, gap: 0.04, wobble: 0.05 },
 };
 
 /** The same cue will not start twice inside this many seconds, so three enemies noticing at once is one ping. */
@@ -101,7 +102,7 @@ export class Sound {
   private readonly lastTake = new Map<Bank, number>();
   private readonly lastClip = new Map<Bank, number>();
   /** The spoken line sounding now, so the next one can cut it off. */
-  private speaking: { src: AudioBufferSourceNode; out: GainNode } | null = null;
+  private speaking: { src: AudioBufferSourceNode; out: GainNode; ends: number } | null = null;
   /** Every take picked so far, newest last.  For tests. */
   readonly said: { bank: Bank; take: number }[] = [];
 
@@ -210,6 +211,11 @@ export class Sound {
     return take;
   }
 
+  /** How many seconds are left of what the hero is saying now.  0 when he is quiet. */
+  get speechLeft(): number {
+    return this.speaking && this.ctx ? Math.max(0, this.speaking.ends - this.ctx.currentTime) : 0;
+  }
+
   private playTake(bank: Bank, take: number, spot: Spot | null): boolean {
     const def = BANK[bank];
     const buffer = this.takes.get(bank)?.[take];
@@ -232,7 +238,7 @@ export class Sound {
     src.connect(out);
     src.start(at);
     if (def.spoken) {
-      const mine = { src, out };
+      const mine = { src, out, ends: at + buffer.duration / src.playbackRate.value };
       this.speaking = mine;
       src.onended = () => {
         if (this.speaking === mine) {
