@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.29
+**Document version:** v0.30
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.30 | 2026-12-07 | Nathan's answers, added to "The book, translated": the cow tally is the zone marker and rescuing all the cows is the goal, what engaged means and what breaks it, rooms reset and floors repopulate, vendor stock and buying back, and what treasure cards are.  Quest rewards and the repopulation time go to the balance pass.  Six open items are answered. |
 | v0.29 | 2026-12-07 | Nathan's idea for quests, added to "The book, translated": objectives to do while rescuing a cow, which also help tell the story. |
 | v0.28 | 2026-12-07 | Nathan's calls on the base, added to "The base": a Command desk for ranks, all of it needs art, the locker is set in size with no larger storage to buy, the inventory is not physically carried, and gear can be sold at the respective vendors. |
 | v0.27 | 2026-12-07 | Nathan's call on the hub, added to "The book, translated" as "The base": the hero teleports back to it, it can be a screen, and it holds lore, cards, found gear, a locker, the armory, a seller of psion powers, and the scout master.  Rank costs go to the balance pass. |
@@ -202,6 +203,7 @@ Containers and loot:
 * The player can see that a monster has it.  "Maybe the card is under their card in a stack that the player can click to say 'oooh, he has a nice laser!'"
 * How it looks, set the same day: "I see it like a card stack, with the monster and just enough of the gear with a small top edge showing the gear name.  Right click it and the card opens up."
 * Loot can hold teleport location unlocks.
+* Treasure cards "will just be gear, credits, serums, etc."
 
 Credits:
 
@@ -234,15 +236,25 @@ The base:
 * "Your inventory is your inventory.  You technically don't 'carry' it as it's stored in either an electronic buffer or your head, whatever lore excuse you want to give it."
 * The inventory limit stays as set: "we already set max to what the cards show and we can stick with that."
 * Gear can be sold.  "They should be able to sell gear at the respective vendors."
+* Vendors stock only certain loot.  "Agreed on vendor stock only certain loot."
+* "We can also say rare loot sold gets put up for sale."
+* "Accidental sales can be bought back same price right away but mark up after you leave."
 * The store or command is not decided as a whole, and it has no name yet.  "We haven't even decided on the store/command."
 * Rank costs go to the balance pass.  "We can put rank costs in balancing."
+
+The cow tally:
+
+* "This is the zone marker.  You rescue a cow, you now get to progress further.  That's clean."
+* Rescuing all the cows is the goal.
+* "It also now gives us a clear direction for later enhancement of endless mode."
 
 Quests:
 
 * Nathan, after looking over the set so far: "I think that's a pretty solid set.  It matches everything so far.  The only other thing we should add is quests."
 * "We have a base, rescue cow.  But that's going to get old quick."
 * "What if quests are objectives to do while they are rescuing cow.  Learning secrets, clearing areas, they also help us tell the story."
-* He put it as a "what if."  Who gives a quest and what it pays are not set.
+* He put it as a "what if."  Who gives a quest is not set.
+* Quest rewards: "we'll put in the balancing run."
 
 Powers:
 
@@ -277,6 +289,13 @@ Monsters:
 Patrols and being engaged:
 
 * Patrols move on their own until they are engaged with the hero.  "I think, for patrols, they move on their own until engaged with the hero, then they shift to the strategic movement default."
+* Engaged means "an enemy is actively seeking and attacking a player."
+* "There is no running timer."
+* Sleep ends it, if there is only one enemy.  "Sleep an enemy and run resets an engage, but just running in circles never breaks engage."
+* "Using a teleporter breaks engagement.  A full room after you?  Teleport somewhere else."
+* After that the enemies "hang for a moment and return to their respective spot."
+* "Going back to the store resets any remaining rooms."
+* "Floors can repopulate after a set time.  We'll mark that for balancing."
 * What it opens up later: "moving troops around, allowing for some more stealth or timed actions."
 * The handoff between the two is crisp.  "Handoff is crisp, agreed."
 * Patrols move on their own in the fog and in the shaded areas, which is out of the hero's sight.  Asked whether that is where it happens, Nathan answered: "Fog shade."
@@ -429,18 +448,15 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * The name of the currency.  Nathan wrote "credits" in his own words on 2026-12-07.
 * The name of the main adventure hub
 * What each rank gives.  What a rank costs is set in the balance pass.
-* What each seller at the base stocks, and what is only ever found
 * How big the locker is
 * How the base and its sellers are shown, and their art
-* What a rescued cow earns the hero
-* Quests: who gives them, what they pay, and which ones there are
+* Quests: who gives them, and which ones there are
 * Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
 * The trap and unlock mini game, and the tool kit
 * Each hero's movement skill
 * Who gets stealth, and from what
 * How the active effects cards work
-* What counts as engaged, and what ends it
-* The art for each new kind of card.  What is on hand and what is needed for the abilities and hazards is in [card-art-list.md](card-art-list.md).  Treasure, traps, and active effects wait until they are named.
+* The art for each new kind of card.  What is on hand and what is needed for the abilities and hazards is in [card-art-list.md](card-art-list.md).  Traps and active effects wait until they are named.
 * The Mind or Body level each power and piece of gear needs
 * Which hero sits in which pair: psion, melee, ranged, and support
 * The defense against Command: gear or a psion power

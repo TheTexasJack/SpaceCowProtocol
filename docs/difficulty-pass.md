@@ -36,3 +36,5 @@ These are ideas for the pass.  None is built.
 * Cover in the corridor.  Since v0.1.10 nothing there stops a shot.  One tall piece in the corridor would give the hall its cover back.
 * Grey Trooper numbers: 3 body, 3 attack dice, reach 5, 2 defend dice.  They were picked for the web test.
 * Rank costs.  Nathan, 2026-12-07: "We can put rank costs in balancing."  Durations and damage over time default to 2 until the pass.
+* Quest rewards.  Nathan, 2026-12-07: "We'll put in the balancing run."
+* How long before a floor repopulates.  Nathan, 2026-12-07: "Floors can repopulate after a set time.  We'll mark that for balancing."  Credits come from kills and are kept through death, so this time also sets how fast credits can be earned.
