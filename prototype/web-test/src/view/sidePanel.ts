@@ -44,14 +44,23 @@ export class SidePanel {
   private readonly attackLabel: Phaser.GameObjects.Text;
   private readonly defendLabel: Phaser.GameObjects.Text;
   private readonly controls: Phaser.GameObjects.Text;
+  private readonly music: Phaser.GameObjects.Text;
   private dice: Phaser.GameObjects.Image[] = [];
   private lines: Phaser.GameObjects.Text[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
     onKeys: () => void,
+    onMusic: () => void,
   ) {
     const depth = DEPTH.panels + 1;
+    // The tiny music switch Nathan asked for, in the corner.  M still silences everything.
+    this.music = scene.add
+      .text(X + SIDE_W - PAD, 22, '', { fontFamily: FONT_BODY, fontSize: '14.5px', color: CSS.cyan })
+      .setOrigin(1, 0)
+      .setDepth(depth)
+      .setInteractive({ useHandCursor: true });
+    this.music.on('pointerdown', () => onMusic());
     scene.add
       .text(X + PAD, 22, 'THE SPACECOW\nPROTOCOL', {
         fontFamily: FONT_DISPLAY,
@@ -117,6 +126,10 @@ export class SidePanel {
     const line = this.scene.add.graphics().setDepth(DEPTH.panels + 1);
     line.fillStyle(COLOR.panelEdge, 1);
     line.fillRect(X + PAD, y + 20, SIDE_W - PAD * 2, 2);
+  }
+
+  setMusic(on: boolean): void {
+    this.music.setText(on ? 'music: on' : 'music: off');
   }
 
   setStatus(text: string): void {

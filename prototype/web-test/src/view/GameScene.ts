@@ -87,7 +87,18 @@ export class GameScene extends Phaser.Scene {
     this.sfx.muffled = (spot) => this.isMuffled(spot);
 
     this.drawPanels();
-    this.side = new SidePanel(this, () => this.openKeys());
+    this.side = new SidePanel(
+      this,
+      () => this.openKeys(),
+      () => {
+        const music = this.sfx.music;
+        if (music) {
+          music.setEnabled(!music.enabled);
+          this.side.setMusic(music.enabled);
+        }
+      },
+    );
+    this.side.setMusic(this.sfx.music?.enabled ?? true);
     this.showControls();
     this.hint = this.add
       .text(BOARD.w - 20, VIEW_H - HAND_H + 12, '', {

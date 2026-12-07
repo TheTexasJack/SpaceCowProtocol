@@ -546,6 +546,28 @@ Picks in this change, none of them Nathan's.  Nobody has heard the mix in play y
 
 Known limits: the old code-made "?" and "!" sounds are still used for the alarm trap and one effect; the win jingle is still the code-made one; sound cannot be checked from a project thread, so what it sounds like is Nathan's to judge.
 
+## Changes in v0.1.32: the opening screen and the music switch
+
+Nathan, on v0.1.31: "you can't have a 'press a key to play music' and then 'press a key to start' you hear a second and it moves on.  just have it play when the page starts.  add a tiny button to turn off music."  Then: "Actually, we can have a blank screen with 'Prepare for Adventure...' then have it lead to the title page."
+
+- The page opens on a blank screen with his line, "Prepare for Adventure...".  A key or a click there leads into the title, and the master theme plays from its first note as the intro begins.  Browsers hold sound until the first key or click, and this screen is where that key or click now goes.
+- On the title, the game starts only from START GAME: a click on it, or Enter.  Any other key or click does nothing once the title has settled, so the theme is no longer cut off by a stray key.  A key or click during the intro still jumps to the finished title.
+- A tiny music switch sits in the top left corner of the title ("MUSIC: ON") and in the top right corner of the side panel in play ("music: on").  It switches the music alone.  M still silences everything.  The browser remembers the choice (`localStorage`, key `spacecow.music`).
+- `?notitle` is unchanged.
+
+| Pick in v0.1.32 | Whose |
+| --- | --- |
+| The blank screen, its line, and that it leads to the title | Nathan's |
+| A tiny button that turns the music off | Nathan's |
+| The small "press any key" line that comes up under his line after a second and a half | Claudia's, so nobody sits waiting on a blank screen |
+| The opening screen shows on every visit, also where the browser would allow sound without it | Claudia's |
+| Only START GAME or Enter starts the game | The coordinator's method, built on Nathan's complaint |
+| Where the two switches sit, their wording and size | Claudia's |
+| The switch is remembered between visits | The coordinator's |
+| The switch leaves the "?", "!" and death cues playing: it stops the theme, the beds and the fight layer | Claudia's |
+
+Checked in a headless browser: the opening screen holds with no music asked for; one key brings the title with Overture sounding; Space and a click on the poster do not start the game; the switch stops and restarts the music on the title and in play, costs no turn, and is still off after a reload.  Sound itself cannot be heard from here.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.

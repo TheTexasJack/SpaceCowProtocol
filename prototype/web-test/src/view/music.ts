@@ -164,9 +164,22 @@ const TRACK_FILE: Record<TrackName, string> = {
   uneasy: 'bed-uneasy',
 };
 
+/** Where the browser remembers that the player switched the music off. */
+const PREF_KEY = 'spacecow.music';
+
+function readPref(): boolean {
+  try {
+    return window.localStorage.getItem(PREF_KEY) !== 'off';
+  } catch {
+    // Storage can be closed to the page.  The music is then simply on.
+    return true;
+  }
+}
+
 export class Music {
   /** What the music is doing now.  Tests read this. */
   mode: MusicMode = 'silent';
+  private on = readPref();
   private readonly bus: GainNode;
   private readonly tracks: Partial<Record<TrackName, LoopTrack>> = {};
   /** The bed that was playing before a fight, so the fight keeps it underneath. */
@@ -197,6 +210,21 @@ export class Music {
     return (Object.keys(this.tracks) as TrackName[]).filter((name) => this.tracks[name]?.sounding);
   }
 
+  /** The player's own music switch.  It is separate from M, which silences everything. */
+  get enabled(): boolean {
+    return this.on;
+  }
+
+  setEnabled(on: boolean): void {
+    this.on = on;
+    try {
+      window.localStorage.setItem(PREF_KEY, on ? 'on' : 'off');
+    } catch {
+      // Not remembered, then.  It still switches for this visit.
+    }
+    this.apply(0.4);
+  }
+
   setMode(mode: MusicMode): void {
     if (mode === this.mode) {
       return;
@@ -205,6 +233,11 @@ export class Music {
     this.mode = mode;
     if (mode === 'explore') this.bed = 'drift';
     if (mode === 'uneasy') this.bed = 'uneasy';
+    this.apply(mode === 'engaged' ? MIX.fightIn : was === 'silent' ? 0.6 : MIX.fade);
+  }
+
+  private apply(seconds: number): void {
+    const mode: MusicMode = this.on ? this.mode : 'silent';
     const want: Record<TrackName, number> = { overture: 0, combat: 0, drift: 0, uneasy: 0 };
     switch (mode) {
       case 'title':
@@ -226,7 +259,6 @@ export class Music {
       case 'silent':
         break;
     }
-    const seconds = mode === 'engaged' ? MIX.fightIn : was === 'silent' ? 0.6 : MIX.fade;
     for (const name of Object.keys(want) as TrackName[]) {
       const track = this.tracks[name];
       if (track && track.wanted !== want[name]) {
