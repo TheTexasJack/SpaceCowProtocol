@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.26
+**Document version:** v0.27
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.27 | 2026-12-07 | Nathan's call on the hub, added to "The book, translated" as "The base": the hero teleports back to it, it can be a screen, and it holds lore, cards, found gear, a locker, the armory, a seller of psion powers, and the scout master.  Rank costs go to the balance pass. |
 | v0.26 | 2026-12-07 | Nathan's call, added to "Ranks": a rank survives death. |
 | v0.25 | 2026-12-07 | Nathan's call on Mind points, added to "The book, translated" as "Mind and Body as levels": powers are not paid for with Mind, and some things need a high enough Mind or Body, reached through ranks or gear that raises stats. |
 | v0.24 | 2026-12-07 | Nathan's calls on what limits an ability and on hero pairs, added to "The book, translated": gear is permanent and everything else runs on a charge, by recharge or by use, gear that disarms is for a scout or an engineer, and there are two heroes for each set of action.  His loose ideas on other ways into mind powers are marked as brainstorm. |
@@ -213,6 +214,21 @@ Ranks:
 * A rank card can peek out from under the hero's card, the way the gear does under a geared monster.
 * A rank survives death.  "Otherwise we are starting them over and later on corpse runs impossible."
 
+The base:
+
+* In HeroQuest it is called the armory, and the player can just access it.  "For us, I think you teleport back there."
+* "It doesn't have to be a room, it can be a screen."
+* What the hero can do there, in his words:
+  * "Read about lore on things you found"
+  * "Look at cards"
+  * "Adjust found gear"
+  * "Put stuff in your locker, take stuff out of locker"
+  * "Go to armory for gear"
+  * "Go to metalist for psion powers."  Read as "mentalist," and not yet confirmed.
+  * "Go to the scout master for thief stuff"
+* The store or command is not decided as a whole, and it has no name yet.  "We haven't even decided on the store/command."
+* Rank costs go to the balance pass.  "We can put rank costs in balancing."
+
 Powers:
 
 * Ability and power users pick their powers when the player selects the character.
@@ -397,8 +413,9 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Each hero's Mind number.  For a hero, Mind is a level that some things need.  For enemies, a Mind of 2 or more opens doors, so each monster needs a Mind number too.
 * The name of the currency.  Nathan wrote "credits" in his own words on 2026-12-07.
 * The name of the main adventure hub
-* What a rank costs, and what each rank gives
-* What the hub sells, and what is only ever found
+* What each rank gives.  What a rank costs is set in the balance pass.
+* What each seller at the base stocks, and what is only ever found
+* What the locker is for, given that gear drops on death
 * What a rescued cow earns the hero
 * Which heroes have powers, the powers themselves, and the bonuses that offset them for the heroes without
 * The trap and unlock mini game, and the tool kit

@@ -35,3 +35,4 @@ These are ideas for the pass.  None is built.
 * Wake a whole room when its door opens, and keep its enemies hidden until they are seen.  This would give the corridor fight back the pressure it had with whole-room fog.
 * Cover in the corridor.  Since v0.1.10 nothing there stops a shot.  One tall piece in the corridor would give the hall its cover back.
 * Grey Trooper numbers: 3 body, 3 attack dice, reach 5, 2 defend dice.  They were picked for the web test.
+* Rank costs.  Nathan, 2026-12-07: "We can put rank costs in balancing."  Durations and damage over time default to 2 until the pass.
