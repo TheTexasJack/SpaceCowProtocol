@@ -121,6 +121,7 @@ No game master.  The PC runs every enemy through enemy AI.
 * The same pick-up serves loose loot.  "This means we could throw some items which are auto pickups throughout the dungeon too.  Quick items that don't need opening a chest."
 * With a full inventory, what does not fit stays on the floor.  "Yup.  Stays on the floor.  If a full inventory, you can press R to switch stuff out."
 * "The skeleton is hostile.  It's an enemy."
+* "The skeleton doesn't hold any of your gear, it'll be on the ground.  So you can lead it away and then step on your gear to get it."
 * Credits do not drop when the hero dies.  The base gear stays with the hero too.  Set on 2026-12-07: see "The book, translated."
 * The tube does not carry livestock.  Once the hero has a cow, they walk it out.
 * Basic starter gear is free and has no resale value, so a hero is never stuck without equipment.

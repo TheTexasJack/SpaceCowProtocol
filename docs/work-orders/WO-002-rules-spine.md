@@ -85,6 +85,7 @@ This is the largest change in the order.  It should get the most play before Ste
 ### Step 6: death
 
 * A hostile skeleton spawns where the hero died.
+* The skeleton holds none of the gear.  The pile is on the ground, so the hero can lead the skeleton away and then step on the pile.
 * The hero's gear is left as a pile, except the base gear.
 * The clone keeps credits, ranks, and base gear.
 * Stepping over a pile picks it up.  With a full inventory, what does not fit stays on the floor, and R on the pile switches things out.
