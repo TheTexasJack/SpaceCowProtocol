@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Structure Plan
 
-**Document version:** v0.1
+**Document version:** v0.2
 **Status:** A proposal from Claudia for Nathan to reorder.  Nothing here is approved.
 **Built from:** [design-pillars.md](design-pillars.md) v0.30 and its open list, and [master-art-list.md](master-art-list.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.2 | 2026-12-07 | Nathan's asks added: a clean up and optimization pass closes every stage, with a run on his low-end machine, and an outside code check is an option.  Stage 0 updated with his verdict on the web test. |
 | v0.1 | 2026-12-07 | First proposal. |
 
 ---
@@ -29,6 +30,18 @@ Rules first, then places, then things to put in them.  Each stage can be played 
 ## Stage 0: the engine call
 
 Decide whether the game stays on the web build.  Everything after this is built on the answer.
+
+* Nathan, 2026-12-07: the web test "felt good," he has no desire for Steam, and itch.io is a maybe.
+* The recommendation given to him is to stay on Phaser 4 and TypeScript.  He has not confirmed it.
+* One check is left from his side: that the build with real sound does not bog down a simple machine.
+
+## At the end of every stage
+
+Asked for by Nathan on 2026-12-07: "We need to think about optimization passes and code clean up."
+
+* A clean up pass over the code written in the stage.
+* An optimization pass, measured on his low-end machine, the Beelink mini PC he calls Cheese Block, as well as on his main one.
+* Optional: a code check by another AI.  "We can also use other AI if we need to.  Not just as sub agents but on code validation."
 
 ## Stage 1: the rules spine
 

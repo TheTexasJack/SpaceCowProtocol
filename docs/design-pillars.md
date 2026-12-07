@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.30
+**Document version:** v0.31
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.31 | 2026-12-07 | Nathan's words on the engine, added to "Engine": the web test felt good, no desire for Steam and itch.io maybe, a low-end test machine, ElevenLabs for voices, sounds, and music, and optimization and clean up passes.  The engine for the real build is recommended and not yet confirmed. |
 | v0.30 | 2026-12-07 | Nathan's answers, added to "The book, translated": the cow tally is the zone marker and rescuing all the cows is the goal, what engaged means and what breaks it, rooms reset and floors repopulate, vendor stock and buying back, and what treasure cards are.  Quest rewards and the repopulation time go to the balance pass.  Six open items are answered. |
 | v0.29 | 2026-12-07 | Nathan's idea for quests, added to "The book, translated": objectives to do while rescuing a cow, which also help tell the story. |
 | v0.28 | 2026-12-07 | Nathan's calls on the base, added to "The base": a Command desk for ranks, all of it needs art, the locker is set in size with no larger storage to buy, the inventory is not physically carried, and gear can be sold at the respective vendors. |
@@ -414,6 +415,17 @@ Nathan, his friends, and the shop crowd: roughly 20 to 30 adults.  This is a lea
 ### Engine
 
 A basic web test decides it.  The test is a single room with movement, ambient sounds, and basic combat.  If the result is still jank, the project targets another engine.
+
+Set by Nathan on 2026-12-07:
+
+* The web test's verdict: "After we worked through the bugs and got the basics done, it felt good."  Sound work and other things still factor in.
+* Where it ships: "Right now, I have no desire for Steam.  Itch.io maybe."
+* Sound: "Once we connect to ElevenLabs, voices, sounds and now, even music are at our fingertips."  He has a creator's account there.
+* The test for the build: "If our current build can handle this without bogging down some systems, we should be good.  We can test on a few, even Cheese Block, my Beelink mini PC, which is about as simple as they come."
+* On Godot: "Since I don't have experience here, I'll have to lean on your expertise.  If it might be better in the end, sure, now is the time."
+* Upkeep: "We need to think about optimization passes and code clean up."
+* Other AI can be used for code validation, and not only as helpers.
+* The engine for the real build is not confirmed.  The recommendation given to him is to stay on Phaser 4 and TypeScript.
 
 ### Relationship to Alpha2-Roger
 
