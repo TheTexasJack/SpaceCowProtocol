@@ -1,10 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import { WEB_TEST } from '../data/levels';
+import { WEB_TEST as LIVE_LEVEL } from '../data/levels';
 import { MONSTERS } from '../data/monsters';
 import { TIER_ORDER, withTier } from '../data/tiers';
 import { PROP_HEIGHT } from '../data/props';
 import { STEPS_4 } from './grid';
 import { LOSE_TICKS, DEFAULT_FOG, HAND_MAX, MAX_PLAYER_SKELETONS, World, type Actor, type FogMode, type GameEvent } from './world';
+
+/*
+ * The level most checks run on: the web test without the Toaster Drone that joined the hall in
+ * v0.1.24.  The checks were written around three Drones and two Troopers, and stay that way.
+ * The Toaster Drone has its own checks, and the bot plays the level as it ships.
+ */
+const WEB_TEST = { ...LIVE_LEVEL, monsters: LIVE_LEVEL.monsters.filter((spawn) => spawn.kind !== 'toaster-drone') };
 
 /*
  * Checks on the rules.  They run in Node with no browser: `npm test`.
@@ -1535,6 +1542,34 @@ describe('the web test level', () => {
     expect(world.pileUnder(hero)!.cards).toEqual([kit]);
   });
 
+  test('the hall has a Toaster Drone: Mind 0, a ranged attack, and a shut door stops it', () => {
+    const world = new World(LIVE_LEVEL, ['ermess'], 1);
+    world.start();
+    const toaster = world.actors.find((a) => a.monster?.id === 'toaster-drone')!;
+    expect(toaster).toBeDefined();
+    expect(world.grid.tileAt(toaster.x, toaster.y)).toBe('floor');
+    expect(toaster.y).toBeLessThan(3);
+    expect(toaster.monster!.mind).toBe(0);
+    expect(toaster.monster!.reach).toBeGreaterThan(1);
+    // In a fight, with the hero in the room and the door shut, it never opens the door.
+    world.actors.filter((a) => a.type === 'monster' && a !== toaster).forEach((a) => (a.alive = false));
+    const hero = world.hero;
+    hero.x = 6;
+    hero.y = 6;
+    hero.hidden = false;
+    toaster.mood = 'engaged';
+    toaster.spotted = true;
+    const door = world.grid.doorOn(6, 4)!;
+    for (let i = 0; i < LOSE_TICKS - 1; i += 1) {
+      world.wait(hero);
+    }
+    expect(door.open).toBe(false);
+    expect(toaster.mood).toBe('engaged');
+    // And ten ticks out of its sight, it gives up.
+    world.wait(hero);
+    expect(toaster.mood).toBe('searching');
+  });
+
   test('a bot can play 400 games to the end, under each fog rule', () => {
     const games = 400;
     const play = (fog: FogMode): number => {
@@ -1543,7 +1578,7 @@ describe('the web test level', () => {
       let bodyLeft = 0;
       let deaths = 0;
       for (let seed = 1; seed <= games; seed += 1) {
-        const world = new World(WEB_TEST, ['ermess'], seed, fog);
+        const world = new World(LIVE_LEVEL, ['ermess'], seed, fog);
         world.start();
         for (let i = 0; i < 3000 && !world.over; i += 1) {
           botTurn(world);

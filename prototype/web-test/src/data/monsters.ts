@@ -42,6 +42,25 @@ export const MONSTERS: Record<string, MonsterDef> = {
     sight: 6,
     flavor: 'Ray-gun line infantry.',
   },
+  // Nathan's art, 2026-12-07: "a ridiculous space drone complete with toaster look and dalek
+  // plunger laser."  A drone, so Mind 0.  The name and every other number are PLACEHOLDERS.
+  'toaster-drone': {
+    id: 'toaster-drone',
+    name: 'Toaster Drone',
+    family: 'Machines',
+    head: 'head-toaster-drone',
+    art: 'card-toaster-drone',
+    body: 2,
+    attackName: 'Plunger Laser',
+    attackDice: 2,
+    reach: 4,
+    defendDice: 1,
+    blockOn: 6,
+    mind: 0,
+    credits: 5,
+    sight: 4,
+    flavor: 'Two slots.  One setting.',
+  },
   // What a dead hero leaves behind.  Nathan: "The skeleton is hostile.  It's an enemy."
   // Every number here is a PLACEHOLDER (WO-002, step 6).
   skeleton: {

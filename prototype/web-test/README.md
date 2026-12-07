@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.23 (first playable, with twenty-two rounds of changes)
+**Version:** v0.1.24 (first playable, with twenty-three rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -35,7 +35,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Unknown cards.**  An enemy that is in the room and has not been seen gets a card too, dealt face down with a card back showing.  When the hero sees that enemy, its card turns over into the correct card.  A kind the row already shows flies into that card and bumps the count.  At the start, the Drone behind the lockers is one face-down card.  When the bulkhead opens, the two Troopers are dealt face down.
 * **The door.**  The bulkhead never changes its picture.  Two lamps beside it tell the state: red lit for closed, blue lit for open, and the lamp that is off shows white.  The door opens on the step that moves into it, and R next to it opens and closes it.  The storeroom door is locked and wants a Door Key.
 * **Sight and fog.**  Set by Nathan: the fog lifts by line of sight, and every cell is in one of three states.  A cell the hero has never seen is under the fog.  A cell in view from where the hero stands is fully lit.  A cell seen before and out of view now sits under a shade.  Seeing and shooting use the same line, so a shaded enemy is one the hero cannot shoot.  The shade fades in and out as the hero moves.  F is a test switch: it tries whole-room fog, with no shade, while the game carries on, and goes back on the next press.
-* **Enemies.**  Three Grey Drones (melee) in the room.  Two Grey Troopers (ray rifles) in the corridor.  Outside a fight a clock ticks once a second and the Troopers walk a patrol.  An enemy that sees the hero shows "?", and "!" when it becomes a fight.  A fight goes step by step.
+* **Enemies.**  Three Grey Drones (melee) in the room.  Two Grey Troopers (ray rifles) and a Toaster Drone (plunger laser) in the corridor.  Outside a fight a clock ticks once a second and the Troopers walk a patrol.  An enemy that sees the hero shows "?", and "!" when it becomes a fight.  A fight goes step by step.
 * **Dice.**  Each attack die hits on 4 or higher.  A hero defend die blocks on 5 or higher, a Grey's on a 6.  The side panel shows the last roll as dice, and the log keeps every line.
 * **Sound.**  All of it is synthesized in code: the crackle of a failing tube light, the rat's skitter, the door hiss, steps, hits, misses, blocks, deaths, the ray, card sounds.  There is no background bed.  The hero is the listener, so a sound pans and fades by where it sits from the hero.  Corridor sounds are muffled while the door is closed.
 * **Room life.**  Two overhead lights drop out and fight their way back on, and each catch is a snap in the sound.  Only their pools of light show on the floor.  No light flashes more than three times a second.  A rat runs along a wall now and then and stops for a breath on the way.  Nothing else on the board animates, and no creature or character does.
@@ -434,6 +434,20 @@ Other picks in this change, none of them Nathan's:
 | The cap | 2, his default.  Counted over skeletons still walking, not over deaths. | `MAX_PLAYER_SKELETONS` in `world.ts` |
 | Which skeleton a level raises | `corpseTier` on the level.  The web test says Fresh. | `src/data/levels.ts` |
 | Tagged monsters in the test room | None but the skeleton.  The Greys play as written. | `src/data/levels.ts` |
+
+## Changes in v0.1.24: the Toaster Drone
+
+* **A Toaster Drone stands in the hall.**  Nathan's art, `art/source/Retro Space Toaster Drone.png`: "a ridiculous space drone complete with toaster look and dalek plunger laser.  Add one to the hall and we can test drones."  It is drawn top-down, so its token is the whole machine seen from above.
+* **It is a drone, so Mind 0.**  It never opens a door.  It shoots: the Plunger Laser reaches 4 cells.
+
+Picks in this change, none of them Nathan's:
+
+| Pick | What the build does | Where to change it |
+| --- | --- | --- |
+| The name | Toaster Drone, from his file name | `src/data/monsters.ts` |
+| Its numbers | 2 body, Plunger Laser with 2 attack dice at reach 4, 1 defend die, sight 4, 5 credits | `src/data/monsters.ts` |
+| Where it stands | The middle of the hall, by the north wall.  It stands guard and does not patrol. | `src/data/levels.ts` |
+| Its family | "Machines" | `src/data/monsters.ts` |
 
 ## Not in this build
 
