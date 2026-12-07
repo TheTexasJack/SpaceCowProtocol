@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Lore Spine
 
-**Document version:** v0.18
+**Document version:** v0.19
 **Status:** DRAFT for Nathan's review.  "Set by Nathan" is his direction.  "Options" are offers from Claudia, and none of them are assumed.
 **Companion docs:** [design-pillars.md](design-pillars.md), [roster.md](roster.md)
 **Purpose:** One page that records the theme so art, music, dialogue, and gear can follow it.
@@ -11,6 +11,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.19 | 2026-12-06 | Nathan's call: the landing page and the start screen go with the 60s and 70s movie poster style.  Offers for it are under Options. |
 | v0.18 | 2026-12-06 | Nathan's call: card movement and control are needed for selling the style. |
 | v0.17 | 2026-12-06 | Inventory is no longer "later."  Nathan set it as cards, and the line now points to the pillars. |
 | v0.16 | 2026-12-06 | Nathan's call on Dr. Zenthraxa: she is never revealed.  Always in the shadow, always a silhouette. |
@@ -59,6 +60,12 @@
 * Semi-serious: fantasy art with a slight campiness.
 * It stays clear of childish, chibi, and Scooby-Doo looks.
 * Art direction calls are Nathan's.
+
+### Landing page and start screen
+
+* The landing page and the start screen go with the 60s and 70s movie poster style.
+* Nathan gave five posters as samples of the style: Barbarella, Destination 60,000, Zardoz, 2001: A Space Odyssey, and a retro poster titled Odyssey.  "These are just samples as an example."
+* The samples are reference for feel only.  They stay out of the repository.
 
 ### The cow
 
@@ -164,6 +171,14 @@ A menu drawn from the look and sound of the era.  Nothing here is assumed.
 * **Tech:** rocker switches, rows of blinking bulbs, reel-to-reel tape, cartridges, green and amber CRTs, red LED digits.
 * **Light:** colored gels, haze, star-filter glints, mirror ball dots.
 * **Starter swatches:** cream `#EDE3CF`, chocolate `#4A2F22`, burnt orange `#D2601A`, smoked black `#14121A`, chrome `#C9CED6`, electric cyan `#19C8D8`, hot pink `#E5258C`, violet `#6B3FA0`, gold `#D9B25A`.
+
+### Landing page and start screen
+
+* **What the five samples share:** painted art, a tagline across the top, the heroes standing in front of a huge planet or sky, a big lettered title low on the sheet, and a block of credits under it.
+* **The start screen as one poster.**  The game's title sits where the film's title goes, and the menu sits where the credit block goes.
+* **The tagline.**  The Protocol in one line would fit the top of the sheet.
+* **Real credits.**  The credit block carries the game's own credits, set in the same narrow type.
+* **On hand.**  The first art drop holds a poster-style cover and the emblem.
 
 ### Aliens
 
