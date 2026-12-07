@@ -868,7 +868,8 @@ export class BoardView {
       targets: label,
       y: label.y - 40,
       alpha: { from: 1, to: 0 },
-      duration: 820,
+      // A longer line stays up a little longer, so it can be read.
+      duration: 820 + Math.max(0, text.length - 6) * 30,
       ease: 'Cubic.easeOut',
       onComplete: () => label.destroy(),
     });

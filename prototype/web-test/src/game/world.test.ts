@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { WEB_TEST as LIVE_LEVEL } from '../data/levels';
 import { MONSTERS } from '../data/monsters';
+import { NOPE, nope } from '../data/nope';
 import { TIER_ORDER, withTier } from '../data/tiers';
 import { PROP_HEIGHT } from '../data/props';
 import { STEPS_4 } from './grid';
@@ -1591,6 +1592,19 @@ describe('the web test level', () => {
     hero.y = 10;
     expect(types(world.interact(hero))).toContain('prop-opened');
     expect(world.over).toBeNull();
+  });
+
+  test('what floats up when something does not work is one of the set, and never the same twice running', () => {
+    expect(NOPE).toEqual(expect.arrayContaining(['Ineffective', 'Nope', 'No', 'Nuh uh', 'Not cool', 'No bueno']));
+    let before = '';
+    for (let i = 0; i < 200; i += 1) {
+      const line = nope((i * 7919) % 100 / 100);
+      expect(NOPE).toContain(line);
+      expect(line).not.toBe(before);
+      before = line;
+    }
+    // The same roll twice still gives two different lines.
+    expect(nope(0.5)).not.toBe(nope(0.5));
   });
 
   test('a bot can play 400 games to the end, under each fog rule', () => {

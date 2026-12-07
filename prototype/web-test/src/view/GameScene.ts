@@ -15,6 +15,7 @@ import { HINT_ROOM, HandView } from './hand';
 import { KeyMap } from './keys';
 import { KeysPanel } from './keysPanel';
 import { SidePanel } from './sidePanel';
+import { nope } from '../data/nope';
 import { BOARD, COLOR, CSS, DEPTH, FONT_BODY, FONT_DISPLAY, HAND_H, SIDE_W, TOP_H, VIEW_H, VIEW_W } from './theme';
 
 /*
@@ -735,7 +736,7 @@ export class GameScene extends Phaser.Scene {
   private refuse(targetId: number, why: string): void {
     const target = this.world.actors[targetId];
     if (target) {
-      this.board.float(target.x, target.y - 0.3, why.startsWith('No clear line') ? 'NO LINE' : 'NO', FLOAT.miss);
+      this.board.float(target.x, target.y - 0.3, why.startsWith('No clear line') ? 'NO LINE' : nope().toUpperCase(), FLOAT.miss);
     }
     this.sfx.bump();
     this.side.log(why, 'system', 'refused');

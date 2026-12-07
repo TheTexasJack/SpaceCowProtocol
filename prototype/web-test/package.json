@@ -1,7 +1,7 @@
 {
   "name": "spacecow-web-test",
   "private": true,
-  "version": "0.1.25",
+  "version": "0.1.26",
   "description": "The SpaceCow Protocol: web test (WO-001).  Phaser + TypeScript + Vite.",
   "type": "module",
   "scripts": {

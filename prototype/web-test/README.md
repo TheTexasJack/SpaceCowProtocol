@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.25 (first playable, with twenty-four rounds of changes)
+**Version:** v0.1.26 (first playable, with twenty-five rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -454,6 +454,12 @@ Picks in this change, none of them Nathan's:
 
 * **\\ keeps playing.**  Nathan: "At the end of the all clear add a \\ key to keep playing.  That will allow for some additional testing."  At the ALL CLEAR banner, \\ puts the banner away and the game goes on where it stands: the clock, the cases, the traps, the doors.  The banner does not come back.  Backspace still starts a new game.
 * The keys screen will not give \\ to a step.
+
+## Changes in v0.1.26: a better "no"
+
+* **A card that does nothing on its target no longer floats a flat "NO".**  Nathan: "Instead of 'no' have it say a random 'ineffective, nope, no, nuh uh, not cool, no bueno'.  If you know any 70s idioms instead, that works.  We can use these same set for anything that is useless or doesn't work."  One line is picked each time, never the same one twice running.  The reason still goes in the log.  A blocked shot still says NO LINE, since that one tells the player what to fix.
+* **The set** is in `src/data/nope.ts`, for anything else that turns out useless.  His six: Ineffective, Nope, No, Nuh uh, Not cool, No bueno.  Eight 70s lines on offer, not yet reviewed by him: No dice, Bummer, Negatory, Sorry Charlie, Not happening turkey, Don't have a cow, Like no way, Bogus.
+* A long line floats a little longer so it can be read.
 
 ## Not in this build
 
