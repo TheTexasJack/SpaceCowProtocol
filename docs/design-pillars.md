@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.19
+**Document version:** v0.20
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.20 | 2026-12-07 | Nathan's call on card art, added to "The book, translated": every card needs some type of art, rank cards might just need chevrons drawn in code, hazards might be small scenes, and cards are not animated. |
 | v0.19 | 2026-12-07 | Nathan's call on the cow and the teleporter, added to "The book, translated": with a cow the hero teleports floor to floor only, never all the way back to base, and the panel says something rude about it. |
 | v0.18 | 2026-12-07 | Nathan's call on leveling up, added to "The book, translated" as "Ranks": the hero buys ranks back at base, a rank is a card added to the stack, and it peeks out from under the hero's card. |
 | v0.17 | 2026-12-07 | Nathan's answers, added to "The book, translated": more than one hero can handle traps, each in a different way, and a monster with gear shows as a card stack with the gear's name on a top edge.  How a hero with a cow moves between floors is now an open item. |
@@ -169,6 +170,8 @@ What the book has, to carry across:
 * Abilities are powers and spells.  "Only certain heroes have access to these.  Those that don't get bonuses in other ways to offset."
 * Evil abilities are random events that happen.
 * "Everything has a card."
+* Every card needs art.  "Since we have everything needing a card, we'll need some type of art for every single one.  Rank up might just need chevrons, which you can draw, but hazards might be small scenes to show on the card."
+* Cards are not animated.  "I thought a moment on animated cards, but no, we'll leave them just cards."
 
 What the book's actions become:
 
@@ -312,6 +315,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Each hero's movement skill
 * Who gets stealth, and from what
 * How the active effects cards work
+* The art for each new kind of card: treasure, powers, hazards, traps, active effects, and ranks
 * The rude lines the teleporter panel shows a hero who holds a cow
 * The shape of the dossier frame: on its side like a folder, or upright like a card
 
