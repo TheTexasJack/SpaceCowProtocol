@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.22
+**Document version:** v0.23
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.23 | 2026-12-07 | Nathan went through all the cards.  His translated abilities and hazards are added to "The book, translated" as "Abilities, translated" and "Hazards, translated," with a default of 2 until the balance pass.  The art each card needs is in the new card-art-list.md. |
 | v0.22 | 2026-12-07 | Nathan agreed to the offers on patrol schedules, now in "Patrols and being engaged": room types own their routines, the map builds its schedule from the rooms it rolls, events interrupt the routine, and the clock outside a fight moves when the hero acts or after a few idle seconds. |
 | v0.21 | 2026-12-07 | Nathan's call on patrols, added to "The book, translated" as "Patrols and being engaged": patrols move on their own until engaged with the hero, then the step-based default takes over, and a small "engaged" mark sits near the hero's card.  Schedules are in discussion and listed as open. |
 | v0.20 | 2026-12-07 | Nathan's call on card art, added to "The book, translated": every card needs some type of art, rank cards might just need chevrons drawn in code, hazards might be small scenes, and cards are not animated. |
@@ -254,6 +255,46 @@ Patrols and being engaged:
   * Events interrupt the routine: alert traps, hazards, and the cow pickup.
   * Outside a fight, the clock moves forward when the hero acts, or after a few idle seconds, so a careful player is not punished.
 
+Abilities, translated:
+
+Set by Nathan on 2026-12-07: "I went through all the cards.  Here are my translations."
+
+"These can be mind powers or equipment triggers.  All should be trigger, or temp.  Unlike gear, which simply takes effect when you have it."
+
+| Ability | His words |
+| --- | --- |
+| Teleport Home | |
+| Stun | "Monster loses a few turns." |
+| Direct Damage | "Mind Blast, electrical discharge, Mcguffin Gun, we could theme this to all sorts of things depending on the creature/monster/hero." |
+| Cloaking | "Move unseen (stealth mechanic), mind power or gear." |
+| Heal | "We already have a healing serum.  A mind power would be good too.  (Mind over matter.)" |
+| Create Portal | "Unlike a teleporter, this simply creates a door where one didn't exist." |
+| Personal Shield | "Basically rock skin." |
+| Zeta Waves | "Sleep.  Both on the hero as a trap or on the monsters." |
+| Energetic Step | "Move several steps to the monster's 1.  Some monsters might have this too!  We'll use that rarely." |
+| Random Door Key | "Open any door in advance and Line of Sight (LOS)." |
+| System Defence | "Summons a random droid to do a lot of damage to one target and then leaves." |
+| Fire Grenade | "Everything in a set area, hero included, gets burned and gets a dot.  We'll add how much to the balance pass, default 2 turns." |
+| Mind Storm | "Same as fire grenade but a psion power." |
+| INJECTION X | "Roll attack twice, goes away when no longer engaged.  Psion will have a power similar." |
+
+Hazards, translated:
+
+He called these "some hazards," so the list is not closed.  "Going forward the default will be 2 till balance pass."
+
+| Hazard | His words |
+| --- | --- |
+| Wandering Monster | |
+| Paralyzing Cloud | "Room fills, anyone not with a gas mask or bubble helmet is stunned till it clears.  Default 2 rounds." |
+| Zeta Waves | "Hero sleeps a set round.  Default 2." |
+| Fire Storm | "Everything in a room burns." |
+| Command | "Hero becomes under the computer's control.  Enemies treat him as ally for those turns unless engaged and they still attack.  (Brutal on higher levels, we'll need some defense.  Gear or psion power.)" |
+| Electrical Discharge | "Chained attack." |
+| Fear | "Player or monster." |
+| Disintegration | "Gear is lost.  Base gear unaffected and psion powers immune." |
+| Mental Wipe | "Mind power is lost.  Gear unaffected, only affects psion or those with mental powers." |
+| Inspection! | "Summons a commander and some minions to do an inspection in the triggered area." |
+
 Hazards and active effects:
 
 * Hazards are events that occasionally happen.  The book's Chaos-style spells live here as random events.
@@ -334,7 +375,9 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Who gets stealth, and from what
 * How the active effects cards work
 * What counts as engaged, and what ends it
-* The art for each new kind of card: treasure, powers, hazards, traps, active effects, and ranks
+* The art for each new kind of card.  What is on hand and what is needed for the abilities and hazards is in [card-art-list.md](card-art-list.md).  Treasure, traps, and active effects wait until they are named.
+* What limits a triggered ability: one use, a recharge, a Mind cost, or something else
+* The defense against Command: gear or a psion power
 * The rude lines the teleporter panel shows a hero who holds a cow
 * The shape of the dossier frame: on its side like a folder, or upright like a card
 

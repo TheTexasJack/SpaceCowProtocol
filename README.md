@@ -11,6 +11,7 @@ Status: design phase.  A single-room web test (movement, ambient sound, basic co
 * [Lore spine](docs/lore-spine.md): theme, story, the heroes' group, and the main enemy
 * [Monster asset list](docs/monster-asset-list.md): the monsters that need new art, in the order the art is needed
 * [Room asset list](docs/room-asset-list.md): the architecture, furniture, markers, and room dressing that need art
+* [Card art list](docs/card-art-list.md): the art each ability and hazard card has on hand, and what is still needed
 * [Work orders](docs/work-orders/): build tasks handed to Claude threads, one at a time
 * [Art](art/README.md): the source art, with a list of what each file shows
 
