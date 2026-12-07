@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.18
+**Document version:** v0.19
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.19 | 2026-12-07 | Nathan's call on the cow and the teleporter, added to "The book, translated": with a cow the hero teleports floor to floor only, never all the way back to base, and the panel says something rude about it. |
 | v0.18 | 2026-12-07 | Nathan's call on leveling up, added to "The book, translated" as "Ranks": the hero buys ranks back at base, a rank is a card added to the stack, and it peeks out from under the hero's card. |
 | v0.17 | 2026-12-07 | Nathan's answers, added to "The book, translated": more than one hero can handle traps, each in a different way, and a monster with gear shows as a card stack with the gear's name on a top edge.  How a hero with a cow moves between floors is now an open item. |
 | v0.16 | 2026-12-07 | Nathan's first pass at translating the book into the roguelite, added as "The book, translated": card kinds, what the book's actions become, containers and loot, credits, powers, doors, movement, teleporters and the hub, monsters, hazards and active effects, traps, and stealth.  One open item is answered (credits do not drop on death), and new open items follow. |
@@ -222,6 +223,8 @@ Movement:
 Teleporters and the hub:
 
 * Stepping on a teleporter opens a panel to pick where to go.  It shows every floor and location the player has unlocked.
+* With a cow, the hero can only teleport floor to floor.  "No teleports all the way back to the base."  Nathan chose this over stairs on every floor and over dropping the rule.
+* The panel says so, and rudely.  His sample lines: "You're too fat!", "Molecular cohesion would occur!", and "You'll be 'The Fly'ed!"  They are samples, "or something like that," and the final lines stay original.
 * The main adventure hub needs a name.  "Like store, armory, command, we'll spit ball this."
 * Some rare locations may have special teleports later.
 
@@ -309,7 +312,7 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Each hero's movement skill
 * Who gets stealth, and from what
 * How the active effects cards work
-* How a hero with a cow moves between floors.  Nathan, 2026-12-07: "This means we'll need some stairs on each floor.  These will be a random up and down."  Still to decide: keep the rule that the tube does not carry livestock or rescind it, and stairs or another form of floor movement.
+* The rude lines the teleporter panel shows a hero who holds a cow
 * The shape of the dossier frame: on its side like a folder, or upright like a card
 
 ---
