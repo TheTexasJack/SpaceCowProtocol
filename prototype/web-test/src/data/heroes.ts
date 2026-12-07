@@ -1,0 +1,22 @@
+import type { HeroDef } from './types';
+
+/*
+ * Heroes.  Names and roles are set in docs/roster.md.
+ * The numbers are WO-001's PLACEHOLDER values.
+ */
+export const HEROES: Record<string, HeroDef> = {
+  ermess: {
+    id: 'ermess',
+    name: 'Gunnery Sgt. Ermess',
+    short: 'Ermess',
+    role: 'Heavy',
+    head: 'head-ermess',
+    art: 'card-ermess',
+    body: 8,
+    unarmedDice: 1,
+    defendDice: 2,
+    blockOn: 5,
+    startGear: ['power-fist', 'ray-pistol', 'health-canister'],
+    flavor: 'Close combat.  Hits hardest up close and soaks damage.',
+  },
+};

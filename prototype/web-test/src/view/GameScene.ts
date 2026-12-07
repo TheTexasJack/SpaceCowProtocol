@@ -1,0 +1,623 @@
+import * as Phaser from 'phaser';
+import { WEB_TEST } from '../data/levels';
+import type { MonsterDef } from '../data/types';
+import { World, type FogMode, type GameEvent } from '../game/world';
+import { preloadArt } from './art';
+import { Sound, type Spot } from './audio';
+import { BoardView, FLOAT } from './board';
+import { CardView, type CardSpec, heroSpec, makeDrawnTextures, monsterSpec } from './cards';
+import { EnemyRow } from './enemyRow';
+import { HandView } from './hand';
+import { SidePanel } from './sidePanel';
+import { BOARD, COLOR, CSS, DEPTH, FONT_BODY, FONT_DISPLAY, HAND_H, SIDE_W, TOP_H, VIEW_H, VIEW_W } from './theme';
+
+/*
+ * The one scene of the web test.
+ *
+ * It owns the rules (World) and the things on screen, and it sits between them:
+ * a key or a card becomes one call to the rules, and the events that come back
+ * are played out as motion and sound, in order.
+ */
+
+/** Keys that step, as [dx, dy].  The diagonal keys only work in eight-way mode. */
+const STEP_KEYS: Record<string, [number, number]> = {
+  ArrowUp: [0, -1],
+  KeyW: [0, -1],
+  Numpad8: [0, -1],
+  ArrowDown: [0, 1],
+  KeyS: [0, 1],
+  Numpad2: [0, 1],
+  ArrowLeft: [-1, 0],
+  KeyA: [-1, 0],
+  Numpad4: [-1, 0],
+  ArrowRight: [1, 0],
+  KeyD: [1, 0],
+  Numpad6: [1, 0],
+  KeyQ: [-1, -1],
+  Numpad7: [-1, -1],
+  KeyE: [1, -1],
+  Numpad9: [1, -1],
+  KeyZ: [-1, 1],
+  Numpad1: [-1, 1],
+  KeyC: [1, 1],
+  Numpad3: [1, 1],
+};
+
+export class GameScene extends Phaser.Scene {
+  private world!: World;
+  private board!: BoardView;
+  private hand!: HandView;
+  private row!: EnemyRow;
+  private side!: SidePanel;
+  private sfx!: Sound;
+  private hint!: Phaser.GameObjects.Text;
+
+  private started = false;
+  private busy = false;
+  private modal: Phaser.GameObjects.Container | null = null;
+  private banner: Phaser.GameObjects.Container | null = null;
+  /** Events from the first look, held until the player clicks to start. */
+  private pending: GameEvent[] = [];
+  /** Cells a sound can reach from the hero without passing a closed door. */
+  private earshot: Uint8Array = new Uint8Array(0);
+  private eightWay = false;
+  private fog: FogMode = 'room';
+  private seed = 0;
+
+  constructor() {
+    super('Game');
+  }
+
+  preload(): void {
+    preloadArt(this);
+  }
+
+  create(): void {
+    makeDrawnTextures(this);
+    const ctx = this.sound instanceof Phaser.Sound.WebAudioSoundManager ? this.sound.context : null;
+    this.sfx = new Sound(ctx);
+    this.sfx.muffled = (spot) => this.isMuffled(spot);
+
+    this.drawPanels();
+    this.side = new SidePanel(this);
+    this.hint = this.add
+      .text(BOARD.w - 20, VIEW_H - HAND_H + 12, '', { fontFamily: FONT_BODY, fontSize: '16px', color: CSS.dim, align: 'right' })
+      .setOrigin(1, 0)
+      .setDepth(DEPTH.panels + 2);
+
+    const asked = Number(new URLSearchParams(window.location.search).get('seed'));
+    this.newGame(Number.isFinite(asked) && asked > 0 ? Math.floor(asked) : this.freshSeed());
+
+    this.showCurtain();
+    this.input.keyboard?.on('keydown', (event: KeyboardEvent) => this.onKey(event));
+    // A handle for automated checks in a headless browser.  The game does not use it.
+    (window as unknown as { spacecow?: GameScene }).spacecow = this;
+    this.input.mouse?.disableContextMenu();
+  }
+
+  update(_time: number, delta: number): void {
+    if (this.started) {
+      this.board.update(delta);
+    }
+  }
+
+  private freshSeed(): number {
+    return 1 + Math.floor(Math.random() * 999999);
+  }
+
+  // --- Setting up ---------------------------------------------------------------------------
+
+  /** The dark bars the cards and the log sit on.  They cover whatever the board scrolls under them. */
+  private drawPanels(): void {
+    const g = this.add.graphics().setDepth(DEPTH.panels);
+    g.fillStyle(COLOR.panel, 1);
+    g.fillRect(0, 0, BOARD.w, TOP_H);
+    g.fillRect(0, VIEW_H - HAND_H, BOARD.w, HAND_H);
+    g.fillRect(BOARD.w, 0, SIDE_W, VIEW_H);
+    // Three stripes along each inner edge.
+    const stripes = [COLOR.brown, COLOR.orange, COLOR.mustard];
+    stripes.forEach((color, i) => {
+      g.fillStyle(color, 1);
+      g.fillRect(0, TOP_H - 9 + i * 3, BOARD.w, 3);
+      g.fillRect(0, VIEW_H - HAND_H + i * 3, BOARD.w, 3);
+    });
+    g.fillStyle(COLOR.panelEdge, 1);
+    g.fillRect(BOARD.w, 0, 3, VIEW_H);
+    this.add
+      .text(20, 14, 'ENEMIES', { fontFamily: FONT_DISPLAY, fontSize: '15px', color: CSS.orange })
+      .setDepth(DEPTH.panels + 1);
+  }
+
+  private newGame(seed: number): void {
+    this.board?.destroy();
+    this.hand?.destroy();
+    this.row?.destroy();
+    this.banner?.destroy();
+    this.banner = null;
+    this.side.clear();
+    this.tweens.killAll();
+    this.time.removeAllEvents();
+
+    this.seed = seed;
+    this.world = new World(WEB_TEST, ['ermess'], seed, this.fog);
+    this.world.eightWay = this.eightWay;
+    this.board = new BoardView(this, this.world, this.sfx);
+    this.row = new EnemyRow(this, this.sfx, (def) => this.showMonster(def));
+    this.hand = new HandView(
+      this,
+      this.world.hero,
+      {
+        locked: () => this.busy || !this.started || this.modal !== null || this.world.over !== null,
+        validTargets: (uid) => this.world.validTargets(this.world.hero, uid),
+        targetAt: (x, y) => this.board.actorAt(x, y),
+        use: (uid, target) => void this.useCard(uid, target),
+        showTargets: (ids, color) => this.board.showTargets(ids, color),
+        hoverTarget: (id) => this.board.hoverTarget(id),
+        clearTargets: () => this.board.clearTargets(),
+        heroInfo: () => this.showInfo(heroSpec(this.world.hero.hero!, this.world.hero.body)),
+        hint: (text) => this.setHint(text),
+      },
+      this.sfx,
+    );
+    this.busy = false;
+    this.setHint(null);
+    this.hearFrom();
+    this.refreshStatus();
+    this.side.log(`${this.world.hero.hero!.name} steps out of the tube.`, 'system');
+
+    const first = this.world.start();
+    if (this.started) {
+      void this.play(first);
+    } else {
+      this.pending = first;
+    }
+  }
+
+  private setHint(text: string | null): void {
+    this.hint.setText(text ?? 'Drag a card onto a target.  Or click a card, then click the target.');
+    this.hint.setColor(text ? CSS.mustard : CSS.dim);
+  }
+
+  private refreshStatus(): void {
+    const mode = this.world.eightWay ? 'eight-way' : 'four-way';
+    const sound = this.sfx.muted ? '   sound off' : '';
+    const fog = this.fog === 'room' ? 'fog by room' : 'fog by sight';
+    this.side.setStatus(`turn ${this.world.turn}   ${mode}${sound}\n${fog}   seed ${this.seed}`);
+  }
+
+  /** Browsers hold audio until the first click, so the game starts behind one. */
+  private showCurtain(): void {
+    const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x04060b, 0.8).setOrigin(0).setInteractive();
+    const title = this.add
+      .text(VIEW_W / 2, 360, 'THE SPACECOW PROTOCOL', { fontFamily: FONT_DISPLAY, fontSize: '92px', color: CSS.cream })
+      .setOrigin(0.5);
+    const stripes = this.add.graphics();
+    [COLOR.brown, COLOR.orange, COLOR.mustard].forEach((color, i) => {
+      stripes.fillStyle(color, 1);
+      stripes.fillRect(VIEW_W / 2 - 520, 430 + i * 12, 1040, 9);
+    });
+    const sub = this.add
+      .text(VIEW_W / 2, 510, `Web test  v${__APP_VERSION__}`, { fontFamily: FONT_DISPLAY, fontSize: '34px', color: CSS.orange })
+      .setOrigin(0.5);
+    const how = this.add
+      .text(
+        VIEW_W / 2,
+        640,
+        'Arrows or WASD to step.  Bump an enemy to hit it.  Space waits.\nDrag a card onto a target to use it.  Using a card is a turn.',
+        { fontFamily: FONT_BODY, fontSize: '24px', color: '#b9c1cf', align: 'center', lineSpacing: 10 },
+      )
+      .setOrigin(0.5);
+    const go = this.add
+      .text(VIEW_W / 2, 790, 'Click to start', { fontFamily: FONT_DISPLAY, fontSize: '46px', color: CSS.mustard })
+      .setOrigin(0.5);
+    this.tweens.add({ targets: go, alpha: 0.45, duration: 700, yoyo: true, repeat: -1 });
+    const curtain = this.add.container(0, 0, [shade, title, stripes, sub, how, go]).setDepth(DEPTH.curtain);
+
+    shade.once('pointerdown', () => {
+      this.sfx.resume();
+      this.tweens.killTweensOf(go);
+      curtain.destroy();
+      this.started = true;
+      // The audio context needs a beat to wake before the hum can start.
+      this.time.delayedCall(60, () => this.sfx.startHum());
+      const first = this.pending;
+      this.pending = [];
+      void this.play(first);
+    });
+  }
+
+  // --- Sound helpers ------------------------------------------------------------------------
+
+  /** Works out which cells are in earshot of the hero without a closed door in the way. */
+  private hearFrom(): void {
+    const hero = this.world.hero;
+    this.sfx.listener = { x: hero.x, y: hero.y };
+    this.earshot = this.world.grid.reachableFrom(hero.x, hero.y);
+  }
+
+  private isMuffled(spot: Spot): boolean {
+    const { grid } = this.world;
+    const cx = Math.round(spot.x);
+    const cy = Math.round(spot.y);
+    // A fixture hangs on a wall, so the cells beside it count too.
+    for (const [dx, dy] of [
+      [0, 0],
+      [0, 1],
+      [0, -1],
+      [1, 0],
+      [-1, 0],
+    ]) {
+      if (grid.inside(cx + dx, cy + dy) && this.earshot[grid.index(cx + dx, cy + dy)]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // --- Input --------------------------------------------------------------------------------
+
+  private onKey(event: KeyboardEvent): void {
+    const step = STEP_KEYS[event.code];
+    const known = step || ['Space', 'KeyR', 'KeyM', 'KeyF', 'Digit8', 'Escape'].includes(event.code);
+    if (!known || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    // Keep the arrows and Space from scrolling the page the game sits in.
+    event.preventDefault();
+    if (!this.started) {
+      return;
+    }
+    if (event.code === 'Escape') {
+      if (this.modal) {
+        this.closeInfo();
+      } else {
+        this.hand.cancel();
+      }
+      return;
+    }
+    if (event.repeat && !step) {
+      return;
+    }
+    if (event.code === 'KeyM') {
+      this.sfx.toggleMute();
+      this.refreshStatus();
+      return;
+    }
+    if (this.modal) {
+      return;
+    }
+    if (event.code === 'KeyR') {
+      if (!this.busy) {
+        this.newGame(this.freshSeed());
+      }
+      return;
+    }
+    if (event.code === 'KeyF') {
+      // A switch for testing: try the other way of lifting the fog, on the same seed.
+      if (!this.busy) {
+        this.fog = this.fog === 'room' ? 'sight' : 'room';
+        this.newGame(this.seed);
+        this.side.log(
+          this.fog === 'room' ? 'Fog now lifts a whole room at a time.' : 'Fog now lifts by line of sight.  Furniture hides what is behind it.',
+          'system',
+        );
+      }
+      return;
+    }
+    if (event.code === 'Digit8') {
+      this.eightWay = !this.eightWay;
+      this.world.eightWay = this.eightWay;
+      this.hand.cancel();
+      this.side.log(`Steps are now ${this.eightWay ? 'eight-way.  Q E Z C step on the diagonals.' : 'four-way.'}`, 'system');
+      this.refreshStatus();
+      return;
+    }
+    if (this.busy || this.world.over) {
+      return;
+    }
+    const hero = this.world.hero;
+    this.hand.cancel();
+    const events = step ? this.world.step(hero, step[0], step[1]) : this.world.wait(hero);
+    if (events.length > 0) {
+      void this.play(events);
+    }
+  }
+
+  private async useCard(uid: number, targetId: number): Promise<void> {
+    const hero = this.world.hero;
+    const card = hero.hand.find((c) => c.uid === uid);
+    const target = this.world.actors[targetId];
+    if (this.busy || !card || !target || !this.world.canUse(hero, card, target)) {
+      this.hand.layout(true);
+      return;
+    }
+    this.busy = true;
+    this.sfx.cardPlay();
+    const spot = this.board.tokenScreen(targetId) ?? this.hand.heroCardSpot();
+    await this.hand.flyTo(uid, spot);
+    await this.play(this.world.useCard(hero, uid, targetId));
+  }
+
+  // --- Playing events back ------------------------------------------------------------------
+
+  private pause(ms: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(ms, () => resolve()));
+  }
+
+  /** Plays a list of events from the rules as motion and sound, in order. */
+  private async play(events: GameEvent[]): Promise<void> {
+    this.busy = true;
+    const { board } = this;
+    const world0 = this.world;
+    let result: 'won' | 'lost' | null = null;
+
+    try {
+      result = await this.playEach(events, world0);
+    } catch (error) {
+      // A fault in the show must never lock the game.  The rules hold the true state, so the
+      // board snaps to it and play goes on.
+      console.error(error);
+      if (this.world === world0) {
+        board.settle();
+        result = world0.over;
+      }
+    }
+
+    if (this.world !== world0) {
+      return;
+    }
+    this.hearFrom();
+    board.follow();
+    this.hand.layout(true);
+    this.refreshStatus();
+    if (result) {
+      this.showBanner(result);
+    }
+    this.busy = false;
+  }
+
+  private async playEach(events: GameEvent[], world0: World): Promise<'won' | 'lost' | null> {
+    const { world, board, sfx } = this;
+    const hero = world.hero;
+    let result: 'won' | 'lost' | null = null;
+    for (let i = 0; i < events.length; i += 1) {
+      // A restart in the middle of playback drops the rest.
+      if (this.world !== world0) {
+        return null;
+      }
+      const event = events[i];
+      switch (event.type) {
+        case 'log':
+          this.side.log(event.text, event.tone);
+          break;
+
+        case 'blocked':
+          sfx.bump();
+          break;
+
+        case 'wait':
+          sfx.wait();
+          board.float(hero.x, hero.y, '...', CSS.steel);
+          break;
+
+        case 'move': {
+          // Steps that follow one another play together, so a turn stays quick.
+          const batch = [event];
+          while (i + 1 < events.length && events[i + 1].type === 'move') {
+            i += 1;
+            batch.push(events[i] as typeof event);
+          }
+          await Promise.all(
+            batch.map((move) => {
+              const isHero = move.actor === hero.id;
+              if (isHero) {
+                sfx.listener = { x: move.toX, y: move.toY };
+              }
+              sfx.step(isHero ? null : { x: move.toX, y: move.toY });
+              return board.moveToken(move.actor, move.toX, move.toY);
+            }),
+          );
+          this.hearFrom();
+          board.follow();
+          break;
+        }
+
+        case 'door':
+          board.openDoor(event.door);
+          // The door is open now, so the corridor's sounds stop being muffled.
+          this.earshot = world.grid.reachableFrom(hero.x, hero.y);
+          sfx.doorHiss(board.doorSpot(event.door));
+          await this.pause(160);
+          break;
+
+        case 'reveal':
+          board.reveal(event.cells);
+          break;
+
+        case 'discover': {
+          const actor = world.actors[event.actor];
+          const def = actor.monster as MonsterDef;
+          // The board slides first, so the card grows out of a head the player can see.
+          await board.follow();
+          board.spawnToken(actor, true, event.x, event.y);
+          const at = { x: event.x, y: event.y };
+          if (event.newKind) {
+            sfx.alert(at);
+          }
+          sfx.cardSpawn(at);
+          this.row.discover(def, board.toScreen(event.x, event.y), event.newKind, event.count);
+          await this.pause(event.newKind ? 170 : 110);
+          break;
+        }
+
+        case 'attack': {
+          const attacker = world.actors[event.attacker];
+          const target = world.actors[event.target];
+          const from = board.tokenCell(event.attacker) ?? attacker;
+          const to = board.tokenCell(event.target) ?? target;
+          if (event.card !== null && attacker.type === 'hero') {
+            this.hand.pulse(event.card);
+          }
+          if (event.ranged) {
+            sfx.ray(from);
+            board.beam(event.attacker, event.target, attacker.type === 'hero' ? COLOR.orange : COLOR.green);
+            await this.pause(70);
+          } else {
+            await board.nudge(event.attacker, to.x, to.y);
+          }
+          const hurtHero = target.type === 'hero';
+          let shown: string;
+          if (event.hits === 0) {
+            sfx.miss(to);
+            board.float(to.x, to.y, 'MISS', FLOAT.miss);
+            shown = 'Miss';
+          } else if (event.damage === 0) {
+            sfx.block(to);
+            board.float(to.x, to.y, 'BLOCK', FLOAT.block);
+            board.struck(event.target, false);
+            shown = 'Blocked';
+          } else {
+            sfx.hit(to);
+            board.float(to.x, to.y, `-${event.damage}`, hurtHero ? FLOAT.hurt : FLOAT.hit);
+            board.struck(event.target, true);
+            board.setPips(event.target, event.body);
+            if (hurtHero) {
+              this.hand.setHeroBody(event.body, true);
+              this.cameras.main.shake(90, 0.004);
+            }
+            shown = `${event.damage} damage`;
+          }
+          this.side.showRoll({
+            attacker: attacker.name,
+            via: event.via,
+            attackRolls: event.attackRolls,
+            hitOn: event.hitOn,
+            defender: target.name,
+            defendRolls: event.defendRolls,
+            blockOn: event.blockOn,
+            result: shown,
+            tone: event.hits === 0 ? 'miss' : event.damage === 0 ? 'block' : hurtHero ? 'bad' : 'hit',
+          });
+          await this.pause(event.ranged ? 150 : 110);
+          break;
+        }
+
+        case 'death': {
+          const at = board.tokenCell(event.actor) ?? world.actors[event.actor];
+          sfx.death(at);
+          board.killToken(event.actor);
+          if (event.kind) {
+            this.row.kill(event.kind, event.count);
+          }
+          await this.pause(150);
+          break;
+        }
+
+        case 'heal': {
+          const target = world.actors[event.target];
+          const at = board.tokenCell(event.target) ?? target;
+          sfx.heal(at);
+          board.float(at.x, at.y, `+${event.amount}`, FLOAT.heal);
+          board.setPips(event.target, event.body);
+          if (target.type === 'hero') {
+            this.hand.setHeroBody(event.body, false);
+          }
+          await this.pause(170);
+          break;
+        }
+
+        case 'card-used':
+          if (!event.kept) {
+            this.hand.consume(event.card);
+          }
+          break;
+
+        case 'prop-opened': {
+          board.popProp(event.prop);
+          const prop = world.grid.props[event.prop];
+          sfx.loot({ x: prop.def.x, y: prop.def.y });
+          break;
+        }
+
+        case 'card-gained':
+          this.hand.addCard(event.card, board.propScreen(event.prop));
+          await this.pause(220);
+          break;
+
+        case 'turn':
+          break;
+
+        case 'over':
+          result = event.result;
+          break;
+      }
+    }
+    return result;
+  }
+
+  // --- Big cards and banners ----------------------------------------------------------------
+
+  private showMonster(def: MonsterDef): void {
+    if (this.busy || !this.started || this.hand.holding) {
+      return;
+    }
+    this.showInfo(monsterSpec(def));
+  }
+
+  /** Shows one card large, in the middle of the screen.  Any click puts it away. */
+  private showInfo(spec: CardSpec): void {
+    if (this.modal) {
+      return;
+    }
+    this.hand.cancel();
+    this.sfx.cardPick();
+    const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x04060b, 0.72).setOrigin(0).setInteractive();
+    const card = new CardView(this, spec);
+    card.setPosition(BOARD.w / 2, VIEW_H / 2 - 10).setScale(0.6);
+    const note = this.add
+      .text(BOARD.w / 2, VIEW_H / 2 + 330, 'Click anywhere to put it away', { fontFamily: FONT_BODY, fontSize: '18px', color: CSS.dim })
+      .setOrigin(0.5);
+    this.modal = this.add.container(0, 0, [shade, card, note]).setDepth(DEPTH.popup);
+    this.tweens.add({ targets: card, scale: 1.45, duration: 200, ease: 'Back.easeOut' });
+    // A short wait, so the click that opened the card does not also close it.
+    this.time.delayedCall(120, () => shade.once('pointerdown', () => this.closeInfo()));
+  }
+
+  private closeInfo(): void {
+    if (!this.modal) {
+      return;
+    }
+    this.sfx.cardBack();
+    this.modal.destroy();
+    this.modal = null;
+  }
+
+  private showBanner(result: 'won' | 'lost'): void {
+    const won = result === 'won';
+    if (won) {
+      this.sfx.win();
+    } else {
+      this.sfx.lose();
+    }
+    const cx = BOARD.w / 2;
+    const cy = BOARD.y + BOARD.h / 2;
+    const plate = this.add.rectangle(cx, cy, 860, 250, 0x070a12, 0.9).setStrokeStyle(4, won ? COLOR.mustard : COLOR.ruby);
+    const title = this.add
+      .text(cx, cy - 46, won ? 'ALL CLEAR' : `${this.world.hero.name.toUpperCase()} IS DOWN`, {
+        fontFamily: FONT_DISPLAY,
+        fontSize: '76px',
+        color: won ? CSS.mustard : CSS.ruby,
+      })
+      .setOrigin(0.5);
+    const sub = this.add
+      .text(cx, cy + 50, won ? `Every enemy is down, in ${this.world.turn} turns.  Press R to play again.` : 'Press R to step out of the tube again.', {
+        fontFamily: FONT_BODY,
+        fontSize: '24px',
+        color: '#cfc7b2',
+      })
+      .setOrigin(0.5);
+    this.banner = this.add.container(0, 0, [plate, title, sub]).setDepth(DEPTH.popup - 1);
+    this.banner.setAlpha(0);
+    this.tweens.add({ targets: this.banner, alpha: 1, duration: 300, delay: 250 });
+  }
+}

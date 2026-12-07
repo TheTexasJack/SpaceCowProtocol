@@ -10,7 +10,8 @@ export default defineConfig({
   base: './',
   define: {
     // The on-screen version comes from package.json.  Bump it there on every change.
-    __APP_VERSION__: JSON.stringify(pkg.version),
+    // 0.1.0 shows as v0.1, and 0.1.1 shows as v0.1.1.
+    __APP_VERSION__: JSON.stringify(pkg.version.replace(/\.0$/, '')),
   },
   server: {
     fs: { allow: [repoRoot] },

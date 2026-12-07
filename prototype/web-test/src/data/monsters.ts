@@ -1,0 +1,36 @@
+import type { MonsterDef } from './types';
+
+/*
+ * Monsters.  The Grey Drone uses WO-001's PLACEHOLDER numbers.
+ * The Grey Trooper's numbers are placeholders picked for this test.
+ */
+export const MONSTERS: Record<string, MonsterDef> = {
+  'grey-drone': {
+    id: 'grey-drone',
+    name: 'Grey Drone',
+    family: 'Greys',
+    head: 'head-grey-drone',
+    art: 'card-grey-drone',
+    body: 2,
+    attackName: 'Stun Prod',
+    attackDice: 2,
+    reach: 1,
+    defendDice: 1,
+    blockOn: 6,
+    flavor: 'Fast, fragile, everywhere.',
+  },
+  'grey-trooper': {
+    id: 'grey-trooper',
+    name: 'Grey Trooper',
+    family: 'Greys',
+    head: 'head-grey-trooper',
+    art: 'card-grey-trooper',
+    body: 3,
+    attackName: 'Ray Rifle',
+    attackDice: 3,
+    reach: 5,
+    defendDice: 2,
+    blockOn: 6,
+    flavor: 'Ray-gun line infantry.',
+  },
+};

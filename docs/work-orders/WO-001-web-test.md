@@ -1,7 +1,8 @@
 # WO-001: Web Test, One Room
 
-**Work order version:** v0.1
+**Work order version:** v0.2
 **Status:** DRAFT for Nathan's review
+**Build:** v0.1 is playable at https://thetexasjack.github.io/SpaceCowProtocol/.  The report is in [prototype/web-test/README.md](../../prototype/web-test/README.md).
 **Decides:** the engine.  If the result feels good, the project stays on web.  If it is still jank, the project targets another engine.
 
 ---
@@ -88,3 +89,19 @@ Floor generation, multiple rooms, the cow, cards, the Shop, saving, other heroes
 
 * **Sounds:** synthesized in code for free, or about six real effects from ElevenLabs (a small credit spend)
 * **Model for the thread:** a one-room test is ordinary work.  Opus or Sonnet is plenty, and the top tier can be saved for hard problems.
+
+---
+
+## Build notes for v0.1 (Claudia)
+
+The order above is unchanged.  These notes record where the v0.1 build differs from it, and why.
+
+* **Cards are in.**  The order lists cards as out of scope.  The "Board and cards" pillar was approved after this order was written, and the build follows the pillar: the hand, drag to use, and the enemy row.
+* **Art.**  Tokens and cards are cut from the pack 2 art.  The two old sheets in the Assets table are no longer used.
+* **The door.**  It follows "Door states" in the room asset list: no open-door picture, two lamps, red for closed and blue for open.
+* **Enemies.**  Five Greys in place of three: three Drones in the room and two Troopers with ray rifles in the corridor, so ranged fire can be tested from both sides.
+* **Sound.**  The hero is the listener.  A sound pans and fades by where it sits from the hero.  This is Claudia's reading of Nathan's play-test note that the toolchain check panned by the room.  The sounds are synthesized, since the open choice above was not decided.
+* **"Opens from a single page."**  The build opens from one link and makes no network calls once loaded.  It is one page plus its script, font and art files.
+* **Bonus items.**  The wall critter is in, using the rat run loop.  The darkness and light radius are not.
+
+Everything picked without an approval is listed under "Provisional calls" in the web test README.

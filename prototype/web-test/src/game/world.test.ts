@@ -1,0 +1,204 @@
+import { describe, expect, test } from 'vitest';
+import { WEB_TEST } from '../data/levels';
+import { STEPS_4 } from './grid';
+import { World, type Actor, type GameEvent } from './world';
+
+/*
+ * Checks on the rules.  They run in Node with no browser: `npm test`.
+ * The last test lets a simple bot play many games, to catch crashes and
+ * to report how the PLACEHOLDER numbers balance out.
+ */
+
+function types(events: GameEvent[]): string[] {
+  return events.map((event) => event.type);
+}
+
+/** The first step of the shortest walk from the hero to any cell the test picks. */
+function walkToward(world: World, hero: Actor, isGoal: (x: number, y: number) => boolean): [number, number] | null {
+  const { grid } = world;
+  const from = new Int32Array(grid.width * grid.height).fill(-1);
+  const start = grid.index(hero.x, hero.y);
+  from[start] = start;
+  const queue = [start];
+  while (queue.length > 0) {
+    const cell = queue.shift() as number;
+    const cx = grid.xOf(cell);
+    const cy = grid.yOf(cell);
+    if (cell !== start && isGoal(cx, cy)) {
+      let step = cell;
+      while (from[step] !== start) {
+        step = from[step];
+      }
+      return [grid.xOf(step) - hero.x, grid.yOf(step) - hero.y];
+    }
+    for (const [dx, dy] of STEPS_4) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      const n = grid.index(nx, ny);
+      if (!grid.inside(nx, ny) || from[n] >= 0) {
+        continue;
+      }
+      // A goal cell may be an enemy or a case, which cannot be walked through.
+      if (!isGoal(nx, ny) && (!grid.walkable(nx, ny, true) || world.actorAt(nx, ny))) {
+        continue;
+      }
+      from[n] = cell;
+      queue.push(n);
+    }
+  }
+  return null;
+}
+
+/** A plain, sensible player: heal when hurt, shoot what is in reach, punch what is close, explore. */
+function botTurn(world: World): GameEvent[] {
+  const hero = world.hero;
+  const enemies = world.actors.filter((a) => a.alive && a.discovered && a.type === 'monster');
+  const heal = hero.hand.find((card) => card.gear.effect.type === 'heal');
+  if (heal && hero.body <= 3) {
+    return world.useCard(hero, heal.uid, hero.id);
+  }
+  const close = enemies.find((enemy) => world.adjacent(hero.x, hero.y, enemy.x, enemy.y));
+  if (close) {
+    return world.step(hero, close.x - hero.x, close.y - hero.y);
+  }
+  const gun = hero.hand.find((card) => card.gear.effect.type === 'attack' && card.gear.effect.reach > 1);
+  if (gun) {
+    const targets = world.validTargets(hero, gun.uid);
+    if (targets.length > 0) {
+      return world.useCard(hero, gun.uid, targets[0]);
+    }
+  }
+  const step =
+    walkToward(world, hero, (x, y) => enemies.some((enemy) => enemy.x === x && enemy.y === y)) ??
+    walkToward(world, hero, (x, y) => {
+      const prop = world.grid.propOn(x, y);
+      return Boolean(prop && prop.def.loot && !prop.opened && world.seen[world.grid.index(x, y)]);
+    }) ??
+    walkToward(world, hero, (x, y) => world.grid.isGround(x, y) && !world.seen[world.grid.index(x, y)]) ??
+    walkToward(world, hero, (x, y) => Boolean(world.grid.doorOn(x, y) && !world.grid.doorOn(x, y)?.open));
+  if (step) {
+    return world.step(hero, step[0], step[1]);
+  }
+  return world.wait(hero);
+}
+
+describe('the web test level', () => {
+  test('the same seed plays the same game', () => {
+    const play = (seed: number): string => {
+      const world = new World(WEB_TEST, ['ermess'], seed);
+      const all = [...world.start()];
+      for (let i = 0; i < 60 && !world.over; i += 1) {
+        all.push(...botTurn(world));
+      }
+      return JSON.stringify(all);
+    };
+    expect(play(42)).toBe(play(42));
+    expect(play(42)).not.toBe(play(43));
+  });
+
+  test('the first look shows the whole room and its three Drones, and nothing past the door', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    const events = world.start();
+    const found = events.filter((event) => event.type === 'discover');
+    expect(found).toHaveLength(3);
+    expect(found[0]).toMatchObject({ kind: 'grey-drone', newKind: true, count: 1 });
+    expect(found[1]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 2 });
+    expect(found[2]).toMatchObject({ kind: 'grey-drone', newKind: false, count: 3 });
+    expect(world.monstersLeft()).toBe(5);
+    expect(world.seen[world.grid.index(6, 2)]).toBe(0);
+  });
+
+  test('with line-of-sight fog, the Drone behind the lockers stays hidden', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1, 'sight');
+    const found = world.start().filter((event) => event.type === 'discover');
+    expect(found).toHaveLength(2);
+    expect(world.actors.filter((a) => a.type === 'monster' && a.awake)).toHaveLength(2);
+  });
+
+  test('a wall stops a step and costs no turn', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    world.hero.x = 1;
+    world.hero.y = 8;
+    const events = world.step(world.hero, -1, 0);
+    expect(types(events)).toEqual(['blocked']);
+    expect(world.turn).toBe(0);
+  });
+
+  test('stepping into the door opens it, moves the hero in, and shows the corridor', () => {
+    const world = new World(WEB_TEST, ['ermess'], 1);
+    world.start();
+    // Put the Drones to one side so the walk to the door is quiet.
+    world.actors.filter((a) => a.type === 'monster' && a.y > 4).forEach((a) => (a.alive = false));
+    world.hero.x = 6;
+    world.hero.y = 5;
+    const beyond = world.grid.index(6, 2);
+    expect(world.seen[beyond]).toBe(0);
+    const events = world.step(world.hero, 0, -1);
+    expect(types(events)).toContain('door');
+    expect(world.grid.doors[0].open).toBe(true);
+    expect(world.hero.y).toBe(4);
+    expect(world.seen[beyond]).toBe(1);
+  });
+
+  test('a gear card stays in the stack and a canister leaves it', () => {
+    const world = new World(WEB_TEST, ['ermess'], 7);
+    world.start();
+    const hero = world.hero;
+    hero.body = 2;
+    const canister = hero.hand.find((card) => card.gear.id === 'health-canister');
+    const pistol = hero.hand.find((card) => card.gear.id === 'ray-pistol');
+    expect(canister && pistol).toBeTruthy();
+    const before = hero.hand.length;
+    world.useCard(hero, canister!.uid, hero.id);
+    expect(hero.hand).toHaveLength(before - 1);
+    expect(hero.body).toBeGreaterThan(2);
+    const targets = world.validTargets(hero, pistol!.uid);
+    expect(targets.length).toBeGreaterThan(0);
+    world.useCard(hero, pistol!.uid, targets[0]);
+    expect(hero.hand).toContain(pistol);
+  });
+
+  test('using a card is a turn, and a card on a bad target is not', () => {
+    const world = new World(WEB_TEST, ['ermess'], 3);
+    world.start();
+    const hero = world.hero;
+    const fist = hero.hand.find((card) => card.gear.id === 'power-fist')!;
+    const farDrone = world.actors.find((a) => a.type === 'monster' && a.discovered)!;
+    // The fist is melee, and the Drone is across the room.
+    expect(world.useCard(hero, fist.uid, farDrone.id)).toEqual([]);
+    expect(world.turn).toBe(0);
+    const pistol = hero.hand.find((card) => card.gear.id === 'ray-pistol')!;
+    const events = world.useCard(hero, pistol.uid, world.validTargets(hero, pistol.uid)[0]);
+    expect(types(events)).toContain('attack');
+    expect(world.turn).toBe(1);
+  });
+
+  test('a bot can play 400 games to the end', () => {
+    let wins = 0;
+    let turns = 0;
+    let bodyLeft = 0;
+    const games = 400;
+    for (let seed = 1; seed <= games; seed += 1) {
+      const world = new World(WEB_TEST, ['ermess'], seed);
+      world.start();
+      for (let i = 0; i < 500 && !world.over; i += 1) {
+        botTurn(world);
+      }
+      expect(world.over, `seed ${seed} did not finish`).not.toBeNull();
+      turns += world.turn;
+      if (world.over === 'won') {
+        wins += 1;
+        bodyLeft += world.hero.body;
+      }
+    }
+    const rate = wins / games;
+    console.log(
+      `bot: won ${wins} of ${games} (${Math.round(rate * 100)}%), ${(turns / games).toFixed(1)} turns a game, ` +
+        `${(bodyLeft / Math.max(1, wins)).toFixed(1)} body left on a win`,
+    );
+    // The numbers are placeholders.  This only guards against a game nobody can win or lose.
+    expect(rate).toBeGreaterThan(0.2);
+    expect(rate).toBeLessThan(0.99);
+  });
+});

@@ -15,3 +15,6 @@ Thumbs.db
 # Node and build output
 node_modules/
 dist/
+
+# Game pieces cut from art/source by prototype/web-test/tools/slice-art.mjs
+prototype/web-test/src/generated/

@@ -1,0 +1,147 @@
+/*
+ * The shapes of the game's data.
+ *
+ * Heroes, monsters, gear, and levels are plain data.  The rules in src/game/ read
+ * these tables and never name a specific hero, monster, or item, so adding more
+ * of anything is adding rows.
+ */
+
+/** Which side an actor fights for.  Actors on different sides are hostile. */
+export type Side = 'crew' | 'horde';
+
+/** What a gear card does when it is used on a target. */
+export type GearEffect =
+  | {
+      type: 'attack';
+      /** Attack dice rolled. */
+      dice: number;
+      /** How far it reaches, in cells.  1 is melee. */
+      reach: number;
+    }
+  | {
+      type: 'heal';
+      /** Body points restored. */
+      amount: number;
+      /** How far it reaches, in cells.  1 covers the user and anyone next to them. */
+      reach: number;
+    };
+
+export interface GearDef {
+  id: string;
+  name: string;
+  /** Key of the picture in src/generated/. */
+  art: string;
+  effect: GearEffect;
+  /** 'keep' stays in the stack when used.  'once' leaves the stack when used. */
+  uses: 'keep' | 'once';
+  /** Rules text shown on the card. */
+  text: string;
+  /** Flavor line shown on the big card. */
+  flavor: string;
+}
+
+export interface HeroDef {
+  id: string;
+  name: string;
+  /** Short name for the message log. */
+  short: string;
+  role: string;
+  head: string;
+  art: string;
+  body: number;
+  /** Attack dice rolled with no melee gear in the stack. */
+  unarmedDice: number;
+  defendDice: number;
+  /** A defend die blocks on this number or higher. */
+  blockOn: number;
+  /** Gear ids the hero starts with, nearest the hero first. */
+  startGear: string[];
+  flavor: string;
+}
+
+export interface MonsterDef {
+  id: string;
+  name: string;
+  family: string;
+  head: string;
+  art: string;
+  body: number;
+  attackName: string;
+  attackDice: number;
+  /** How far its attack reaches, in cells.  1 is melee. */
+  reach: number;
+  defendDice: number;
+  /** A defend die blocks on this number or higher. */
+  blockOn: number;
+  flavor: string;
+}
+
+/** A piece of furniture or dressing that sits on floor cells. */
+export interface PropDef {
+  art: string;
+  /** Left cell and bottom cell of its footprint. */
+  x: number;
+  y: number;
+  /** Footprint in cells. */
+  w: number;
+  h: number;
+  /** Width on screen, in cells.  Defaults to the footprint width. */
+  drawW?: number;
+  blocksMove: boolean;
+  blocksSight: boolean;
+  /** Gear ids handed over when a hero bumps it.  It opens once. */
+  loot?: string[];
+  /** Name used in the message log. */
+  name?: string;
+}
+
+/** A flat picture laid on a wall cell or on the floor.  It blocks nothing. */
+export interface DecalDef {
+  art: string;
+  /** Center, in cells.  Fractions are fine. */
+  x: number;
+  y: number;
+  /** Width on screen, in cells. */
+  w: number;
+  /** Quarter turns clockwise. */
+  turns?: number;
+  alpha?: number;
+}
+
+/** A light fixture.  It tings now and then, and throws a pool of light. */
+export interface LightDef {
+  art: string;
+  /** Center of the fixture, in cells. */
+  x: number;
+  y: number;
+  /** Width of the fixture on screen, in cells. */
+  w: number;
+  /** Center of the pool it throws, in cells, and the pool's size. */
+  poolX: number;
+  poolY: number;
+  poolW: number;
+  poolH: number;
+}
+
+/** A stretch of wall base the rat runs along, in cells. */
+export interface RatRunDef {
+  y: number;
+  x0: number;
+  x1: number;
+}
+
+export interface LevelDef {
+  id: string;
+  name: string;
+  /**
+   * The map, one string per row.
+   *   '#' wall    '.' floor    'D' door (touching door cells make one door)    ' ' nothing
+   */
+  map: string[];
+  heroStart: { x: number; y: number };
+  monsters: { kind: string; x: number; y: number }[];
+  props: PropDef[];
+  decals: DecalDef[];
+  lights: LightDef[];
+  ratRuns: RatRunDef[];
+}

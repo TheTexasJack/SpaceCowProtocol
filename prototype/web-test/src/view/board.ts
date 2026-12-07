@@ -1,0 +1,786 @@
+import * as Phaser from 'phaser';
+import type { LightDef } from '../data/types';
+import type { Door } from '../game/grid';
+import type { Actor, World } from '../game/world';
+import { RAT_FRAME } from './art';
+import type { Sound } from './audio';
+import { BOARD, CELL, COLOR, CSS, FONT_DISPLAY, KIT_SCALE, STEP_MS } from './theme';
+
+/*
+ * The board: the room kit, the door and its lamps, furniture, lights, the rat,
+ * fog of war, and one head token for every actor in view.
+ *
+ * Heroes and creatures do not animate.  A token is a head icon that slides from
+ * cell to cell.  Lights, lamps, and the rat are the things that move by themselves.
+ */
+
+/** Wall frame thickness in the sliced kit, in kit pixels.  Matches FRAME in tools/slice-art.mjs. */
+const FRAME = { n: 45, s: 45, w: 51, e: 56 };
+/** Where the floor's corner sits inside each corner piece, in kit pixels. */
+const CORNER_ANCHOR = {
+  'corner-nw': { x: 64, y: 56 },
+  'corner-ne': { x: 34, y: 56 },
+  'corner-sw': { x: 64, y: 34 },
+  'corner-se': { x: 34, y: 34 },
+};
+
+/** Measurements of the bulkhead strip in its source file, door-bulkhead.png. */
+const DOOR_ART = {
+  /** Width of the whole strip, and of the hatch housing in its middle. */
+  stripW: 2072,
+  housingW: 862,
+  /** Lamp centers, measured left from the door's center.  Red is the outer lamp. */
+  redLeft: 640,
+  blueLeft: 545,
+  lampSize: 84,
+};
+
+interface Token {
+  actor: Actor;
+  /** The cell the token stands on, on screen.  The rules can be a step ahead of the screen. */
+  cx: number;
+  cy: number;
+  root: Phaser.GameObjects.Container;
+  head: Phaser.GameObjects.Image;
+  pips: Phaser.GameObjects.Graphics;
+}
+
+interface DoorView {
+  door: Door;
+  /** Hides the strip of floor behind a closed door. */
+  cover: Phaser.GameObjects.Rectangle | null;
+  red: Phaser.GameObjects.Image;
+  blue: Phaser.GameObjects.Image;
+  glow: Phaser.GameObjects.Image;
+  center: { x: number; y: number };
+}
+
+interface LightView {
+  def: LightDef;
+  tube: Phaser.GameObjects.Image;
+  pool: Phaser.GameObjects.Image;
+  nextTing: number;
+}
+
+const POOL_ALPHA = 0.26;
+
+/** Enemies this close to the hero are kept on the board.  One more than the longest reach in the gear table. */
+const FRAME_REACH = 7;
+
+export class BoardView {
+  readonly root: Phaser.GameObjects.Container;
+  private readonly layers: Record<
+    'floor' | 'walls' | 'decals' | 'lights' | 'props' | 'rat' | 'tokens' | 'fog' | 'marks' | 'fx',
+    Phaser.GameObjects.Container
+  >;
+  private readonly tokens = new Map<number, Token>();
+  private readonly fog: (Phaser.GameObjects.Image | null)[];
+  private readonly doorViews: DoorView[] = [];
+  private readonly propViews: Phaser.GameObjects.Image[] = [];
+  private readonly lightViews: LightView[] = [];
+  private readonly marks = new Map<number, Phaser.GameObjects.Arc>();
+  private readonly rat: Phaser.GameObjects.Sprite;
+  private readonly mapW: number;
+  private readonly mapH: number;
+  private scrollX = 0;
+  private scrollY = 0;
+  private scrollTween: Phaser.Tweens.Tween | null = null;
+  private nextRat = 3500;
+  private ratBusy = false;
+  private clock = 0;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly world: World,
+    private readonly sound: Sound,
+  ) {
+    const { grid } = world;
+    this.mapW = grid.width * CELL;
+    this.mapH = grid.height * CELL;
+    this.root = scene.add.container(0, 0).setDepth(0);
+    const layer = (): Phaser.GameObjects.Container => {
+      const c = scene.add.container(0, 0);
+      this.root.add(c);
+      return c;
+    };
+    this.layers = {
+      floor: layer(),
+      walls: layer(),
+      decals: layer(),
+      lights: layer(),
+      props: layer(),
+      rat: layer(),
+      tokens: layer(),
+      fog: layer(),
+      marks: layer(),
+      fx: layer(),
+    };
+
+    this.buildFloorAndWalls();
+    this.buildDoors();
+    this.buildDecals();
+    this.buildLights();
+    this.buildProps();
+
+    if (!scene.anims.exists('rat-run')) {
+      scene.anims.create({
+        key: 'rat-run',
+        frames: scene.anims.generateFrameNumbers('rat-run', { start: 0, end: RAT_FRAME.count - 1 }),
+        // Nathan's timing note: 25 ms per frame.
+        frameRate: 40,
+        repeat: -1,
+      });
+    }
+    this.rat = scene.add.sprite(0, 0, 'rat-run').setScale(0.4).setOrigin(0.5, 1).setVisible(false);
+    this.layers.rat.add(this.rat);
+
+    // Fog of war over every cell of the map.  It lifts as the hero sees each cell.
+    this.fog = new Array<Phaser.GameObjects.Image | null>(grid.width * grid.height).fill(null);
+    for (let y = 0; y < grid.height; y += 1) {
+      for (let x = 0; x < grid.width; x += 1) {
+        if (grid.tileAt(x, y) === 'void') {
+          continue;
+        }
+        const tile = scene.add.image((x + 0.5) * CELL, (y + 0.5) * CELL, 'fog');
+        this.layers.fog.add(tile);
+        this.fog[grid.index(x, y)] = tile;
+      }
+    }
+
+    world.actors.forEach((actor) => {
+      if (actor.discovered) {
+        this.spawnToken(actor, false);
+      }
+    });
+    this.follow(true);
+  }
+
+  // --- Building -----------------------------------------------------------------------------
+
+  private pick(base: string, x: number, y: number, variants: number): string {
+    return `${base}-${(x * 7 + y * 13) % variants}`;
+  }
+
+  private buildFloorAndWalls(): void {
+    const { grid } = this.world;
+    const { scene } = this;
+    const ground = (x: number, y: number): boolean => grid.tileAt(x, y) === 'floor';
+    const add = (target: Phaser.GameObjects.Container, key: string, px: number, py: number): Phaser.GameObjects.Image => {
+      const image = scene.add.image(px, py, key).setOrigin(0).setScale(KIT_SCALE);
+      target.add(image);
+      return image;
+    };
+
+    const corners: (() => void)[] = [];
+    for (let y = 0; y < grid.height; y += 1) {
+      for (let x = 0; x < grid.width; x += 1) {
+        const tile = grid.tileAt(x, y);
+        const left = x * CELL;
+        const top = y * CELL;
+        if (tile === 'floor' || tile === 'door') {
+          add(this.layers.floor, this.pick('floor', x, y, 6), left, top);
+          continue;
+        }
+        if (tile !== 'wall') {
+          continue;
+        }
+        const n = ground(x, y - 1);
+        const s = ground(x, y + 1);
+        const e = ground(x + 1, y);
+        const w = ground(x - 1, y);
+        // A wall strip hugs each side that faces floor.
+        if (s) add(this.layers.walls, this.pick('wall-n', x, y, 3), left, top + CELL - FRAME.n * KIT_SCALE);
+        if (n) add(this.layers.walls, this.pick('wall-s', x, y, 3), left, top);
+        if (e) add(this.layers.walls, this.pick('wall-w', x, y, 3), left + CELL - FRAME.w * KIT_SCALE, top);
+        if (w) add(this.layers.walls, this.pick('wall-e', x, y, 3), left, top);
+        if (n || s || e || w) {
+          continue;
+        }
+        // An outer corner faces floor only on a diagonal.  Corners draw last, over the strips beside them.
+        const corner = (key: keyof typeof CORNER_ANCHOR, cx: number, cy: number): void => {
+          const anchor = CORNER_ANCHOR[key];
+          corners.push(() => add(this.layers.walls, key, cx - anchor.x * KIT_SCALE, cy - anchor.y * KIT_SCALE));
+        };
+        if (ground(x + 1, y + 1)) corner('corner-nw', left + CELL, top + CELL);
+        if (ground(x - 1, y + 1)) corner('corner-ne', left, top + CELL);
+        if (ground(x + 1, y - 1)) corner('corner-sw', left + CELL, top);
+        if (ground(x - 1, y - 1)) corner('corner-se', left, top);
+      }
+    }
+    corners.forEach((draw) => draw());
+  }
+
+  /**
+   * The door picture never changes.  Two lamps beside it show its state:
+   * red lit means closed, blue lit means open, and the lamp that is not lit shows white.
+   */
+  private buildDoors(): void {
+    const { grid } = this.world;
+    const { scene } = this;
+    for (const door of grid.doors) {
+      const xs = door.cells.map((cell) => grid.xOf(cell));
+      const ys = door.cells.map((cell) => grid.yOf(cell));
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const minY = Math.min(...ys);
+      const maxY = Math.max(...ys);
+      const sideways = maxY > minY;
+      const span = (sideways ? maxY - minY : maxX - minX) + 1;
+      // The hatch housing covers the door's cells, and the strip's wings lie over the wall beside it.
+      const scale = (span * CELL) / DOOR_ART.housingW;
+      // A door in a north wall sits on the wall strip's center line.
+      const center = sideways
+        ? { x: minX * CELL + (FRAME.w * KIT_SCALE) / 2, y: ((minY + maxY + 1) / 2) * CELL }
+        : { x: ((minX + maxX + 1) / 2) * CELL, y: minY * CELL + CELL - (FRAME.n * KIT_SCALE) / 2 };
+
+      // The door sits flush with the room's side of the wall.  Until it opens, the floor behind it stays dark.
+      let cover: Phaser.GameObjects.Rectangle | null = null;
+      if (!sideways) {
+        const behind = CELL - FRAME.n * KIT_SCALE;
+        cover = scene.add.rectangle(minX * CELL, minY * CELL, span * CELL, behind + 2, COLOR.hull).setOrigin(0);
+        this.layers.walls.add(cover);
+      }
+
+      const group = scene.add.container(center.x, center.y);
+      const strip = scene.add.image(0, 0, 'door-bulkhead');
+      strip.setScale((DOOR_ART.stripW * scale) / strip.width);
+      const lampSize = DOOR_ART.lampSize * scale;
+      const redX = -DOOR_ART.redLeft * scale;
+      const blueX = -DOOR_ART.blueLeft * scale;
+      const glow = scene.add.image(redX, 0, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(COLOR.ruby);
+      glow.setDisplaySize(lampSize * 3.4, lampSize * 3.4).setAlpha(0.8);
+      const red = scene.add.image(redX, 0, 'lamp-red').setDisplaySize(lampSize, lampSize);
+      const blue = scene.add.image(blueX, 0, 'lamp-off').setDisplaySize(lampSize, lampSize);
+      group.add([strip, glow, red, blue]);
+      if (sideways) {
+        group.setAngle(90);
+      }
+      this.layers.walls.add(group);
+      scene.tweens.add({ targets: glow, alpha: 0.45, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.doorViews.push({ door, cover, red, blue, glow, center });
+    }
+  }
+
+  private buildDecals(): void {
+    for (const def of this.world.level.decals) {
+      const image = this.scene.add.image(def.x * CELL, def.y * CELL, def.art);
+      image.setScale((def.w * CELL) / image.width);
+      image.setAngle((def.turns ?? 0) * 90);
+      image.setAlpha(def.alpha ?? 1);
+      this.layers.decals.add(image);
+    }
+  }
+
+  private buildLights(): void {
+    for (const def of this.world.level.lights) {
+      const pool = this.scene.add.image(def.poolX * CELL, def.poolY * CELL, 'light-pool');
+      pool.setDisplaySize(def.poolW * CELL, def.poolH * CELL);
+      pool.setBlendMode(Phaser.BlendModes.ADD).setTint(0xbdf3f0).setAlpha(POOL_ALPHA);
+      const tube = this.scene.add.image(def.x * CELL, def.y * CELL, def.art);
+      tube.setScale((def.w * CELL) / tube.width);
+      this.layers.lights.add([pool, tube]);
+      this.lightViews.push({ def, tube, pool, nextTing: 2500 + Math.random() * 6000 });
+    }
+  }
+
+  private buildProps(): void {
+    const { grid } = this.world;
+    // Props lower on the screen draw over the ones above them.
+    const ordered = [...grid.props].sort((a, b) => a.def.y - b.def.y);
+    for (const prop of ordered) {
+      const def = prop.def;
+      const image = this.scene.add.image((def.x + def.w / 2) * CELL, (def.y + 1) * CELL - 5, def.art).setOrigin(0.5, 1);
+      image.setScale(((def.drawW ?? def.w) * CELL) / image.width);
+      this.layers.props.add(image);
+      this.propViews[prop.id] = image;
+    }
+  }
+
+  // --- Places -------------------------------------------------------------------------------
+
+  /** The center of a cell, in board space. */
+  cellCenter(x: number, y: number): { x: number; y: number } {
+    return { x: (x + 0.5) * CELL, y: (y + 0.5) * CELL };
+  }
+
+  /** The center of a cell, on screen. */
+  toScreen(x: number, y: number): { x: number; y: number } {
+    return { x: this.root.x + (x + 0.5) * CELL, y: this.root.y + (y + 0.5) * CELL };
+  }
+
+  inView(screenX: number, screenY: number): boolean {
+    return screenX >= BOARD.x && screenX < BOARD.x + BOARD.w && screenY >= BOARD.y && screenY < BOARD.y + BOARD.h;
+  }
+
+  /** The actor whose token is under a point on the screen, or null. */
+  actorAt(screenX: number, screenY: number): number | null {
+    if (!this.inView(screenX, screenY)) {
+      return null;
+    }
+    const lx = screenX - this.root.x;
+    const ly = screenY - this.root.y;
+    let best: number | null = null;
+    let bestDistance = CELL * 0.62;
+    for (const [id, token] of this.tokens) {
+      if (!token.actor.alive) {
+        continue;
+      }
+      const distance = Math.hypot(token.root.x - lx, token.root.y - ly);
+      if (distance < bestDistance) {
+        best = id;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Keeps the hero in view, together with every enemy the hero has found within FRAME_REACH
+   * cells, so a target for a card is never off the board.  The board only scrolls as far as it
+   * must.  The promise settles when the board has stopped moving.
+   */
+  follow(instant = false): Promise<void> {
+    const hero = this.world.hero;
+    const at = this.cellCenter(hero.x, hero.y);
+    const box = { x0: at.x, x1: at.x, y0: at.y, y1: at.y };
+    for (const actor of this.world.actors) {
+      if (actor.type !== 'monster' || !actor.alive || !actor.discovered) {
+        continue;
+      }
+      if (Math.max(Math.abs(actor.x - hero.x), Math.abs(actor.y - hero.y)) > FRAME_REACH) {
+        continue;
+      }
+      const spot = this.cellCenter(actor.x, actor.y);
+      box.x0 = Math.min(box.x0, spot.x);
+      box.x1 = Math.max(box.x1, spot.x);
+      box.y0 = Math.min(box.y0, spot.y);
+      box.y1 = Math.max(box.y1, spot.y);
+    }
+    const fit = (size: number, view: number, lo: number, hi: number, pos: number, scroll: number, margin: number): number => {
+      if (size <= view) {
+        return 0;
+      }
+      // A wide group of enemies gets a thinner margin, down to one cell.
+      const edge = Phaser.Math.Clamp((view - (hi - lo)) / 2, CELL, margin);
+      let next = scroll;
+      if (hi - next > view - edge) next = hi - (view - edge);
+      if (lo - next < edge) next = lo - edge;
+      // Whatever else is on the board, the hero stays well inside it.
+      next = Phaser.Math.Clamp(next, pos - (view - CELL * 1.5), pos - CELL * 1.5);
+      return Phaser.Math.Clamp(next, 0, size - view);
+    };
+    this.scrollX = fit(this.mapW, BOARD.w, box.x0, box.x1, at.x, this.scrollX, CELL * 4);
+    this.scrollY = fit(this.mapH, BOARD.h, box.y0, box.y1, at.y, this.scrollY, CELL * 3);
+    const x = BOARD.x + (this.mapW <= BOARD.w ? (BOARD.w - this.mapW) / 2 : -this.scrollX);
+    const y = BOARD.y + (this.mapH <= BOARD.h ? (BOARD.h - this.mapH) / 2 : -this.scrollY);
+    this.scrollTween?.stop();
+    this.scrollTween = null;
+    if (instant) {
+      this.root.setPosition(x, y);
+      return Promise.resolve();
+    }
+    if (Math.abs(this.root.x - x) <= 0.5 && Math.abs(this.root.y - y) <= 0.5) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      this.scrollTween = this.scene.tweens.add({
+        targets: this.root,
+        x,
+        y,
+        duration: 260,
+        ease: 'Sine.easeOut',
+        onComplete: () => resolve(),
+        onStop: () => resolve(),
+      });
+    });
+  }
+
+  // --- Tokens -------------------------------------------------------------------------------
+
+  spawnToken(actor: Actor, animate: boolean, x = actor.x, y = actor.y): void {
+    if (this.tokens.has(actor.id)) {
+      return;
+    }
+    const { scene } = this;
+    const at = this.cellCenter(x, y);
+    const isHero = actor.type === 'hero';
+    const headKey = isHero ? actor.hero!.head : actor.monster!.head;
+    const radius = CELL * 0.4;
+    const shadow = scene.add.ellipse(2, radius * 0.92, radius * 1.9, radius * 0.7, 0x000000, 0.4);
+    const disc = scene.add.circle(0, 0, radius + 2, isHero ? 0x10283a : 0x2a1016);
+    const head = scene.add.image(0, 0, headKey).setDisplaySize(radius * 2, radius * 2);
+    const ring = scene.add.circle(0, 0, radius + 1).setStrokeStyle(4, isHero ? COLOR.cyan : COLOR.ruby);
+    const pips = scene.add.graphics();
+    const root = scene.add.container(at.x, at.y, [shadow, disc, head, ring, pips]);
+    this.layers.tokens.add(root);
+    const token: Token = { actor, cx: x, cy: y, root, head, pips };
+    this.tokens.set(actor.id, token);
+    this.setPips(actor.id, actor.body);
+    if (animate) {
+      root.setScale(0.2).setAlpha(0);
+      scene.tweens.add({ targets: root, scale: 1, alpha: 1, duration: 220, ease: 'Back.easeOut' });
+    }
+  }
+
+  /** Small pips under a token show its body points.  PROVISIONAL. */
+  setPips(id: number, body: number): void {
+    const token = this.tokens.get(id);
+    if (!token) {
+      return;
+    }
+    const max = token.actor.maxBody;
+    const g = token.pips;
+    g.clear();
+    const size = max > 6 ? 5 : 6;
+    const gap = 2;
+    const total = max * size + (max - 1) * gap;
+    const y = CELL * 0.4 + 3;
+    for (let i = 0; i < max; i += 1) {
+      const x = -total / 2 + i * (size + gap);
+      g.fillStyle(0x000000, 0.8);
+      g.fillRect(x - 1, y - 1, size + 2, size + 2);
+      g.fillStyle(i < body ? (token.actor.type === 'hero' ? COLOR.cyan : COLOR.ruby) : 0x2b303b, 1);
+      g.fillRect(x, y, size, size);
+    }
+  }
+
+  /** The cell a token stands on, on screen. */
+  tokenCell(id: number): { x: number; y: number } | null {
+    const token = this.tokens.get(id);
+    return token ? { x: token.cx, y: token.cy } : null;
+  }
+
+  tokenScreen(id: number): { x: number; y: number } | null {
+    const token = this.tokens.get(id);
+    return token ? { x: this.root.x + token.root.x, y: this.root.y + token.root.y } : null;
+  }
+
+  moveToken(id: number, x: number, y: number): Promise<void> {
+    const token = this.tokens.get(id);
+    if (!token) {
+      return Promise.resolve();
+    }
+    const at = this.cellCenter(x, y);
+    token.cx = x;
+    token.cy = y;
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: token.root,
+        x: at.x,
+        y: at.y,
+        duration: STEP_MS,
+        ease: 'Sine.easeOut',
+        onComplete: () => resolve(),
+      });
+    });
+  }
+
+  /** A token nudges toward a cell and settles back, like a playing piece tapped forward. */
+  nudge(id: number, towardX: number, towardY: number, distance = 16): Promise<void> {
+    const token = this.tokens.get(id);
+    if (!token) {
+      return Promise.resolve();
+    }
+    const home = this.cellCenter(token.cx, token.cy);
+    const to = this.cellCenter(towardX, towardY);
+    const angle = Math.atan2(to.y - home.y, to.x - home.x);
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: token.root,
+        x: home.x + Math.cos(angle) * distance,
+        y: home.y + Math.sin(angle) * distance,
+        duration: 70,
+        yoyo: true,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          token.root.setPosition(home.x, home.y);
+          resolve();
+        },
+      });
+    });
+  }
+
+  /** A token flashes and shakes when it is hit. */
+  struck(id: number, hard: boolean): void {
+    const token = this.tokens.get(id);
+    if (!token) {
+      return;
+    }
+    token.head.setTint(hard ? 0xffffff : 0x9fe9ff).setTintMode(Phaser.TintModes.FILL);
+    this.scene.time.delayedCall(70, () => {
+      token.head.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    });
+    if (hard) {
+      const home = this.cellCenter(token.cx, token.cy);
+      this.scene.tweens.add({
+        targets: token.root,
+        x: { from: home.x - 5, to: home.x + 5 },
+        duration: 40,
+        yoyo: true,
+        repeat: 1,
+        onComplete: () => token.root.setPosition(home.x, home.y),
+      });
+    }
+  }
+
+  /** Snaps every token to where the rules say it is.  Used after a fault in the playback. */
+  settle(): void {
+    for (const actor of this.world.actors) {
+      if (!actor.alive) {
+        if (this.tokens.has(actor.id)) {
+          this.killToken(actor.id);
+        }
+        continue;
+      }
+      if (!actor.discovered) {
+        continue;
+      }
+      this.spawnToken(actor, false);
+      const token = this.tokens.get(actor.id);
+      if (token) {
+        const at = this.cellCenter(actor.x, actor.y);
+        this.scene.tweens.killTweensOf(token.root);
+        token.root.setPosition(at.x, at.y).setScale(1).setAlpha(1);
+        token.cx = actor.x;
+        token.cy = actor.y;
+        this.setPips(actor.id, actor.body);
+      }
+    }
+    const seen: number[] = [];
+    this.world.seen.forEach((flag, cell) => {
+      if (flag) {
+        seen.push(cell);
+      }
+    });
+    this.reveal(seen, true);
+    for (const door of this.world.grid.doors) {
+      if (door.open) {
+        this.openDoor(door.id);
+      }
+    }
+  }
+
+  killToken(id: number): void {
+    const token = this.tokens.get(id);
+    if (!token) {
+      return;
+    }
+    this.tokens.delete(id);
+    const burst = this.scene.add.circle(token.root.x, token.root.y, CELL * 0.4).setStrokeStyle(5, COLOR.mustard);
+    this.layers.fx.add(burst);
+    this.scene.tweens.add({ targets: burst, scale: 2.1, alpha: 0, duration: 320, onComplete: () => burst.destroy() });
+    this.scene.tweens.add({
+      targets: token.root,
+      scale: 0.1,
+      alpha: 0,
+      angle: 40,
+      duration: 260,
+      ease: 'Quad.easeIn',
+      onComplete: () => token.root.destroy(),
+    });
+  }
+
+  /** A ray from one token to another.  It is a flash of light, gone in a blink. */
+  beam(fromId: number, toId: number, color: number): void {
+    const a = this.tokens.get(fromId);
+    const b = this.tokens.get(toId);
+    if (!a || !b) {
+      return;
+    }
+    const g = this.scene.add.graphics();
+    g.lineStyle(9, color, 0.35);
+    g.lineBetween(a.root.x, a.root.y, b.root.x, b.root.y);
+    g.lineStyle(3, 0xffffff, 0.95);
+    g.lineBetween(a.root.x, a.root.y, b.root.x, b.root.y);
+    g.setBlendMode(Phaser.BlendModes.ADD);
+    this.layers.fx.add(g);
+    this.scene.tweens.add({ targets: g, alpha: 0, duration: 190, onComplete: () => g.destroy() });
+  }
+
+  /** A word or a number that rises off a cell and fades. */
+  float(x: number, y: number, text: string, color: string): void {
+    const at = this.cellCenter(x, y);
+    const label = this.scene.add
+      .text(at.x, at.y - CELL * 0.35, text, {
+        fontFamily: FONT_DISPLAY,
+        fontSize: '26px',
+        color,
+        stroke: '#05070c',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5);
+    this.layers.fx.add(label);
+    this.scene.tweens.add({
+      targets: label,
+      y: label.y - 40,
+      alpha: { from: 1, to: 0 },
+      duration: 820,
+      ease: 'Cubic.easeOut',
+      onComplete: () => label.destroy(),
+    });
+  }
+
+  // --- Fog, doors, and props ----------------------------------------------------------------
+
+  /** Lifts the fog from cells, rippling outward from the hero. */
+  reveal(cells: number[], instant = false): void {
+    const { grid, hero } = this.world;
+    for (const cell of cells) {
+      const tile = this.fog[cell];
+      if (!tile) {
+        continue;
+      }
+      this.fog[cell] = null;
+      if (instant) {
+        tile.destroy();
+        continue;
+      }
+      const distance = Math.hypot(grid.xOf(cell) - hero.x, grid.yOf(cell) - hero.y);
+      this.scene.tweens.add({
+        targets: tile,
+        alpha: 0,
+        delay: distance * 22,
+        duration: 260,
+        onComplete: () => tile.destroy(),
+      });
+    }
+  }
+
+  /** Flips the two lamps: the red one goes white and the blue one lights. */
+  openDoor(doorId: number): void {
+    const view = this.doorViews.find((v) => v.door.id === doorId);
+    if (!view) {
+      return;
+    }
+    view.red.setTexture('lamp-off');
+    view.blue.setTexture('lamp-blue');
+    view.glow.setX(view.blue.x).setTint(0x3a7bff);
+    if (view.cover) {
+      const cover = view.cover;
+      view.cover = null;
+      this.scene.tweens.add({ targets: cover, alpha: 0, duration: 260, onComplete: () => cover.destroy() });
+    }
+  }
+
+  doorSpot(doorId: number): { x: number; y: number } {
+    const view = this.doorViews.find((v) => v.door.id === doorId) as DoorView;
+    return { x: view.center.x / CELL - 0.5, y: view.center.y / CELL - 0.5 };
+  }
+
+  /** A prop hops when a hero opens it. */
+  popProp(propId: number): void {
+    const image = this.propViews[propId];
+    if (!image) {
+      return;
+    }
+    const scale = image.scale;
+    this.scene.tweens.add({ targets: image, scaleY: scale * 1.18, scaleX: scale * 0.94, duration: 90, yoyo: true });
+  }
+
+  propScreen(propId: number): { x: number; y: number } {
+    const image = this.propViews[propId];
+    return { x: this.root.x + image.x, y: this.root.y + image.y - image.displayHeight / 2 };
+  }
+
+  // --- Target marks -------------------------------------------------------------------------
+
+  /** Rings the tokens a held card can be used on.  PROVISIONAL way to show valid targets. */
+  showTargets(ids: number[], color: number): void {
+    this.clearTargets();
+    for (const id of ids) {
+      const token = this.tokens.get(id);
+      if (!token) {
+        continue;
+      }
+      const ring = this.scene.add.circle(token.root.x, token.root.y, CELL * 0.5).setStrokeStyle(4, color, 0.95);
+      this.layers.marks.add(ring);
+      this.scene.tweens.add({ targets: ring, scale: 1.16, alpha: 0.55, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.marks.set(id, ring);
+    }
+  }
+
+  /** Thickens the ring under the pointer. */
+  hoverTarget(id: number | null): void {
+    for (const [markId, ring] of this.marks) {
+      ring.setStrokeStyle(markId === id ? 8 : 4, ring.strokeColor, 0.95);
+    }
+  }
+
+  clearTargets(): void {
+    for (const ring of this.marks.values()) {
+      this.scene.tweens.killTweensOf(ring);
+      ring.destroy();
+    }
+    this.marks.clear();
+  }
+
+  // --- Things that move by themselves ---------------------------------------------------------
+
+  update(delta: number): void {
+    this.clock += delta;
+    for (const light of this.lightViews) {
+      if (this.clock >= light.nextTing) {
+        light.nextTing = this.clock + 4500 + Math.random() * 8000;
+        this.flicker(light);
+      }
+    }
+    if (!this.ratBusy && this.clock >= this.nextRat) {
+      this.runRat();
+    }
+  }
+
+  /** The tube light blinks, and its ting comes from where the fixture hangs. */
+  private flicker(light: LightView): void {
+    this.sound.ting({ x: light.def.x - 0.5, y: light.def.y - 0.5 });
+    const steps = [0.05, 0.3, 0.1, POOL_ALPHA];
+    steps.forEach((alpha, i) => {
+      this.scene.time.delayedCall(i * 55, () => {
+        light.pool.setAlpha(alpha);
+        light.tube.setTint(alpha < 0.2 ? 0x8a9099 : 0xffffff);
+      });
+    });
+  }
+
+  /** The rat runs along a wall base.  Its skitter follows it. */
+  private runRat(): void {
+    const runs = this.world.level.ratRuns;
+    if (runs.length === 0) {
+      this.nextRat = Infinity;
+      return;
+    }
+    this.ratBusy = true;
+    const run = runs[Math.floor(Math.random() * runs.length)];
+    const leftToRight = Math.random() < 0.5;
+    const from = leftToRight ? run.x0 : run.x1;
+    const to = leftToRight ? run.x1 : run.x0;
+    const y = run.y * CELL;
+    // The art faces right.
+    this.rat.setFlipX(!leftToRight).setPosition(from * CELL, y).setAlpha(0).setVisible(true);
+    this.rat.play('rat-run');
+    const duration = (Math.abs(to - from) / 6.5) * 1000;
+    const skitter = this.scene.time.addEvent({
+      delay: 130,
+      loop: true,
+      callback: () => this.sound.skitter({ x: this.rat.x / CELL - 0.5, y: this.rat.y / CELL - 0.5 }),
+    });
+    this.scene.tweens.add({ targets: this.rat, alpha: 1, duration: 120 });
+    this.scene.tweens.add({
+      targets: this.rat,
+      x: to * CELL,
+      duration,
+      onComplete: () => {
+        skitter.remove();
+        this.scene.tweens.add({ targets: this.rat, alpha: 0, duration: 120, onComplete: () => this.rat.setVisible(false).stop() });
+        this.ratBusy = false;
+        this.nextRat = this.clock + 7000 + Math.random() * 9000;
+      },
+    });
+  }
+
+  destroy(): void {
+    this.clearTargets();
+    this.root.destroy();
+  }
+}
+
+export const FLOAT = { hit: CSS.mustard, hurt: CSS.ruby, block: CSS.cyan, miss: CSS.steel, heal: CSS.green };

@@ -1,0 +1,70 @@
+import type { LevelDef } from './types';
+
+/*
+ * WO-001: one room, one bulkhead door, and a short corridor behind it.
+ *
+ * The room is 10 by 7 cells.  The door is three cells wide, which is the size
+ * the bulkhead art comes out at when its lamps are big enough to read.
+ * Placement of everything here is a PLACEHOLDER for the web test.
+ *
+ * Map key:  '#' wall   '.' floor   'D' door   ' ' nothing
+ * Columns:   0123456789012345 6
+ */
+export const WEB_TEST: LevelDef = {
+  id: 'wo-001',
+  name: 'Web test',
+  map: [
+    ' ################', //  0  corridor wall
+    ' #..............#', //  1  corridor
+    ' #..............#', //  2  corridor
+    ' ####...#########', //  3  the short stretch behind the door
+    '#####DDD####', //       4  the room's north wall and the door
+    '#..........#', //       5
+    '#..........#', //       6
+    '#..........#', //       7
+    '#..........#', //       8
+    '#..........#', //       9
+    '#..........#', //      10
+    '#..........#', //      11
+    '############', //      12
+  ],
+  heroStart: { x: 2, y: 10 },
+  monsters: [
+    // Three Drones in the room.  The lockers stand between the hero and the third.
+    { kind: 'grey-drone', x: 8, y: 5 },
+    { kind: 'grey-drone', x: 5, y: 6 },
+    { kind: 'grey-drone', x: 9, y: 8 },
+    { kind: 'grey-trooper', x: 12, y: 1 },
+    { kind: 'grey-trooper', x: 14, y: 2 },
+  ],
+  props: [
+    // The tube station the dive starts from.
+    { art: 'tube-station', x: 1, y: 11, w: 1, h: 2, drawW: 1.05, blocksMove: true, blocksSight: false, name: 'tube station' },
+    // A block of lockers in the middle of the room.  It hides whatever stands behind it.
+    { art: 'lockers', x: 6, y: 9, w: 2, h: 2, drawW: 1.95, blocksMove: true, blocksSight: true, name: 'lockers' },
+    { art: 'column', x: 3, y: 7, w: 1, h: 1, drawW: 0.8, blocksMove: true, blocksSight: true, name: 'column' },
+    { art: 'console', x: 10, y: 11, w: 1, h: 1, drawW: 1.0, blocksMove: true, blocksSight: false, name: 'console' },
+    { art: 'canisters', x: 10, y: 5, w: 1, h: 1, drawW: 0.95, blocksMove: true, blocksSight: false, name: 'canisters' },
+    // Corridor.
+    { art: 'cargo-case', x: 2, y: 1, w: 1, h: 1, drawW: 0.92, blocksMove: true, blocksSight: false, loot: ['health-canister'], name: 'cargo case' },
+    { art: 'crate-stack', x: 9, y: 1, w: 1, h: 1, drawW: 1.0, blocksMove: true, blocksSight: true, name: 'crate stack' },
+    { art: 'generator', x: 15, y: 1, w: 1, h: 1, drawW: 0.98, blocksMove: true, blocksSight: false, name: 'generator' },
+  ],
+  decals: [
+    // Wall pieces on the north walls.
+    { art: 'window-wall', x: 4.5, y: 0.62, w: 0.8 },
+    { art: 'vent-wall', x: 8.5, y: 0.67, w: 0.62 },
+    { art: 'damaged-wall', x: 13.5, y: 0.7, w: 0.72 },
+    // Floor arrows that lead from the door down the corridor.
+    { art: 'floor-arrows', x: 9.0, y: 2.5, w: 1.3, alpha: 0.85 },
+  ],
+  lights: [
+    { art: 'tube-light', x: 1.95, y: 4.69, w: 1.2, poolX: 1.95, poolY: 5.9, poolW: 3.6, poolH: 2.8 },
+    { art: 'tube-light', x: 6.5, y: 0.69, w: 1.2, poolX: 6.5, poolY: 1.9, poolW: 3.6, poolH: 2.8 },
+  ],
+  ratRuns: [
+    { y: 11.86, x0: 2.3, x1: 9.8 },
+    { y: 5.2, x0: 3.2, x1: 9.6 },
+    { y: 2.86, x0: 8.2, x1: 14.6 },
+  ],
+};

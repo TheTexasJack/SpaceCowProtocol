@@ -10,8 +10,8 @@ Picked from Nathan's first archive (`The_SpaceCow_Protocol.zip`) for the web tes
 | --- | --- | --- |
 | `room-6.png` | `room-6.png` | Light gray room floor with a plain metal frame.  Slices cleanly into a room kit. |
 | `door-bulkhead.png` | `Sci-Fi Bulkhead Doorway Indicator.png` | Bulkhead door strip with a cyan light. |
-| `heroes-eight-sheet.png` | `Eight Galactic Heroes Character Sheet.png` | The earlier sheet with all eight heroes.  The web test still crops the Heavy's token from it (bottom row, third from left). |
-| `monsters-pixel-sheet-4.png` | `Alien Monster Pixel Art Sprite Sheet-4.png` | Pixel monster concept sheet.  The web test crops its Grey placeholder token from it. |
+| `heroes-eight-sheet.png` | `Eight Galactic Heroes Character Sheet.png` | The earlier sheet with all eight heroes.  The toolchain check (v0.0.1) cropped the Heavy's token from it.  The web test has moved to the pack 2 art. |
+| `monsters-pixel-sheet-4.png` | `Alien Monster Pixel Art Sprite Sheet-4.png` | Pixel monster concept sheet.  The toolchain check (v0.0.1) cropped its Grey placeholder token from it.  The web test has moved to the pack 2 art. |
 
 ## Pack 2 (36 files, added 2026-12-06)
 
@@ -142,6 +142,21 @@ Two lamps sit side by side on the wall strip next to a door and show whether it 
 | `Powerless frosted white board-game fixture.png` | The same lamp unlit, with a frosted white lens. |
 
 Each is 1254 by 1254 px on a transparent background.  The frame sits in the same place on all three, so one can be swapped for another without a shift.
+
+## What the web test uses (v0.1)
+
+The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
+
+| Source | Pieces cut from it |
+| --- | --- |
+| `room-6.png` | Floor tiles, wall edges and the four corners |
+| `door-bulkhead.png` | The bulkhead door strip |
+| The three door lamp files | Red, blue and unlit lamps |
+| `hero_Gunnery_sgt_Ermess.png` | Ermess's head icon, card picture and the Power Fist card picture |
+| `m_grey_drone.png`, `m_grey_trooper.png` | Head icons and card pictures |
+| `g_gun.png`, `g_various.png` | The Ray Pistol and Health Canister card pictures |
+| `room-art/Untitled3.png`, `5`, `6` and `9` | The tube station, lockers, console, cargo case, crates, canisters, generator, floor arrows, column, tube light, window, vent and damaged wall |
+| `SpaceCow-Rat-Run-30/rat-run-sheet.png` | The rat's run loop |
 
 ## Policy
 
