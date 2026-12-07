@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.11 (first playable, with ten rounds of changes)
+**Version:** v0.1.12 (first playable, with eleven rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
@@ -27,6 +27,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 * **Using a card.**  Press a card and drag.  The card stays by the hand and an arrow runs from it to the pointer.  The tip of the arrow is the placement point: put it on a target and let go.  Valid targets get a ring while the card is held, and the arrow takes the ring's color when it is on one.  The backup works too: click a card, then click the target.  Esc or a right click puts the card back.  Letting go on nothing costs no turn.
 * **Bump to fight.**  Walking into an enemy is a melee attack with the card marked BUMP.
 * **Ranged.**  The Ray Pistol reaches six cells and needs a clear line.  Set by Nathan: tall furniture, like the lockers, blocks the line, and small crates do not.  The lockers and the column stop the hero's shots and the Greys' shots alike.  The crate stack in the corridor stops neither.  While a ranged card is held, an enemy in reach with no clear line wears a grey "no" sign in place of a ring.  Point at it and the board draws a red line to whatever is in the way, and the hint names it.  Letting go there costs no turn.
+* **What blocks a shot.**  Set by Nathan: hold X, and every piece that blocks shots wears a glowing outline for as long as the key is down.  Let go and the outlines fade.  It costs no turn, and the game plays on while the key is held.
 * **The rat.**  While the rat is out and within the pistol's reach, it gets a ring like any other target.  The shot rolls the pistol's dice and costs the turn.  A hit sends the rat bolting.  Nothing is gained either way.
 * **Healing.**  Drop the Health Canister on the hero's head or on the hero's card.  It is used up.
 * **Loot.**  Walk into the cargo case in the corridor to open it.  The card inside flies into the hand.
@@ -52,6 +53,7 @@ Add `?seed=7` (any whole number) to the link to replay the same dice.
 | Click a card, then click a target | The same, without dragging |
 | Right click a card | Open it: the dossier for the hero, the large card for gear and for enemies |
 | Esc or right click | Put a held card back, or close an open card |
+| Hold X | Show what blocks shots: a glowing outline on every tall piece the hero has seen |
 | Click an enemy card | Open it, the same as a right click |
 | Click the hero card | Open the dossier, the same as a right click |
 | 8 | Switch diagonal steps off and on, for the hero and the enemies.  A test switch. |
@@ -82,11 +84,12 @@ None of these are approved.  Each one is a default picked so the build could be 
 | How a face-down card arrives | Dealt in from above the row, never from the board, so the enemy's place stays unknown | `src/view/enemyRow.ts`, `dealUnknown` |
 | Clicking a face-down card | Shows the back large with "Unknown" under it | `src/view/GameScene.ts`, `showUnknown` |
 | Which pieces are tall | Nathan set the rule and two examples: the lockers are tall and small crates are low.  The rest is the build's proposal: the column, the tube station and the tape library are tall, and the crate stack, cargo case, canisters, console, generator and fallen gear are low.  The full list for every piece of room art is in [room-asset-list.md](../../docs/room-asset-list.md) under "Tall and low." | `src/data/props.ts`, `PROP_HEIGHT` |
+| The view of what blocks shots | Nathan set the key and the glowing outline.  The rest is the build's choice: the outline is cyan and swells slowly, it shows on tall pieces the hero has seen and never on one still under the fog, walls and closed doors get none, and the hint line says what the glow means. | `src/view/board.ts`, `showCover` and `coverTexture` |
 | Cover and sight | A tall piece stops a shot both ways.  Seeing and shooting use one line, so it also hides what stands behind it. | `src/game/grid.ts`, `opaque` |
 | Showing a blocked shot | A grey "no" sign on the enemy, a red line to the blocker, and the reason in the hint and the log | `src/view/board.ts`, `showTargets` and `showStop` |
 | The hand strip | 284 px tall on the 1080 px canvas, so a card at rest fits whole.  The board gives up 58 px for it. | `src/view/theme.ts`, `HAND_H` |
 | A diagonal step past a wall corner | Allowed, the same as the bump.  Nathan's call names the bump.  Letting the step through as well is Claudia's reading. | `src/game/world.ts`, `step` |
-| The keys screen | A code-drawn panel.  F, M, R, K and 8 stay with the game and cannot be given to a step. | `src/view/keysPanel.ts`, `src/view/keys.ts` |
+| The keys screen | A code-drawn panel.  F, M, R, K, X and 8 stay with the game and cannot be given to a step. | `src/view/keysPanel.ts`, `src/view/keys.ts` |
 | Which melee gear a bump uses | The melee card nearest the hero in the stack, tagged BUMP | `src/game/world.ts`, `readiedMelee` |
 | An enemy card at zero | It tips and flies off the top | `src/view/enemyRow.ts`, `kill` |
 | "Direct melee exchange" | The bump is one attack by the hero.  The enemy answers on its own turn, right after. | `src/game/world.ts`, `step` |
@@ -110,7 +113,7 @@ None of these are approved.  Each one is a default picked so the build could be 
 | How the dossier opens | Like a card turned over: edge on first, then its full width | `src/view/GameScene.ts`, `openModal` |
 | The small enemy cards | Still drawn in code | `src/view/cards.ts`, `drawMiniFace` |
 | Type | The display face is Righteous (open license). | `src/view/theme.ts` |
-| Gear pictures | The Power Fist is cut from Ermess's own sheet.  The pistol and canister are cut from the gear sheets. | `tools/slice-art.mjs` |
+| Gear pictures | The Power Fist is cut from Ermess's own sheet, so its edges are cut flat.  Nathan noted the need for a standalone fist.  The pistol and canister are cut from the gear sheets. | `tools/slice-art.mjs` |
 | Sounds | Synthesized.  The work order leaves real effects as an open choice.  The light crackle is a first pass, at half its first level. | `src/view/audio.ts` |
 
 ## Where the build goes past the work order
@@ -202,6 +205,12 @@ WO-001 was written before the card direction was set, and it lists cards as out 
 * **The Health Canister's picture.**  Nathan: "A small nub of the other asset is there and need to be removed."  The cut took in the edge of the piece beside the canister on the gear sheet.  The cut is tighter now and starts in the empty gap between the two.
 * **A check in the slicer.**  The build now stops when a cut holds a small separate bit of another picture, and names the piece.  Every other cut was checked and is clean.
 
+## Changes in v0.1.12
+
+* **Hold X to see what blocks shots.**  Nathan: "Lets add a command where holding down x highlights what can be hidden behind/blocks shots.  When holding x, items on the field have a glowing outline if they block shots."  Every tall piece the hero has seen gets a glowing outline while X is down.  X now stays with the game, so the keys screen will not give it to a step.
+* **The controls list.**  It has a line for X.  The log gives up one line of room for it.
+* **A standalone fist.**  Nathan: "note the need for a standalone fist."  The need is written down in [room-asset-list.md](../../docs/room-asset-list.md) under "Outside this list."  The Power Fist card keeps its crop of Ermess's fist until that picture exists.
+
 Noted for later and not built:
 
 * A melee bonus for Gunnery Sgt. Ermess as a character trait.
@@ -210,6 +219,7 @@ Noted for later and not built:
 * Sleeping monsters shown with a series of tiny rising Z's.  Slated for the full build.
 * A centering pass on every icon, so they line up.
 * More flavor text on gear cards, for lore.
+* A standalone Power Fist picture for its card.  It waits on the art.
 
 ## Not in this build
 

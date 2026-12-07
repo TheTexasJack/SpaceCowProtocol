@@ -48,7 +48,7 @@ describe('the key map', () => {
   });
 
   test('the keys the game keeps cannot be given away', () => {
-    for (const code of ['KeyF', 'KeyM', 'KeyR', 'KeyK', 'Digit8', 'Escape', 'Tab', 'ShiftLeft', 'F5']) {
+    for (const code of ['KeyF', 'KeyM', 'KeyR', 'KeyK', 'KeyX', 'Digit8', 'Escape', 'Tab', 'ShiftLeft', 'F5']) {
       expect(KeyMap.canBind(code), code).toBe(false);
     }
     for (const code of ['KeyU', 'Digit1', 'Numpad7', 'Comma', 'ArrowLeft', 'Space']) {

@@ -185,7 +185,7 @@ All three match the card fronts: riveted steel plates, cyan and amber lights, ha
 | `Armored Sci-Fi Parchment Interface with Title Bar.png` | The same wide panel with a title bar across the top.  1774 by 887 px.  The file arrived without a name, so this name follows the first one. |
 | `Industrial Sci-Fi Parchment Frame.png` | A tall frame with a title plate and an open parchment face, in the shape of a card.  1086 by 1448 px, and the frame fills the picture. |
 
-## What the web test uses (v0.1.9)
+## What the web test uses (v0.1.12)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
 
@@ -204,6 +204,8 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 | `Blank Futuristic Industrial Frame.png` | The front of every full card |
 | `Armored Sci-Fi Parchment Interface with Title Bar.png` | The dossier's frame |
 | `Industrial Sci-Fi Parchment Frame.png` | The frame of an opened gear or enemy card |
+
+Needed, noted by Nathan on 2026-12-06: a standalone Power Fist.  The card uses a crop of Ermess's own fist, with flat cut edges, and no gear sheet holds a fist.  See "Outside this list" in [room-asset-list.md](../docs/room-asset-list.md).
 
 The tube light, window, vent and damaged wall on `Untitled9.png` were in v0.1 and are out of v0.1.1.  Set by Nathan on 2026-12-06: anything on a wall needs top-down art.  The list of wall pieces is in [room-asset-list.md](../docs/room-asset-list.md) under "Wall pieces."
 

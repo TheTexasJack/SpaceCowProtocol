@@ -31,6 +31,10 @@ export class GameScene extends Phaser.Scene {
   private side!: SidePanel;
   private sfx!: Sound;
   private hint!: Phaser.GameObjects.Text;
+  /** What the hand last put on the hint line, and the cover view's line while X is held. */
+  private handHint: string | null = null;
+  private coverHint: string | null = null;
+  private coverHeld = false;
 
   private started = false;
   private busy = false;
@@ -76,6 +80,13 @@ export class GameScene extends Phaser.Scene {
 
     this.showCurtain();
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => this.onKey(event));
+    // The cover view lasts for as long as X is down.  It also ends when the window loses the keys.
+    this.input.keyboard?.on('keyup', (event: KeyboardEvent) => {
+      if (event.code === 'KeyX') {
+        this.setCover(false);
+      }
+    });
+    this.game.events.on(Phaser.Core.Events.BLUR, () => this.setCover(false));
     // A handle for automated checks in a headless browser.  The game does not use it.
     (window as unknown as { spacecow?: GameScene }).spacecow = this;
     this.input.mouse?.disableContextMenu();
@@ -129,6 +140,9 @@ export class GameScene extends Phaser.Scene {
     this.world = new World(WEB_TEST, ['ermess'], seed, this.fog);
     this.world.eightWay = this.eightWay;
     this.board = new BoardView(this, this.world, this.sfx);
+    // A new board starts with no outlines.  X has to be pressed again.
+    this.coverHeld = false;
+    this.coverHint = null;
     this.row = new EnemyRow(
       this,
       this.sfx,
@@ -169,8 +183,33 @@ export class GameScene extends Phaser.Scene {
   }
 
   private setHint(text: string | null): void {
+    this.handHint = text;
+    this.drawHint();
+  }
+
+  /** The hint line.  The cover view's line sits over whatever the hand last said. */
+  private drawHint(): void {
+    const text = this.coverHint ?? this.handHint;
     this.hint.setText(text ?? 'Drag a card onto a target.  Or click a card, then click the target.');
-    this.hint.setColor(text ? CSS.mustard : CSS.dim);
+    this.hint.setColor(this.coverHint ? CSS.cyan : text ? CSS.mustard : CSS.dim);
+  }
+
+  /**
+   * Nathan: "holding down x highlights what can be hidden behind/blocks shots."  While X is
+   * down, every tall piece the hero has seen wears a glowing outline.  It costs no turn.
+   */
+  private setCover(on: boolean): void {
+    if (on === this.coverHeld || !this.board) {
+      return;
+    }
+    this.coverHeld = on;
+    const count = this.board.showCover(on);
+    this.coverHint = !on
+      ? null
+      : count > 0
+        ? 'The glowing pieces block shots and hide what is behind them.'
+        : 'Nothing found so far blocks a shot.';
+    this.drawHint();
   }
 
   private refreshStatus(): void {
@@ -263,7 +302,7 @@ export class GameScene extends Phaser.Scene {
     }
     const action = this.keys.actionFor(event.code);
     const step = action?.step ?? null;
-    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'Digit8', 'Escape'].includes(event.code);
+    const known = action || ['KeyR', 'KeyM', 'KeyF', 'KeyK', 'KeyX', 'Digit8', 'Escape'].includes(event.code);
     if (!known) {
       return;
     }
@@ -291,7 +330,12 @@ export class GameScene extends Phaser.Scene {
     if (this.modal) {
       return;
     }
+    if (event.code === 'KeyX') {
+      this.setCover(true);
+      return;
+    }
     if (event.code === 'KeyK') {
+      this.setCover(false);
       this.openKeys();
       return;
     }
@@ -381,6 +425,7 @@ export class GameScene extends Phaser.Scene {
       'Drag a card onto a target to use it',
       'Or click a card, then click the target',
       'Right click a card to open it',
+      'Hold X   show what blocks shots',
       'K   change keys          8   diagonals on or off',
       'F   test switch: fog by whole room',
       'M   sound on or off          R   restart',

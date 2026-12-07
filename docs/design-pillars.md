@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.14
+**Document version:** v0.15
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.15 | 2026-12-06 | Nathan's call on showing cover, added to "Sight and fog": holding X puts a glowing outline on every item that blocks shots. |
 | v0.14 | 2026-12-06 | Nathan's call on cover, added to "Sight and fog": tall pieces, like the lockers, block shots, and small crates do not. |
 | v0.13 | 2026-12-06 | Nathan's calls after playing v0.1.7, in "Board and cards": stats show as numbers and Body is no longer spread across boxes, the shield holds Defend dice, the cards use the blank card with the shield cut out and laid on, and a right click opens a card, gear cards included. |
 | v0.12 | 2026-12-06 | Nathan's calls on the hero's card, added to "Board and cards": the hero card is also a place to store other info, Mind points stay, the card in the hand stays lean, and clicking it opens a dossier whose frame Nathan is drawing.  Three new open items follow from it. |
@@ -69,6 +70,7 @@ Set by Nathan on 2026-12-06, on cover: "I think we should establish what items a
 * Tall furniture blocks shots.  Low furniture does not.
 * The lockers are tall.  Small crates are low.
 * A proposed height for every other piece is in [room-asset-list.md](room-asset-list.md) under "Tall and low."  It is a proposal for Nathan to adjust.
+* Holding X highlights what blocks shots.  "Lets add a command where holding down x highlights what can be hidden behind/blocks shots.  When holding x, items on the field have a glowing outline if they block shots."
 
 ### Difficulty
 

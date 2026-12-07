@@ -10,7 +10,9 @@ import { BOARD, COLOR, CSS, DEPTH, FONT_BODY, FONT_DISPLAY, SIDE_W, VIEW_H } fro
 const X = BOARD.w;
 const PAD = 22;
 const LOG_TOP = 348;
-const LOG_BOTTOM = VIEW_H - 287;
+/** The controls list holds ten lines.  The log ends just above its caption. */
+const CONTROLS_TOP = VIEW_H - 296;
+const LOG_BOTTOM = CONTROLS_TOP - 16;
 
 const TONE_COLOR: Record<Tone, string> = {
   info: '#cfc7b2',
@@ -90,16 +92,16 @@ export class SidePanel {
 
     this.caption('LOG', LOG_TOP - 26);
 
-    this.caption('CONTROLS', VIEW_H - 271);
+    this.caption('CONTROLS', CONTROLS_TOP);
     // The same screen the K key opens, for a mouse.
     const change = scene.add
-      .text(X + SIDE_W - PAD, VIEW_H - 271, 'change keys', { fontFamily: FONT_BODY, fontSize: '14.5px', color: CSS.cyan })
+      .text(X + SIDE_W - PAD, CONTROLS_TOP, 'change keys', { fontFamily: FONT_BODY, fontSize: '14.5px', color: CSS.cyan })
       .setOrigin(1, 0)
       .setDepth(depth)
       .setInteractive({ useHandCursor: true });
     change.on('pointerdown', () => onKeys());
     this.controls = scene.add
-      .text(X + PAD, VIEW_H - 247, '', { fontFamily: FONT_BODY, fontSize: '14.5px', color: '#a9b1c0', lineSpacing: 7 })
+      .text(X + PAD, CONTROLS_TOP + 24, '', { fontFamily: FONT_BODY, fontSize: '14.5px', color: '#a9b1c0', lineSpacing: 7 })
       .setDepth(depth);
   }
 

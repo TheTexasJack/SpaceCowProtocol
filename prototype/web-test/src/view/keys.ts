@@ -50,6 +50,7 @@ export const RESERVED: Record<string, string> = {
   KeyM: 'sound on or off',
   KeyR: 'restart',
   KeyK: 'this screen',
+  KeyX: 'the view of what blocks shots',
   Digit8: 'the diagonals switch',
 };
 

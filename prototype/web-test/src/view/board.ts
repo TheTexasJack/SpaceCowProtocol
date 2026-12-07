@@ -100,6 +100,10 @@ export class BoardView {
   private shadeDue = Infinity;
   private readonly doorViews: DoorView[] = [];
   private readonly propViews: Phaser.GameObjects.Image[] = [];
+  /** Glowing outlines on the tall pieces, up while the cover key is held.  By prop id. */
+  private readonly coverViews = new Map<number, Phaser.GameObjects.Image>();
+  private coverOn = false;
+  private coverDue = 0;
   private readonly lightViews: LightView[] = [];
   private readonly marks = new Map<number, Phaser.GameObjects.Arc>();
   /** "No line" signs on enemies a held card reaches but cannot hit, and the pointer to what blocks one. */
@@ -338,6 +342,60 @@ export class BoardView {
       this.layers.props.add(image);
       this.propViews[prop.id] = image;
     }
+  }
+
+  // --- What blocks a shot -------------------------------------------------------------------
+
+  /**
+   * Nathan: "holding down x highlights what can be hidden behind/blocks shots.  When holding x,
+   * items on the field have a glowing outline if they block shots."
+   *
+   * Turns the outlines on or off.  A tall piece glows once the hero has seen it, so the key
+   * gives away nothing that is still under the fog.  Returns how many pieces glow.
+   */
+  showCover(on: boolean): number {
+    this.coverOn = on;
+    if (on) {
+      return this.syncCover();
+    }
+    for (const view of this.coverViews.values()) {
+      this.scene.tweens.killTweensOf(view);
+      this.scene.tweens.add({ targets: view, alpha: 0, duration: 140, onComplete: () => view.destroy() });
+    }
+    this.coverViews.clear();
+    return 0;
+  }
+
+  /** Adds an outline for each tall piece that has been seen and has none yet. */
+  private syncCover(): number {
+    const { grid, seen } = this.world;
+    for (const prop of grid.props) {
+      if (!prop.tall || this.coverViews.has(prop.id) || !prop.cells.some((cell) => seen[cell] === 1)) {
+        continue;
+      }
+      const image = this.propViews[prop.id];
+      const key = coverTexture(this.scene, prop.def.art, image.displayWidth);
+      const frame = this.scene.textures.get(key).getSourceImage() as HTMLCanvasElement;
+      // The outline's canvas is the piece at twice its size on screen, with a margin all round.
+      // It sits where the piece sits: same foot, same middle.
+      const view = this.scene.add
+        .image(image.x, image.y, key)
+        .setOrigin(0.5, (frame.height - COVER_MARGIN) / frame.height)
+        .setScale(0.5)
+        .setAlpha(0);
+      this.layers.marks.add(view);
+      this.coverViews.set(prop.id, view);
+      // Fade in, then breathe.  One slow swell every two seconds is far under the flash limit.
+      this.scene.tweens.add({
+        targets: view,
+        alpha: 1,
+        duration: 140,
+        onComplete: () => {
+          this.scene.tweens.add({ targets: view, alpha: 0.72, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        },
+      });
+    }
+    return this.coverViews.size;
   }
 
   // --- Places -------------------------------------------------------------------------------
@@ -905,6 +963,11 @@ export class BoardView {
 
   update(delta: number): void {
     this.clock += delta;
+    // While the cover key is held, a tall piece that comes into view gets its outline too.
+    if (this.coverOn && this.clock >= this.coverDue) {
+      this.coverDue = this.clock + 200;
+      this.syncCover();
+    }
     if (this.clock >= this.shadeDue) {
       this.syncShade();
     }
@@ -1087,6 +1150,64 @@ export class BoardView {
     this.clearTargets();
     this.root.destroy();
   }
+}
+
+/** Room around the piece on its outline canvas, in canvas pixels, for the glow. */
+const COVER_MARGIN = 36;
+
+/**
+ * The glowing outline of one piece, drawn once and kept: a soft cyan halo and a bright line
+ * that hugs the piece, with the piece itself cut out so that only the outline is left.
+ */
+function coverTexture(scene: Phaser.Scene, art: string, displayWidth: number): string {
+  const key = `cover-${art}-${Math.round(displayWidth)}`;
+  if (scene.textures.exists(key)) {
+    return key;
+  }
+  const source = scene.textures.get(art).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+  // Twice the size on screen, so the line stays crisp when the window is large.
+  const w = Math.round(displayWidth * 2);
+  const h = Math.round((source.height / source.width) * w);
+  const width = w + COVER_MARGIN * 2;
+  const height = h + COVER_MARGIN * 2;
+  const blank = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return [canvas, canvas.getContext('2d') as CanvasRenderingContext2D];
+  };
+  // The piece as a flat shape in one color.
+  const shape = (color: string): HTMLCanvasElement => {
+    const [canvas, ctx] = blank();
+    ctx.drawImage(source, COVER_MARGIN, COVER_MARGIN, w, h);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, width, height);
+    return canvas;
+  };
+  const [canvas, ctx] = blank();
+  const halo = shape(CSS.cyan);
+  ctx.shadowColor = CSS.cyan;
+  ctx.shadowBlur = 20;
+  ctx.drawImage(halo, 0, 0);
+  ctx.drawImage(halo, 0, 0);
+  ctx.shadowBlur = 0;
+  // The line: the shape stamped in a ring, a wide cyan one and a thin pale one inside it.
+  const ring = (stamp: HTMLCanvasElement, radius: number): void => {
+    for (let i = 0; i < 24; i += 1) {
+      const angle = (i / 24) * Math.PI * 2;
+      ctx.drawImage(stamp, Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+  };
+  ring(halo, 7);
+  ring(shape('#eaffff'), 3.5);
+  // Cut the piece out, so the outline never tints the piece or a head standing by it.
+  ctx.globalCompositeOperation = 'destination-out';
+  const cut = shape('#000000');
+  ctx.drawImage(cut, 0, 0);
+  ctx.drawImage(cut, 0, 0);
+  scene.textures.addCanvas(key, canvas);
+  return key;
 }
 
 export const FLOAT = { hit: CSS.mustard, hurt: CSS.ruby, block: CSS.cyan, miss: CSS.steel, heal: CSS.green };

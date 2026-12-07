@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Room Asset List
 
-**Document version:** v0.8
+**Document version:** v0.9
 **Status:** Working list for Nathan's art pass.  Checked against the art on hand on 2026-12-06, including the room art Nathan added that evening.  The look pitches and the new ideas are offers, and none of them are approved.
 **Companion docs:** [monster-asset-list.md](monster-asset-list.md), [lore-spine.md](lore-spine.md), [design-pillars.md](design-pillars.md), [WO-001](work-orders/WO-001-web-test.md)
 
@@ -257,6 +257,7 @@ Set by Nathan on 2026-12-06, after a crate stack stopped his shot in the web tes
 * "Close call" marks a row that could go either way.
 * Height says nothing about steps.  A low piece can still block a step.
 * In the web test, seeing and shooting use one line, so a tall piece also hides what stands behind it.  That is the build's choice.
+* In the web test, holding X puts a glowing outline on every tall piece the hero has seen.  Set by Nathan, in v0.1.12.
 * The web test follows this list from v0.1.10.  Its copy of the list is `prototype/web-test/src/data/props.ts`.  The "In the web test" column marks the pieces that build uses.
 
 ### Tall: stops a shot
@@ -348,6 +349,11 @@ The count: 14 tall, 6 tall if they stand on the floor, 34 low, and 27 with no he
 
 The art inventory's other gaps are not room dressing: dice faces, card faces, the HUD, and fonts.
 
+One gear picture is needed, noted by Nathan on 2026-12-06: "note the need for a standalone fist."
+
+* **A standalone Power Fist.**  The Power Fist card shows a crop of Ermess's own fist from the hero sheet, so its edges are cut flat.  The gear sheets were opened again and checked: `g_various.png` holds blades, a baton, pistols, rifles and a canister, and `g_various_2.png` holds fifty-one small icons.  Neither holds a fist or a gauntlet.
+* What would fit the card: the fist by itself on a transparent background, in the same orange and cream armor as Ermess.  The look is Nathan's.
+
 ## Open
 
 * The look of the room kit itself, and whether first-drop room art is reused, restyled, or redrawn
@@ -358,6 +364,7 @@ The art inventory's other gaps are not room dressing: dice faces, card faces, th
 
 ## Change log
 
+* **v0.9, 2026-12-06.**  Nathan noted the need for a standalone Power Fist picture.  Added under "Outside this list."  The web test shows what blocks a shot while X is held, from v0.1.12.
 * **v0.8, 2026-12-06.**  Nathan's call on cover: tall pieces, like the lockers, block shots, and small crates do not.  Added "Tall and low" with a proposed height for every piece on the nine room art sheets.  The lockers and the small crates are his.  The rest is a proposal for him to adjust.
 * **v0.7, 2026-12-06.**  Nathan's call after the web test: anything on a wall needs top-down art.  Added "Wall pieces" with the four pieces pulled from the web test, seven more drawn at the same angle, and six that are his to rule on.  His moving sun idea for lighting is recorded.
 * **v0.6, 2026-12-06.**  Nathan's call on the door lamps: two lamps in two positions, blue lit for open and red lit for closed.  His three lamp tiles are in the repo.  The questions about what the lamps mean and their colors are closed.
