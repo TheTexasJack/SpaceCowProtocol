@@ -4,7 +4,7 @@ Source art for The SpaceCow Protocol.  This page lists every file in `art/source
 
 ## First drop (4 files)
 
-Picked from Nathan's first archive (`The_SpaceCow_Protocol.zip`) for the web test.  The archive held 73 files.  The eight card backs and one card template from it are listed further down.  The files that are not in the repository yet are listed under "First archive: what is still missing" near the end of this page.
+Picked from Nathan's first archive (`The_SpaceCow_Protocol.zip`) for the web test.  The archive held 73 files.  The eight card backs and one card template from it are listed further down.  The other 56 are in `first-archive/` and are listed under "First archive" near the end of this page.
 
 | File | Original name | What it is |
 | --- | --- | --- |
@@ -191,26 +191,138 @@ The web test cuts its pieces out of these files when it builds.  The cuts are li
 
 The tube light, window, vent and damaged wall on `Untitled9.png` were in v0.1 and are out of v0.1.1.  Set by Nathan on 2026-12-06: anything on a wall needs top-down art.  The list of wall pieces is in [room-asset-list.md](../docs/room-asset-list.md) under "Wall pieces."
 
-## First archive: what is still missing
+## First archive (56 files in `first-archive/`, added 2026-12-06)
 
-Nathan's first archive (`The_SpaceCow_Protocol.zip`) held 73 files.  This list was checked on 2026-12-06 against the contact sheets made when the archive first arrived.
+The rest of Nathan's first archive (`The_SpaceCow_Protocol.zip`), unchanged and under his file names, in `art/source/first-archive/`.
 
-* **In the repository (13):** the four files under "First drop," the eight card backs, and `Blank Sci-Fi  Card Template.png`.
-* **Kept out on purpose (4):** three reference photos of another board game, which are research material and stay out of the repository, and `Space Card Back 1.png`, which the first inventory lists as a copy of `card-back-1.png`.
-* **Still missing (56):** the table below.  The names are the ones in the archive.
+Nathan, 2026-12-06: "a lot of those got replaced, and some were pixelated, but we might find a use for those tiny pixelated icons later.  like a computer terminal or something."
 
-| Group | Count | Files |
+* The web test cuts nothing from this folder.
+* Which pieces are retired is Nathan's call.  The tables say what each file shows, mark the pixel art, and say where later art for the same subject is in the repository.
+* Unless a row says otherwise, a file is 1536 by 1024 px with a transparent background.
+
+How the archive's 73 files are accounted for:
+
+| Files | Count | Where |
 | --- | --- | --- |
-| Cows | 10 | `Cosmic Cow Astronaut Gear-4.png`, `Cosmic Cow Equipment Pack-4.png`, `Cosmic Cow Space Explorer-2.png`, `Cosmic Cow with Jetpack Gear-5.png`, `Galactic Steampunk Cow Astronaut-2.png`, `Steampunk Space Cow Drifting in Zero-G-1.png`, `Steampunk Space Cow Equipment Mount-5.png`, `Steampunk Space Cow Milk Guardian-1.png`, `Steampunk Space Cow in Zero Gravity-3.png`, `Whimsical Space Cow Engineer Drilling Crystal-3.png` |
-| Poster and emblem | 2 | `The SpaceCow Protocol_ Cosmic Command.png`, `The Spacecow Protocol Emblem.png` |
-| Hero and creature lineups | 5 | `Cosmic Monster Character Collection-4.png`, `Sci#U2011Fi Fantasy Character Lineup-3.png`, `Sci#U2011Fi Fantasy Creature Lineup-5.png`, `Sci-Fi Creature Token Sheet-2.png`, `Sci-Fi Monster Sticker Sheet-1.png` |
-| Monster sprite sheets | 4 | `Pixel Art Alien Monster Sprite Sheet-5.png`, `Retro Alien Monster Sprite Atlas-3.png`, `Retro Alien Monster Sprite Roster-1.png`, `Retro Alien Monster Sprite Sheet-2.png` |
-| Sticker and token sheets | 2 | `Retro Alien Invasion Sticker Sheet.png`, `Sci-Fi Game Asset Token Sheet.png` |
-| Gear | 14 | `Electrified Cowhide Stun Wrench-5.png`, `Alien Bio-Tech Plasma Rifle-3.png`, `Arcane Bronze Orb with Rune Rings-3.png`, `Cosmic Psionic Alien Sword-5.png`, `Futuristic Cyan Energy Sword-1.png`, `Futuristic Cyan Energy Sword-2.png`, `Futuristic Cyan Plasma Katana-4.png`, `Futuristic Cyan-Accented Pixel Blaster-2.png`, `Futuristic Cyan-Core Hand Cannon-1.png`, `Industrial Cyberpunk Energy Blade-2.png`, `Ornate Cyan Galaxy Energy Sword-3.png`, `Psychic Crystal Steampunk Device-4.png`, `Retro-Futuristic Neon Ray Gun-2.png`, `Retro Sci-Fi Equipment Inventory Sheet.png` |
-| Evidence reports and seizure cards | 5 | `Classified Galactic Equipment Report-1.png`, `Galactic Compliance Evidence Report.png`, `Galactic Compliance Ray-Gun Evidence Report-3.png`, `The Compliance Cannon Equipment Card-4.png`, `Ultra-Ray 9000 Compliance Seizure Card-2.png` |
-| Rooms and board | 14 | `room-1.png`, `room-2.png`, `room-3.png`, `room-4.png`, `room-5.png`, `room-7.png`, `room-8.png`, `room-9.png`, `room-10.png`, `room-small-1.png`, `Optional Sci-Fi Corridor Tileset Sprite Sheet.png`, `Sci-Fi Spaceship Interior Tile Atlas.png`, `Sci-Fi Station Asset Atlas.png`, `spacecow_grid_overlay.png` |
+| The four files under "First drop" | 4 | `art/source/`, three of them under shorter names |
+| The eight card backs | 8 | `art/source/` |
+| `Blank Sci-Fi  Card Template.png` | 1 | `art/source/` |
+| The files in the tables below | 56 | `art/source/first-archive/` |
+| `Space Card Back 1.png` | 1 | Left out.  It is the same file as `card-back-1.png`, byte for byte. |
+| Three reference photos of another board game | 3 | Left out.  They are research material and stay out of the repository. |
 
-Two of the lineup names show `#U2011` where the original name has a non-breaking hyphen.  Either spelling is fine on the way in.
+Two lineup files have a non-breaking hyphen in "Sci-Fi" in the archive.  They are filed with a plain hyphen.
+
+### Cows (10)
+
+No other cow art is in the repository.
+
+| File | What it shows |
+| --- | --- |
+| `Cosmic Cow Astronaut Gear-4.png` | A cow leaping, in a bubble helmet and goggles, with a tank pack and a bell |
+| `Cosmic Cow Equipment Pack-4.png` | A cow standing with packs and a red scarf.  A small drone, a milk can and cases sit beside it. |
+| `Cosmic Cow Space Explorer-2.png` | A cow standing, in a bubble helmet, with a tank pack and a bell |
+| `Cosmic Cow with Jetpack Gear-5.png` | A cow in flight with its jetpack firing |
+| `Galactic Steampunk Cow Astronaut-2.png` | A cow leaping, in a bubble helmet, with a red and brass pack |
+| `Steampunk Space Cow Drifting in Zero-G-1.png` | A cow floating, with a dish antenna and a glass tank on its back |
+| `Steampunk Space Cow Equipment Mount-5.png` | A cow standing with no helmet, carrying a dish antenna and a generator pack |
+| `Steampunk Space Cow in Zero Gravity-3.png` | A cow floating, in a bubble helmet, with thrusters lit on its hooves |
+| `Steampunk Space Cow Milk Guardian-1.png` | A cow standing with a rocket pack and a milking rig |
+| `Whimsical Space Cow Engineer Drilling Crystal-3.png` | A cow in a bubble helmet holding a large energy drill |
+
+### Poster and emblem (2)
+
+| File | What it shows |
+| --- | --- |
+| `The Spacecow Protocol Emblem.png` | The title as a winged badge in red, navy and gold.  2172 by 724 px. |
+| `The SpaceCow Protocol_ Cosmic Command.png` | A poster: the title over a cow in a red and white space suit, with a sword and a ray pistol, above a command deck.  1024 by 1536 px, no transparency. |
+
+### Hero and creature lineups (5)
+
+Each sheet has five figures: a jellyfish-headed alien in robes, a cat with a blade, a yellow and white robot, a wolf figure in a long coat, and a clawed beast that differs from sheet to sheet.  Later hero art is in pack 2 (`hero_*.png`).
+
+| File | The fifth figure |
+| --- | --- |
+| `Cosmic Monster Character Collection-4.png` | A crab-like crawler |
+| `Sci-Fi Creature Token Sheet-2.png` | A crab-like crawler with pink tendrils |
+| `Sci-Fi Monster Sticker Sheet-1.png` | A four-legged lizard with a long tail |
+| `Sci-Fi Fantasy Character Lineup-3.png` | A spiked purple lizard.  The wolf figure holds a purple orb. |
+| `Sci-Fi Fantasy Creature Lineup-5.png` | A pale lizard with pink tendrils.  The wolf figure holds a purple orb. |
+
+### Monster sprite sheets (4)
+
+Pixel art.  Each sheet is rows of tiny monsters: Greys, slimes, bugs, tentacled things and saucers.  `monsters-pixel-sheet-4.png` in `art/source/` belongs to this set.  Later monster art is in pack 2 (`m_*.png`).
+
+| File |
+| --- |
+| `Pixel Art Alien Monster Sprite Sheet-5.png` |
+| `Retro Alien Monster Sprite Atlas-3.png` |
+| `Retro Alien Monster Sprite Roster-1.png` |
+| `Retro Alien Monster Sprite Sheet-2.png` |
+
+### Sticker and token sheets (2)
+
+Sheets of tiny icons.
+
+| File | What it shows |
+| --- | --- |
+| `Retro Alien Invasion Sticker Sheet.png` | Explosions, saucers, cars and trucks, radar dishes, farm pieces, Greys, and men in hats |
+| `Sci-Fi Game Asset Token Sheet.png` | Energy rings and blasts, status symbols, crates and barrels, vehicles, machine parts, wreckage and crystals |
+
+### Gear (14)
+
+Later gear art is in pack 2 (`g_*.png`).
+
+| File | What it shows |
+| --- | --- |
+| `Alien Bio-Tech Plasma Rifle-3.png` | A bone and purple alien rifle.  1774 by 887 px. |
+| `Arcane Bronze Orb with Rune Rings-3.png` | A purple orb inside bronze rune rings.  1312 by 1199 px. |
+| `Cosmic Psionic Alien Sword-5.png` | A curved purple blade with a crescent guard.  2172 by 724 px. |
+| `Electrified Cowhide Stun Wrench-5.png` | A wrench wrapped in cowhide, with a bell and a spark at the jaws |
+| `Futuristic Cyan Energy Sword-1.png` | A broad cyan energy sword |
+| `Futuristic Cyan Energy Sword-2.png` | A long cyan sword with a red tassel.  2172 by 724 px. |
+| `Futuristic Cyan Plasma Katana-4.png` | A cyan katana.  2172 by 724 px. |
+| `Futuristic Cyan-Accented Pixel Blaster-2.png` | Pixel art.  A blaster in white, red and cyan.  1774 by 887 px. |
+| `Futuristic Cyan-Core Hand Cannon-1.png` | A heavy pistol with a cyan core.  1774 by 887 px. |
+| `Industrial Cyberpunk Energy Blade-2.png` | A heavy red and steel cleaver with hazard stripes |
+| `Ornate Cyan Galaxy Energy Sword-3.png` | A gold-hilted sword with stars in the blade |
+| `Psychic Crystal Steampunk Device-4.png` | A purple crystal in a brass stand with a brain emblem |
+| `Retro-Futuristic Neon Ray Gun-2.png` | A red and brass ray gun with a green glow |
+| `Retro Sci-Fi Equipment Inventory Sheet.png` | A sheet of tiny icons: blades, guns, grenades, armor, tools, crowns, books and cow gear.  1448 by 1086 px on black, no transparency. |
+
+### Evidence reports and seizure cards (5)
+
+Notices from the Galactic Content Compliance Office.  None has transparency.
+
+| File | What it shows |
+| --- | --- |
+| `Classified Galactic Equipment Report-1.png` | "Classified Equipment": an item under a sheet, named "The Guardrailinator."  1199 by 1312 px. |
+| `Galactic Compliance Evidence Report.png` | A Grey in sunglasses with a clipboard, and a picture stamped "Blocked" |
+| `Galactic Compliance Ray-Gun Evidence Report-3.png` | A red ray gun as Exhibit A, stamped "Violation (potential)" |
+| `The Compliance Cannon Equipment Card-4.png` | "The Compliance Cannon": a horn-mouthed gun with a rubber chicken.  1199 by 1312 px. |
+| `Ultra-Ray 9000 Compliance Seizure Card-2.png` | "Ultra-Ray 9000": an item under a tarp, stamped "Seized" |
+
+### Rooms and board (14)
+
+`room-6.png` in `art/source/` belongs to this set and is the one the web test uses.  The room files have no transparency.
+
+| File | What it shows |
+| --- | --- |
+| `room-1.png` | A blue floor in a steel frame with hazard corners |
+| `room-2.png` | A dark blue-grey floor in a frame with cyan and amber lights |
+| `room-3.png` | A blue floor in a plain steel frame |
+| `room-4.png` | A green floor in a frame with hazard stripes |
+| `room-5.png` | A charcoal floor in a plain steel frame |
+| `room-7.png` | A dark navy floor in a frame with cyan lights and hazard corners |
+| `room-8.png` | A brown floor in a steel frame with hazard corners |
+| `room-9.png` | A sand floor in a plain steel frame |
+| `room-10.png` | A red floor in a plain steel frame |
+| `room-small-1.png` | Ten small square rooms with different floors, and a door strip, on black |
+| `Optional Sci-Fi Corridor Tileset Sprite Sheet.png` | Corridor wall pieces (straights, corners, a tee and a cross) and ten floor tiles.  1774 by 887 px, transparent. |
+| `Sci-Fi Spaceship Interior Tile Atlas.png` | Rows of small ship furniture: beds, pods, consoles, tables, sofas, shelves and windows.  Transparent. |
+| `Sci-Fi Station Asset Atlas.png` | A sheet of tiny station pieces: shelves, lockers, consoles, doors, pipes, tanks and rubble.  1448 by 1086 px on black. |
+| `spacecow_grid_overlay.png` | A thin grid of lines.  1470 by 1070 px, transparent. |
 
 ## Policy
 
