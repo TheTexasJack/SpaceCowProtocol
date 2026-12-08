@@ -197,6 +197,19 @@ All three match the card fronts: riveted steel plates, cyan and amber lights, ha
 | `Armored Sci-Fi Parchment Interface with Title Bar.png` | The same wide panel with a title bar across the top.  1774 by 887 px.  The file arrived without a name, so this name follows the first one. |
 | `Industrial Sci-Fi Parchment Frame.png` | A tall frame with a title plate and an open parchment face, in the shape of a card.  1086 by 1448 px, and the frame fills the picture. |
 
+## Spare backgrounds (2 files, added 2026-12-08)
+
+In `art/source/backgrounds/`, unchanged, under Nathan's file names.
+
+Nathan, 2026-12-08: "additional background images.  No use at the moment, but we may need them on character screens, backgrounds or other stuff.  just available when we need them."
+
+Nothing uses these yet.  The web test cuts nothing from this folder.
+
+| File | What it shows |
+| --- | --- |
+| `background_cosmic_nova.png` | A nebula in red, orange and purple on the left that swirls into teal and blue on the right, with a bright spiral at the center, small galaxies and stars.  1672 by 941 px, no transparency.  The same size as the title poster. |
+| `background_red_planet.png` | A red planet with a white polar cap on the right, over a deep field of stars and small galaxies.  The left half is open sky.  1496 by 1051 px, no transparency. |
+
 ## What the web test uses (v0.1.12)
 
 The web test cuts its pieces out of these files when it builds.  The cuts are listed, one line per piece, in `prototype/web-test/tools/slice-art.mjs`.  Nothing in `art/source/` is changed.
