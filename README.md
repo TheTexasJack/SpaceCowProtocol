@@ -15,6 +15,8 @@ Status: design phase.  A single-room web test (movement, ambient sound, basic co
 * [Master art list](docs/master-art-list.md): one checked list of the art on hand and the art still needed
 * [Structure plan](docs/structure-plan.md): a proposed order for the design, build, and art work
 * [Work orders](docs/work-orders/): build tasks handed to Claude threads, one at a time
+* [Release notes rule](docs/release-notes.md): every version that reaches testers gets a Discord release note, written with the version bump
+* [Changelog](CHANGELOG.md): the release notes, newest first
 * [Art](art/README.md): the source art, with a list of what each file shows
 
 ## Repository layout
