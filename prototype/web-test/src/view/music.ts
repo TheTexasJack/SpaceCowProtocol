@@ -2,8 +2,8 @@
  * The music: Nathan's master theme, "Overture", and the pieces cut or made from it.
  *
  * Music sets the feel and is never a mechanic.  It follows the hero's situation, not the room:
- * the theme on the title, a rotation of long slow pieces while exploring, and the theme's own drums and bass
- * coming in while the hero is engaged.
+ * the theme on the title, a rotation of long slow pieces while exploring, and fight music that
+ * grows the longer the hero stays engaged.
  *
  * Every level and timing in MIX is a first guess that nobody has heard in play yet.  All of the
  * audio gets one polish pass at the end of the project (Nathan's call), so tune here, not in
@@ -61,14 +61,15 @@ export const MIX = {
   won: 0.5,
   /** The exploring pieces.  The files are already about 10 under Overture. */
   bed: 1,
-  /** The bed while a fight is on: it stays, lower, under the drums and bass. */
+  /** The exploring piece during a fight whose own music could not start (files not in yet). */
   bedUnderFight: 0.5,
-  /** Overture's drums and bass, in while the hero is engaged. */
-  combat: 0.6,
+  /** The fight music, and the short "start combat" piece that leads into it.  The files are about 4 over the exploring pieces. */
+  fight: 0.8,
+  bridge: 0.8,
   /** How long a change of scene takes. */
   fade: 1.8,
-  /** How fast the drums and bass arrive when a fight starts. */
-  fightIn: 0.7,
+  /** How long the exploring piece takes to fade away under the "start combat" piece. */
+  fightOut: 3,
   /** How far the music drops under the death sting, and for how long. */
   duckTo: 0.3,
   duckFor: 4.5,
@@ -307,11 +308,234 @@ class Rotation {
   }
 }
 
-type TrackName = 'overture' | 'combat' | 'roam';
+/**
+ * Fight music.  Nathan: "create some alternating beats ... Think of it as start combat music.
+ * Those start up overlay as the background music fades off the foreground music fades in ... and
+ * then of course we start stacking on the others as combat builds."  And: "The longer it is, the
+ * more funk we throw into the music."
+ *
+ * A short "start combat" piece plays over the exploring piece as that fades.  The fight piece
+ * comes in under it on the beat, and steps up to a fuller part of itself the longer the fight
+ * lasts.  Everything here is 120 beats a minute, so a bar is 2 seconds, and every change lands
+ * on a bar.  These parts are held in memory and started by the audio clock, because a loop of
+ * drums has to be exact to the sample; the long pieces above are streamed and do not need that.
+ *
+ * `beat` is where a beat falls in a bridge file, `enterAt` is how far into the bridge the fight
+ * piece comes in, and `from` is the fight stage (1 to 4, set by the game) at which a part takes
+ * over.  The numbers were measured from the files by script.
+ */
+const FIGHT = {
+  bar: 2,
+  /** Where the first beat falls in every fight part, in seconds. */
+  loopBeat: 0.02,
+  /** How long the old part takes to leave when a new one lands. */
+  swap: 0.25,
+  bridges: [
+    { file: 'bridge-a', beat: 0.461, enterAt: 8, fadeFor: 4 },
+    { file: 'bridge-b', beat: 0.472, enterAt: 6.5, fadeFor: 4 },
+  ],
+  pieces: [
+    {
+      name: 'a',
+      parts: [
+        { file: 'fight-a-1', length: 32, from: 1 },
+        { file: 'fight-a-2', length: 16, from: 3 },
+      ],
+    },
+    {
+      name: 'b',
+      parts: [
+        { file: 'fight-b-1', length: 32, from: 1 },
+        { file: 'fight-b-2', length: 32, from: 2 },
+        { file: 'fight-b-3', length: 32, from: 3 },
+        { file: 'fight-b-4', length: 16, from: 4 },
+      ],
+    },
+  ],
+} as const;
 
-const TRACK_FILE: Record<'overture' | 'combat', string> = {
+interface FightRun {
+  piece: number;
+  part: number;
+  /** When the part's loop began, on the audio clock.  It may be a moment in the future. */
+  start: number;
+  src: AudioBufferSourceNode;
+  gain: GainNode;
+  group: GainNode;
+  sources: AudioBufferSourceNode[];
+  bridge: string;
+}
+
+class Fight {
+  private readonly buffers = new Map<string, AudioBuffer>();
+  private readonly asked = new Set<string>();
+  private run: FightRun | null = null;
+  private want = 1;
+  private nextBridge = Math.floor(Math.random() * FIGHT.bridges.length);
+  private nextPiece = Math.floor(Math.random() * FIGHT.pieces.length);
+
+  constructor(
+    private readonly ctx: AudioContext,
+    private readonly dest: AudioNode,
+  ) {
+    for (const bridge of FIGHT.bridges) this.load(bridge.file);
+    for (const piece of FIGHT.pieces) this.load(piece.parts[0].file);
+  }
+
+  private load(file: string): void {
+    const url = audioUrl(file);
+    if (!url || this.asked.has(file)) {
+      return;
+    }
+    this.asked.add(file);
+    fetch(url)
+      .then((answer) => answer.arrayBuffer())
+      .then((data) => this.ctx.decodeAudioData(data))
+      .then((buffer) => {
+        this.buffers.set(file, buffer);
+      })
+      .catch(() => {
+        // Missing or will not decode.  It can be asked for again; a fight without it keeps the exploring piece.
+        this.asked.delete(file);
+      });
+  }
+
+  get active(): boolean {
+    return this.run !== null;
+  }
+
+  /** For tests: the piece and the part playing, and the bridge this fight opened with. */
+  get state(): { piece: string; part: number; bridge: string } | null {
+    return this.run ? { piece: FIGHT.pieces[this.run.piece].name, part: this.run.part + 1, bridge: this.run.bridge } : null;
+  }
+
+  /** Starts a fight's music.  False when the files are not in yet; the caller then keeps the exploring piece. */
+  start(): boolean {
+    if (this.run) {
+      return true;
+    }
+    const bridge = FIGHT.bridges[this.nextBridge];
+    const pieceIndex = this.nextPiece;
+    const first = FIGHT.pieces[pieceIndex].parts[0];
+    const bridgeBuffer = this.buffers.get(bridge.file);
+    const firstBuffer = this.buffers.get(first.file);
+    if (!bridgeBuffer || !firstBuffer) {
+      return false;
+    }
+    // Take turns, so two fights in a row do not open or sound the same.
+    this.nextBridge = (this.nextBridge + 1) % FIGHT.bridges.length;
+    this.nextPiece = (this.nextPiece + 1) % FIGHT.pieces.length;
+
+    const now = this.ctx.currentTime + 0.05;
+    const group = this.ctx.createGain();
+    group.gain.value = 1;
+    group.connect(this.dest);
+
+    const lead = this.ctx.createBufferSource();
+    lead.buffer = bridgeBuffer;
+    const leadGain = this.ctx.createGain();
+    leadGain.gain.value = MIX.bridge;
+    leadGain.gain.setValueAtTime(MIX.bridge, now + bridge.enterAt);
+    leadGain.gain.linearRampToValueAtTime(0, now + bridge.enterAt + bridge.fadeFor);
+    lead.connect(leadGain).connect(group);
+    lead.start(now);
+    lead.stop(now + bridge.enterAt + bridge.fadeFor + 0.1);
+
+    // The fight piece comes in under the bridge with its beats on the bridge's beats.
+    const shift = bridge.beat - FIGHT.loopBeat;
+    const beats = Math.round((bridge.enterAt - shift) / (FIGHT.bar / 4));
+    const start = now + shift + beats * (FIGHT.bar / 4);
+    const { src, gain } = this.play(firstBuffer, first.length, start, group, 2);
+    this.run = { piece: pieceIndex, part: 0, start, src, gain, group, sources: [lead, src], bridge: bridge.file };
+    this.preload();
+    return true;
+  }
+
+  private play(buffer: AudioBuffer, length: number, at: number, group: GainNode, fadeIn: number): { src: AudioBufferSourceNode; gain: GainNode } {
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.loopStart = 0;
+    src.loopEnd = length;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(fadeIn > 0 ? 0 : MIX.fight, at);
+    if (fadeIn > 0) {
+      gain.gain.linearRampToValueAtTime(MIX.fight, at + fadeIn);
+    }
+    src.connect(gain).connect(group);
+    src.start(at);
+    return { src, gain };
+  }
+
+  /** Asks for the part after the one playing, so it is ready when the fight gets there. */
+  private preload(): void {
+    const run = this.run;
+    const next = run ? FIGHT.pieces[run.piece].parts[run.part + 1] : undefined;
+    if (next) {
+      this.load(next.file);
+    }
+  }
+
+  /** How far the fight has gone, 1 to 4.  The game sets it; the music steps up on the next bar. */
+  setStage(stage: number): void {
+    this.want = stage;
+  }
+
+  tick(): void {
+    const run = this.run;
+    if (!run) {
+      return;
+    }
+    const parts = FIGHT.pieces[run.piece].parts;
+    const next = parts[run.part + 1];
+    const now = this.ctx.currentTime;
+    if (!next || this.want < next.from || now < run.start + 0.5) {
+      return;
+    }
+    const buffer = this.buffers.get(next.file);
+    if (!buffer) {
+      this.load(next.file);
+      return;
+    }
+    // The next part lands on the next bar of the one playing, and the old one leaves under it.
+    const at = run.start + Math.ceil((now - run.start + 0.15) / FIGHT.bar) * FIGHT.bar;
+    const old = run;
+    old.gain.gain.cancelScheduledValues(at);
+    old.gain.gain.setValueAtTime(MIX.fight, at);
+    old.gain.gain.linearRampToValueAtTime(0, at + FIGHT.swap);
+    old.src.stop(at + FIGHT.swap + 0.05);
+    const { src, gain } = this.play(buffer, next.length, at, run.group, 0);
+    this.run = { ...run, part: run.part + 1, start: at, src, gain, sources: [...run.sources, src] };
+    this.preload();
+  }
+
+  stop(seconds: number): void {
+    const run = this.run;
+    if (!run) {
+      return;
+    }
+    this.run = null;
+    this.want = 1;
+    const now = this.ctx.currentTime;
+    run.group.gain.cancelScheduledValues(now);
+    run.group.gain.setValueAtTime(run.group.gain.value, now);
+    run.group.gain.linearRampToValueAtTime(0, now + seconds);
+    for (const src of run.sources) {
+      try {
+        src.stop(now + seconds + 0.1);
+      } catch {
+        // It had already been told to stop sooner.  That is fine.
+      }
+    }
+    window.setTimeout(() => run.group.disconnect(), (seconds + 0.5) * 1000);
+  }
+}
+
+type TrackName = 'overture' | 'roam';
+
+const TRACK_FILE: Record<'overture', string> = {
   overture: 'overture',
-  combat: 'combat-layer',
 };
 
 /** The exploring pieces, by file name without the "roam-" in front.  Add a file, add a name. */
@@ -335,6 +559,7 @@ export class Music {
   private on = readPref();
   private readonly bus: GainNode;
   private readonly tracks: Partial<Record<TrackName, LoopTrack | Rotation>> = {};
+  private readonly fight: Fight;
 
   constructor(
     private readonly ctx: AudioContext,
@@ -360,16 +585,33 @@ export class Music {
     if (pieces.length > 0) {
       this.tracks.roam = new Rotation(ctx, this.bus, pieces);
     }
+    this.fight = new Fight(ctx, this.bus);
     window.setInterval(() => {
       for (const track of Object.values(this.tracks)) {
         track.tick();
       }
+      this.fight.tick();
     }, TICK_MS);
   }
 
   /** Which pieces are sounding right now.  For tests. */
-  get sounding(): TrackName[] {
-    return (Object.keys(this.tracks) as TrackName[]).filter((name) => this.tracks[name]?.sounding);
+  get sounding(): (TrackName | 'fight')[] {
+    const names: (TrackName | 'fight')[] = (Object.keys(this.tracks) as TrackName[]).filter((name) => this.tracks[name]?.sounding);
+    return this.fight.active ? [...names, 'fight'] : names;
+  }
+
+  /** The fight music playing now: its piece, its part and the bridge it opened with.  For tests. */
+  get fighting(): { piece: string; part: number; bridge: string } | null {
+    return this.fight.state;
+  }
+
+  /**
+   * How far the fight has gone, from 1 (just engaged) to 4 (a long fight).  The fight piece
+   * steps up to a fuller part on the next bar.  Nathan: "The longer it is, the more funk we
+   * throw into the music."
+   */
+  setFightStage(stage: number): void {
+    this.fight.setStage(stage);
   }
 
   /** The exploring piece playing now, by name.  For tests. */
@@ -403,12 +645,15 @@ export class Music {
     }
     const was = this.mode;
     this.mode = mode;
-    this.apply(mode === 'engaged' ? MIX.fightIn : was === 'silent' ? 0.6 : MIX.fade);
+    this.apply(mode === 'engaged' ? MIX.fightOut : was === 'silent' ? 0.6 : MIX.fade);
   }
 
   private apply(seconds: number): void {
     const mode: MusicMode = this.on ? this.mode : 'silent';
-    const want: Record<TrackName, number> = { overture: 0, combat: 0, roam: 0 };
+    const want: Record<TrackName, number> = { overture: 0, roam: 0 };
+    if (mode !== 'engaged') {
+      this.fight.stop(seconds);
+    }
     switch (mode) {
       case 'title':
         want.overture = MIX.title;
@@ -422,8 +667,9 @@ export class Music {
         want.roam = MIX.bed;
         break;
       case 'engaged':
-        want.roam = MIX.bed * MIX.bedUnderFight;
-        want.combat = MIX.combat;
+        // The exploring piece fades away under the "start combat" piece.  If the fight files are
+        // not in yet, it stays, lower, and the fight goes without its own music.
+        want.roam = this.fight.start() ? 0 : MIX.bed * MIX.bedUnderFight;
         break;
       case 'silent':
         break;

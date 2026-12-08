@@ -693,6 +693,40 @@ Nathan: "for Ermess, lets center his icon.  he sits slightly to the right."
 
 - His round head token on the board was cut 14 source pixels left of his face, so he sat right of center in the ring.  The cut in `tools/slice-art.mjs` now centers on his nose and ears.  His card and dossier art were already centered and are unchanged.
 
+## Changes in v0.1.44: fight music that grows
+
+Nathan: "We want to get appropriate combat music without feeling like they've just stepped into a disco."  "The longer it is, the more funk we throw into the music."  "Think of it as start combat music.  Those start up overlay as the background music fades off the foreground music fades in.  So what we're creating is an in-between music layer and then of course we start stacking on the others as combat builds."  "A quick fade to hard beat might also work.  We'll try your method first and if it doesn't work, we'll try quick fade.  Not a hard cut, but a quick fade and shift."
+
+- When the hero becomes ENGAGED, a short "start combat" piece plays at once while the exploring piece fades away over 3 seconds.  The fight piece comes in under it, on its beat, about 7 seconds in.
+- The fight piece steps up to a fuller part of itself as the fight goes on: at 4, 9 and 15 turns into the fight.  Every step lands on a bar, so the beat never trips.
+- When the fight ends, the fight music fades and the exploring rotation picks up where it left off.
+- There are two "start combat" pieces and two fight pieces.  They take turns, so two fights in a row do not open or sound the same.
+- Overture's drums and bass no longer play in a fight, and the exploring piece no longer runs under one.  The old layer file is out of the build.
+- Bass: the same cut as the exploring pieces (nothing under 38 Hz, 6 dB off under 110 Hz).  Levels are numbers in `MIX` in `src/view/music.ts` (`fight`, `bridge`); the files sit about 4 dB over the exploring pieces.
+
+What the files really hold, measured by script (nobody on the build side can hear them):
+
+| Piece | What was asked | What came out |
+| --- | --- | --- |
+| Combat A, chase funk | Four stages of 30 s | Two.  It holds one sound for 96 s, then gets brighter and busier for the last 24 s.  The game uses it as two parts: the lift comes at 9 turns. |
+| Combat B, synth funk | Four stages of 30 s | Four, changing every 32 s (16 bars).  The steps are changes of colour more than of loudness. |
+| Bridge A, drums and riser | 15 s | 12.5 s at one level, then a clean stop. |
+| Bridge B, percussion break | 15 s | A hit, 5 seconds of near silence, then the break.  The silence is cut down to half a second for the game. |
+
+All four are a steady 120 beats a minute.
+
+| Pick in v0.1.44 | Whose |
+| --- | --- |
+| A start-combat piece over the fading background, then music that stacks as the fight builds; funk, no disco | Nathan's |
+| Both bridges and both fight pieces in use, taking turns | The coordinator's reading: he sent all four and named no pick |
+| Stepping through parts of one piece in place of separate stacked layers | Claudia's method, agreed in the project chat |
+| The fight "lasting longer" is counted in turns, and the marks 4, 9 and 15 | Claudia's |
+| 3 s fade of the exploring piece; the fight piece in at about 7 s; levels 0.8 | Claudia's |
+| Cutting the silence out of Bridge B | Claudia's |
+| If the fight files have not arrived yet, the fight goes without its own music and the exploring piece plays on at half | Claudia's |
+
+Checked in a headless browser: engaging starts the bridge and silences the rotation; the fight part starts on the beat grid; asking for a later stage steps one part per bar; ending the fight brings the rotation back; the second fight uses the other bridge and the other piece.  How it sounds is Nathan's to judge.
+
 ## Not in this build
 
 The cow, a second hero, the Shop, saving, floor generation, character select, the landing page, the cow rescue cue (made, held until there is a cow), the lounge music for the base, and a victory fanfare.

@@ -27,7 +27,15 @@ import { BOARD, COLOR, CSS, DEPTH, FONT_BODY, FONT_DISPLAY, HAND_H, SIDE_W, TOP_
  * are played out as motion and sound, in order.
  */
 
+/**
+ * The turns into a fight at which its music steps up: stage 1 at once, then 2, 3 and 4.
+ * PROVISIONAL picks.  Nathan: "The longer it is, the more funk we throw into the music."
+ */
+const FIGHT_STAGE_TURNS = [0, 4, 9, 15];
+
 export class GameScene extends Phaser.Scene {
+  /** The turn the hero became engaged, for the fight music.  Null outside a fight. */
+  private fightFrom: number | null = null;
   private world!: World;
   private board!: BoardView;
   private hand!: HandView;
@@ -266,9 +274,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Points the music at the hero's situation.  It follows the hero, not the room: the quiet bed
-   * while exploring, the uneasy bed while anyone wears a "?", and the theme's drums and bass
-   * while engaged.  Music sets the feel and is never a mechanic.
+   * Points the music at the hero's situation.  It follows the hero, not the room: the exploring
+   * pieces in turn, and fight music while engaged that grows the longer the fight lasts.  Music
+   * sets the feel and is never a mechanic.
    */
   private syncMusic(): void {
     const music = this.sfx.music;
@@ -276,9 +284,15 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const world = this.world;
+    if (!world.engaged || world.over) {
+      this.fightFrom = null;
+    }
     if (world.over === 'won') {
       music.setMode('won');
     } else if (world.engaged) {
+      this.fightFrom ??= world.turn;
+      const turns = world.turn - this.fightFrom;
+      music.setFightStage(FIGHT_STAGE_TURNS.filter((mark) => turns >= mark).length);
       music.setMode('engaged');
     } else if (world.actors.some((a) => a.alive && a.type === 'monster' && world.markOf(a) === '?')) {
       music.setMode('uneasy');
