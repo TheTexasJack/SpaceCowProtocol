@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Master Art List
 
-**Document version:** v0.3
+**Document version:** v0.4
 **Status:** A checked list for Nathan to adjust.  What a card or a room is called comes from him.  The matches to art are Claudia's, and his file name wins.
 **Detail lives in:** [monster-asset-list.md](monster-asset-list.md), [room-asset-list.md](room-asset-list.md), [card-art-list.md](card-art-list.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.4 | 2026-12-09 | Added "Art fix notes", where Nathan's notes for the later art pass are kept.  First note: Rishka's braid is to be removed. |
 | v0.3 | 2026-12-09 | Recorded Nathan's note that all the cow models are to be replaced and redone.  See "Cow art: slated for a full redo". |
 | v0.2 | 2026-12-07 | Added "Briefs": a detailed description for every needed piece, at Nathan's ask, so the list can be handed to Mara. |
 | v0.1 | 2026-12-07 | First master list.  It pulls the monster, room, and card art lists into one place and adds what the 2026-12-07 design calls for. |
@@ -123,6 +124,28 @@ Three other pictures have a cow in them.  Nathan's note names the cow models, an
 * `art/source/room-art/Untitled1.png`, where the dome window shows two cows
 
 The new look of the cows is Nathan's to set.  No new brief has been written.
+
+## Art fix notes: for the art pass
+
+Nathan, 2026-12-09: "I may occasionally give you note for future fixes.  just put them as you have here and we'll do an art pass to fix them."
+
+Each note below is in his words.  Nothing is changed, deleted or moved until the art pass.  The cow note above is the first of these and keeps its own section.
+
+### Rishka Tali: remove the braid
+
+Nathan, 2026-12-09:
+
+> "rishka has a braid thats notbad, but doesn't fit.  so needs to be removed."
+
+Pictures that show the braid, opened and checked on 2026-12-09:
+
+* `art/source/hero_Rishka_Tali.png`, the current sheet.  The braid is in both poses.
+* `art/source/heroes-eight-sheet.png`, the earlier sheet of all eight heroes
+* `art/source/first-archive/Sci-Fi Fantasy Character Lineup-3.png` and `Sci-Fi Fantasy Creature Lineup-5.png`, two older lineups with the same cat
+
+Not checked: the other three older lineups in the first archive.  The title poster does not show Rishka.
+
+Two lines of text also name the braid and will need the same fix when the art changes: the "Art" column for the Scout in [roster.md](roster.md), and the `hero_Rishka_Tali.png` row in `art/README.md`.
 
 ## 4. Drawn in code, no art needed
 
