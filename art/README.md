@@ -259,7 +259,9 @@ Two lineup files have a non-breaking hyphen in "Sci-Fi" in the archive.  They ar
 
 ### Cows (10)
 
-No other cow art is in the repository.
+**Slated for replacement (Nathan, 2026-12-09):** "Note to update and replace all the cow models.  They are some nonsensical elements to them, like bubble helmet and yet, grass in the mouth.  These will be redone."  All ten files below stay here, unchanged, until the new cows arrive.  The note is tracked in [docs/master-art-list.md](../docs/master-art-list.md) under "Cow art: slated for a full redo".
+
+These ten are the only cow models in the repository.
 
 | File | What it shows |
 | --- | --- |

@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Master Art List
 
-**Document version:** v0.2
+**Document version:** v0.3
 **Status:** A checked list for Nathan to adjust.  What a card or a room is called comes from him.  The matches to art are Claudia's, and his file name wins.
 **Detail lives in:** [monster-asset-list.md](monster-asset-list.md), [room-asset-list.md](room-asset-list.md), [card-art-list.md](card-art-list.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.3 | 2026-12-09 | Recorded Nathan's note that all the cow models are to be replaced and redone.  See "Cow art: slated for a full redo". |
 | v0.2 | 2026-12-07 | Added "Briefs": a detailed description for every needed piece, at Nathan's ask, so the list can be handed to Mara. |
 | v0.1 | 2026-12-07 | First master list.  It pulls the monster, room, and card art lists into one place and adds what the 2026-12-07 design calls for. |
 
@@ -91,7 +92,37 @@ The monster list also holds three new ideas with no art.  They are offers and no
 | Trap markers for the alert trap and the teleport trap | Two of the three trap kinds | The pit covers the damage trap.  The red pad could serve the teleport trap. |
 | A secret wall button, an illusionary wall | "The ole' secret wall button or illusionary walls." | The panel left ajar covers a hidden door |
 | Room sets for a mess hall, a bathroom, and a game room | Named in the patrol and door calls | Crew quarters cover a barracks.  The command chair covers a commander's office. |
-| A cow card in the current style | A cow is a card | The cow pictures are in the first archive and were not opened in this pass |
+| All the cow models, redone | "Update and replace all the cow models."  "These will be redone." (Nathan, 2026-12-09) | The ten cow pictures in the first archive are slated for replacement.  See "Cow art: slated for a full redo" below. |
+| A cow card in the current style | A cow is a card | Waits on the redone cows |
+
+## Cow art: slated for a full redo
+
+Nathan, 2026-12-09:
+
+> "Note to update and replace all the cow models.  They are some nonsensical elements to them, like bubble helmet and yet, grass in the mouth.  These will be redone."
+
+Every current cow model is to be replaced.  The files stay where they are until the new art arrives.  Nothing has been deleted or moved.
+
+The ten cow pictures, all in `art/source/first-archive/`, are slated for replacement:
+
+* `Cosmic Cow Astronaut Gear-4.png`
+* `Cosmic Cow Equipment Pack-4.png`
+* `Cosmic Cow Space Explorer-2.png`
+* `Cosmic Cow with Jetpack Gear-5.png`
+* `Galactic Steampunk Cow Astronaut-2.png`
+* `Steampunk Space Cow Drifting in Zero-G-1.png`
+* `Steampunk Space Cow Equipment Mount-5.png`
+* `Steampunk Space Cow in Zero Gravity-3.png`
+* `Steampunk Space Cow Milk Guardian-1.png`
+* `Whimsical Space Cow Engineer Drilling Crystal-3.png`
+
+Three other pictures have a cow in them.  Nathan's note names the cow models, and he has not said whether these are part of the redo:
+
+* `art/source/card-back-7.png`, a card back with a cow in a space helmet
+* `art/source/first-archive/The SpaceCow Protocol_ Cosmic Command.png`, the poster with a cow in a space suit
+* `art/source/room-art/Untitled1.png`, where the dome window shows two cows
+
+The new look of the cows is Nathan's to set.  No new brief has been written.
 
 ## 4. Drawn in code, no art needed
 
@@ -191,6 +222,8 @@ All four replace face-on pieces on `art/source/room-art/Untitled9.png`, and shou
 | Damaged wall | A cracked section of the wall strip with a bent plate and a black cable hanging out onto the floor side. |
 
 ### The cow card (format A, one pose is fine)
+
+**On hold (2026-12-09).**  This brief was written before Nathan's note that the cows will be redone, and it asks for a bubble helmet, which his note names.  Do not hand it to an artist until he sets the new look.  See "Cow art: slated for a full redo".
 
 A cow of an ordinary dairy breed, standing calm and facing the viewer, in a fitted cream space harness with burnt orange straps, a steel collar with one cyan light, and a clear bubble helmet.  She looks unbothered and very intelligent.  Played straight, with no cartoon face.  There are many cows, so two or three with different markings would be useful.
 
