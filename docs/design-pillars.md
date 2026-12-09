@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.50
+**Document version:** v0.51
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.51 | 2026-12-09 | Nathan's call on who makes the Z-Artifacts, in "Future expansions": Alex is the Z-Artifact creator. |
 | v0.50 | 2026-12-09 | Nathan's revision to Z-Artifacts in "Future expansions": a hero scans the Z-Artifact and takes the scan back, the floor keeps its effect, and no bubble until the hero buys the gear that comes from it.  This replaces picking it up, the drop beside the corpse, and the two square bubble while carried. |
 | v0.49 | 2026-12-09 | Nathan's idea, filed under "Future expansions" as a future addition and not for building yet: Z-Artifacts, a handful of weird devices that change the rules of a whole floor.  Claudia's offers on them are below the line. |
 | v0.48 | 2026-12-07 | Nathan's name for the Grey minion, to end the mix-up with robot drones: the Grey Drone is now the Grey Punk ("lets do punk.  when we do their voices we'll lean into it.").  Renamed through this document, outside his quoted words. |
@@ -525,7 +526,8 @@ Set by Nathan on 2026-12-09.  He filed it himself: "You can now file this as a f
 
 * Where it came from: "I don't know why we didn't see this before.  SCP.  Spacecow Protocol....Secure, Contain, Protect..... ha!"
 * The name: "Lets call them Z-Artifacts.  That's very alien sounding."
-* What they are: "I'll create a handful of weird things.  These will be devices, things, stuff people can gather that affect the entire floor."  Nathan makes them himself.
+* What they are: "I'll create a handful of weird things.  These will be devices, things, stuff people can gather that affect the entire floor."
+* Who makes them: "This has been assigned to Alex.  She will be our Z-Artifact creator."
 * On the floor: when the heroes enter a floor that has one, "they will immediately get a card with its effect."
 * Spitball effects, his words: "keys may be backwards,  everyone loves each other, Everyone is Dog, and other weird things.  These are just spitballs, but you get the geist."
 * Scan it, do not carry it.  His revision, later the same day: "after some thought, I think I have a better approach.  Instead of picking it up, you scan it, and get information on it, and you take the scan back.  The floor stays as that floor.  No bubble effect...until you buy the respective gear that comes from it."
