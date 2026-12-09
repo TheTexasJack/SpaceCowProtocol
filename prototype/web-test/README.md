@@ -1,6 +1,6 @@
 # Web test
 
-**Version:** v0.1.29 (first playable, with twenty-eight rounds of changes)
+**Version:** v0.1.44 (first playable, with forty-three rounds of changes)
 **Work order:** [WO-001](../../docs/work-orders/WO-001-web-test.md), and since v0.1.13 [WO-002](../../docs/work-orders/WO-002-rules-spine.md)
 **Design it follows:** "Board and cards" in [docs/design-pillars.md](../../docs/design-pillars.md), and "Door states" in [docs/room-asset-list.md](../../docs/room-asset-list.md)
 
