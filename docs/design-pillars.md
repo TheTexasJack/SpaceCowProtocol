@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.49
+**Document version:** v0.50
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.50 | 2026-12-09 | Nathan's revision to Z-Artifacts in "Future expansions": a hero scans the Z-Artifact and takes the scan back, the floor keeps its effect, and no bubble until the hero buys the gear that comes from it.  This replaces picking it up, the drop beside the corpse, and the two square bubble while carried. |
 | v0.49 | 2026-12-09 | Nathan's idea, filed under "Future expansions" as a future addition and not for building yet: Z-Artifacts, a handful of weird devices that change the rules of a whole floor.  Claudia's offers on them are below the line. |
 | v0.48 | 2026-12-07 | Nathan's name for the Grey minion, to end the mix-up with robot drones: the Grey Drone is now the Grey Punk ("lets do punk.  when we do their voices we'll lean into it.").  Renamed through this document, outside his quoted words. |
 | v0.47 | 2026-12-07 | Nathan's correction on Mind for monsters, added to "Doors": "drone" crossed two meanings, robot and minion.  Grey Drones are minions with Mind 2, and the Toaster Drone, a robot, is Mind 0. |
@@ -520,16 +521,17 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 
 #### Z-Artifacts (future addition)
 
-Set by Nathan on 2026-12-09.  He filed it himself: "You can now file this as a future addition."  Nothing here is built, and the numbers are drafts.
+Set by Nathan on 2026-12-09.  He filed it himself: "You can now file this as a future addition."  Nothing here is built.
 
 * Where it came from: "I don't know why we didn't see this before.  SCP.  Spacecow Protocol....Secure, Contain, Protect..... ha!"
 * The name: "Lets call them Z-Artifacts.  That's very alien sounding."
 * What they are: "I'll create a handful of weird things.  These will be devices, things, stuff people can gather that affect the entire floor."  Nathan makes them himself.
 * On the floor: when the heroes enter a floor that has one, "they will immediately get a card with its effect."
 * Spitball effects, his words: "keys may be backwards,  everyone loves each other, Everyone is Dog, and other weird things.  These are just spitballs, but you get the geist."
-* The reward: "they can take them back to command for a full lore breakdown and experience/credits or maybe a rare item related to the SCP. as future gear."
-* On death: "does it drop on death?  yup.  and we could make a weird rule just for these, if they drop on your corpse, it drops to the side and then affects the floor!"
-* Once carried (draft, needs testing): "once you pickit up, the effect only affects you. and lets say, a two square distance around you.  that's draft.  we'll need to test the idea.  but it could make for some strategic play, and hint to the gear it creates."
+* Scan it, do not carry it.  His revision, later the same day: "after some thought, I think I have a better approach.  Instead of picking it up, you scan it, and get information on it, and you take the scan back.  The floor stays as that floor.  No bubble effect...until you buy the respective gear that comes from it."
+* The reward, from his first pass: back at command there is "a full lore breakdown and experience/credits or maybe a rare item related to the SCP. as future gear."  With the revision, the scan is what goes back, and the gear is bought.
+* Replaced by the scan: picking the Z-Artifact up, the drop beside the corpse on death ("it drops to the side and then affects the floor!"), and the draft bubble while carrying it ("the effect only affects you. and lets say, a two square distance around you").  The bubble now comes only from the gear.
+* Open: whether a scan that has not been taken back is lost on death, like other gear.
 * The love bubble: "we have to do the star wars thing where they run into a room of soldiers and ... if they have the love bubble, they all start making out.  and when I say making out,  just icons bumping into each other with heart emoji's  floating around and weird moans."
 * Exception rules: "I think all of these each have exception rules."  Each Z-Artifact may break a normal rule.  The love bubble's bumping icons bend "characters are cards, no creature animation," and its exception rule covers that.
 * How many: "I'll probably only have 5 or 6.  so we don't have too many rule breakers."
