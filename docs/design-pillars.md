@@ -1,6 +1,6 @@
 # The SpaceCow Protocol: Design Pillars
 
-**Document version:** v0.48
+**Document version:** v0.49
 **Status:** Approved decisions from the 2026-12-05 design session, plus Nathan's calls since
 **Companion docs:** [roster.md](roster.md), [lore-spine.md](lore-spine.md)
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v0.49 | 2026-12-09 | Nathan's idea, filed under "Future expansions" as a future addition and not for building yet: Z-Artifacts, a handful of weird devices that change the rules of a whole floor.  Claudia's offers on them are below the line. |
 | v0.48 | 2026-12-07 | Nathan's name for the Grey minion, to end the mix-up with robot drones: the Grey Drone is now the Grey Punk ("lets do punk.  when we do their voices we'll lean into it.").  Renamed through this document, outside his quoted words. |
 | v0.47 | 2026-12-07 | Nathan's correction on Mind for monsters, added to "Doors": "drone" crossed two meanings, robot and minion.  Grey Drones are minions with Mind 2, and the Toaster Drone, a robot, is Mind 0. |
 | v0.46 | 2026-12-07 | Nathan's call on healing fountains, added to "Death and cloning": something that radiates healing each round to the squares immediately around it, a way to heal outside of gear, to be used rarely and placed carefully in later levels. |
@@ -517,6 +518,22 @@ The overlap with Alpha2-Roger is fine.  Alpha2-Roger is the passion project, and
 * Endless mode after the final boss is beaten.
 * A traitor twist inspired by Betrayal at House on the Hill.  The traitor may have their own agenda against both the heroes and the monsters.  The details get worked out later, with rules of its own.
 
+#### Z-Artifacts (future addition)
+
+Set by Nathan on 2026-12-09.  He filed it himself: "You can now file this as a future addition."  Nothing here is built, and the numbers are drafts.
+
+* Where it came from: "I don't know why we didn't see this before.  SCP.  Spacecow Protocol....Secure, Contain, Protect..... ha!"
+* The name: "Lets call them Z-Artifacts.  That's very alien sounding."
+* What they are: "I'll create a handful of weird things.  These will be devices, things, stuff people can gather that affect the entire floor."  Nathan makes them himself.
+* On the floor: when the heroes enter a floor that has one, "they will immediately get a card with its effect."
+* Spitball effects, his words: "keys may be backwards,  everyone loves each other, Everyone is Dog, and other weird things.  These are just spitballs, but you get the geist."
+* The reward: "they can take them back to command for a full lore breakdown and experience/credits or maybe a rare item related to the SCP. as future gear."
+* On death: "does it drop on death?  yup.  and we could make a weird rule just for these, if they drop on your corpse, it drops to the side and then affects the floor!"
+* Once carried (draft, needs testing): "once you pickit up, the effect only affects you. and lets say, a two square distance around you.  that's draft.  we'll need to test the idea.  but it could make for some strategic play, and hint to the gear it creates."
+* The love bubble: "we have to do the star wars thing where they run into a room of soldiers and ... if they have the love bubble, they all start making out.  and when I say making out,  just icons bumping into each other with heart emoji's  floating around and weird moans."
+* Exception rules: "I think all of these each have exception rules."  Each Z-Artifact may break a normal rule.  The love bubble's bumping icons bend "characters are cards, no creature animation," and its exception rule covers that.
+* How many: "I'll probably only have 5 or 6.  so we don't have too many rule breakers."
+
 ---
 
 ## Open
@@ -627,3 +644,12 @@ Aliens prioritize the cow carrier and the cowbell.
 ### Suggested: teleporter spawner
 
 The test-concept spawner fits the setting as a teleporter that beams in reinforcements.
+
+### Suggested: Z-Artifacts
+
+Offers on Nathan's Z-Artifacts idea in "Future expansions."  He said "these are good" on 2026-12-09 and has not picked any.
+
+* Keep SCP as a wink.  Skip SCP-#### style numbering in the game, so it does not read as SCP Foundation fan content.
+* Lean toward effects that change the board over effects that swap the player's controls, like backwards keys.  A weird board is funny for a whole floor, and fighting the keyboard gets old fast.
+* Mix the set: some blessings, some curses, some plain chaos.
+* One Z-Artifact per floor at first.
